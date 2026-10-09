@@ -36,7 +36,7 @@ plt.rcParams['font.sans-serif'] = ['Microsoft YaHei', 'SimHei', 'Microsoft Jheng
 plt.rcParams['axes.unicode_minus'] = False
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-EXCEL_DIR = r"D:\Windows\TaiwanElection\MayoralElections\data"
+EXCEL_DIR = os.path.join(os.path.dirname(BASE_DIR), "Mayors", "MayoralElections", "data")
 MAPS_DIR = os.path.join(os.path.dirname(os.path.dirname(BASE_DIR)), "maps")
 
 # ===================== 配置区 =====================
