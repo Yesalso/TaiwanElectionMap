@@ -1,0 +1,125 @@
+{
+  "id": "2026-changhua",
+  "meta": {
+    "election": "2026年九合一選舉",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "彰化長",
+    "officeEn": "County Magistrate / Mayor of 彰化縣",
+    "county": "彰化縣",
+    "countyShort": "彰化",
+    "electorate": 1013875,
+    "turnout": 65.89,
+    "validVotes": 650833,
+    "invalidVotes": 17206,
+    "castVotes": 668039,
+    "dataNote": "真實開票結果：彰化縣 中選會各縣市彙總（fetch_cec_2026.py）；主圖＝村里級得票地圖＋輔圖＝鄉鎮級得票地圖",
+    "header": {
+      "role": "現任縣長",
+      "name": "王惠美",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "stats": [
+        {
+          "label": "投票率",
+          "value": "65.89%"
+        },
+        {
+          "label": "有效票",
+          "value": "65萬0833 票"
+        },
+        {
+          "label": "無效票",
+          "value": "1萬7206 票"
+        },
+        {
+          "label": "選舉人數",
+          "value": "101萬3875 人"
+        }
+      ],
+      "photoSrc": "assets/incumbent/彰化縣.png"
+    }
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "陳素月",
+      "nameEn": "",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "partyEn": "Democratic Progressive Party",
+      "number": 1,
+      "votes": 300929,
+      "pct": 46.24,
+      "elected": false
+    },
+    {
+      "key": "c2",
+      "name": "魏平政",
+      "nameEn": "",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "partyEn": "Kuomintang",
+      "number": 2,
+      "votes": 265486,
+      "pct": 40.79,
+      "elected": false
+    },
+    {
+      "key": "c3",
+      "name": "邱建富",
+      "nameEn": "",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 3,
+      "votes": 75633,
+      "pct": 11.62,
+      "elected": false
+    },
+    {
+      "key": "c4",
+      "name": "陳重嘉",
+      "nameEn": "",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 4,
+      "votes": 8785,
+      "pct": 1.35,
+      "elected": false
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "src": "assets/legend_nat.png",
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "inner": 0,
+      "opacity": 1,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 1113.8,
+      "y": 274.2,
+      "w": 868.3,
+      "h": 860.0
+    },
+    "map2": {
+      "x": 595.4,
+      "y": 275.6,
+      "w": 553.0,
+      "h": 547.7,
+      "enabled": true,
+      "allowWithLegend": true
+    }
+  }
+}

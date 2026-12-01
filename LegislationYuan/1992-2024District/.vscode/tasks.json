@@ -1,0 +1,50 @@
+{
+  // 立法院看板 · 地圖重跑任務（用 VSCode 打開 1992-2024District 這個資料夾）
+  // 用法：Ctrl+Shift+P → Tasks: Run Task → 選一個；或 Ctrl+Shift+B 跑預設那條
+  "version": "2.0.0",
+  "options": {
+    "cwd": "${workspaceFolder}",
+    "env": { "PYTHONIOENCODING": "utf-8" }
+  },
+  "inputs": [
+    {
+      "id": "years",
+      "type": "promptString",
+      "description": "要重跑的屆別（空白分隔）",
+      "default": "2012 2016"
+    }
+  ],
+  "tasks": [
+    {
+      "label": "地圖重跑：指定屆別（素材 + 中英看板）",
+      "type": "shell",
+      "command": "python video/rerun.py ${input:years}",
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "地圖重跑：2012",
+      "type": "shell",
+      "command": "python video/rerun.py 2012",
+      "problemMatcher": []
+    },
+    {
+      "label": "地圖重跑：2016",
+      "type": "shell",
+      "command": "python video/rerun.py 2016",
+      "problemMatcher": []
+    },
+    {
+      "label": "地圖重跑：只重建素材（2012 2016，不動看板）",
+      "type": "shell",
+      "command": "python video/build_map_assets.py --years 2012 2016",
+      "problemMatcher": []
+    },
+    {
+      "label": "地圖重跑：dry run（只看會做什麼）",
+      "type": "shell",
+      "command": "python video/rerun.py ${input:years} --dry",
+      "problemMatcher": []
+    }
+  ]
+}

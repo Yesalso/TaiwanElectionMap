@@ -11,8 +11,9 @@ layout_board.py — 立法院選舉看板「版式唯一真值」
     卡片內部幾何（照片位／黨名／票數／主席／黨徽／席次塊）完全照 CARD 現算，
     內容與布局不變，只是整体放大。
   · 右欄不分區卡、其他政黨清單、原住民面板全部移除（「只保留左側卡片」）。
-  · 地圖改成 1 主圖（選區級 district）＋ 1 輔圖（縣市級 county），
-    兩張各自獨立、不互相疊壓；輔圖佔主圖左側的最大可用空間。
+  · 地圖改成 1 主圖（選區級 district）＋ 2 輔圖（縣市級 county 在上、
+    直轄市放大圖 zoom 在下），三張各自獨立、不互相疊壓。
+  · 2026-11-30：縣市輔圖貼欄頂、下方新增直轄市放大圖（1969–1989 才有）。
 
 ★ 頁眉沿用 Mayors/2022NineInOne 縣市長看板的那一套：
   國旗白卡 → 主標題 → 年份圓盤（年 ＋ 月日）→ 席次統計卡（本場新增）。
@@ -35,11 +36,22 @@ HEADER_Y, HEADER_H = 32, 236          # 頁眉帶（236 = 2022 縣市長看板�
 MAP_Y, MAP_H = 284, 1120              # 地圖框（下緣 1404）
 CARD_X, CARD_W, CARD_H, CARD_GAP = 72, 1120, 280, 16   # 放大後的左欄政黨卡
 LEFT_X, LEFT_W = 72, 1120
-# 1 主圖 ＋ 1 輔圖：輔圖佔左側最大可用空間，主圖在右側喫滿高度
-AUX_X, AUX_W = 1208, 400              # 輔圖框（x 1208–1608）
+# 1 主圖 ＋ 2 輔圖：輔圖欄（400 寬）上半＝縣市級、下半＝直轄市放大圖，
+# 兩張上下排、各自獨立不疊壓；主圖在右側喫滿高度。
+AUX_X, AUX_W = 1208, 400              # 輔圖欄（x 1208–1608）
 MAP1_X, MAP_W = 1628, 860             # 主圖框（x 1628–2488）
 CONTENT_TOP = 284
 CONTENT_BOTTOM = 1404
+
+# 2026-11-30（使用者指定）：縣市輔圖「往上移動」、下方「新增直轄市放大圖」——
+#   縣市圖 400×550（素材 3203×4404，contain 後正好 400×550）由置中改貼欄頂
+#   （y 284–834），讓出的下半段 570 高給放大圖：
+#     y 850–1404（554 高，與主圖下緣 1404 對齊）＝ tw{y}_zoom.png contain。
+#   1969–1975 台北市（664×1063）→ 346×554；1980–1986 台北市＋高雄市上下
+#   串接（664×2190）→ 168×554；1989 兩市左右並排（1274×1650）→ 400×518
+#   置底。放大圖**不加文字標題**（使用者指定，圖內已有「台北市／高雄市」）。
+AUX_TOP_RECT = (1208, 284, 400, 550)          # 縣市級輔圖（貼欄頂）
+AUX_ZOOM_RECT = (1208, 850, 400, 554)         # 直轄市放大圖（貼欄底）
 
 # 2026-11-22：1948 第一屆專用輔圖框（使用者指定「輔圖放在左下方、面積更大」
 # 並「再向右移、盡可能貼近主圖但不能粘連」→「再往右移動 250px」）
@@ -84,7 +96,6 @@ CARD = dict(
     photo_h=0.952,                  # 照片框高（239/251，近滿高）
     photo_ar=0.632,                 # 照片寬/高＝151/239 ≈ 1:1.58
     photo_w_min=0.30,               # 窄卡可收窄到此寬，再窄就不做
-    gap1=0.087,                     # 照片 → 文字（22/251）
     em=0.534,                       # 黨徽直徑（134/251）
     em_cy=0.691,                    # 黨徽圓心 y（173.5/251，跨第 2–3 行）
     gap_em_seat=0.052,              # 黨徽 → 席次塊（13/251）
@@ -109,7 +120,18 @@ CARD = dict(
     # ---- 左欄專屬（2026-11-19：右欄完全不變）----
     em_scale_left=1.50,             # 左欄黨徽 ×1.50（0.534h → 0.80h，上下居中後放得下）
     photo_w_scale_left=1.10,        # 左欄照片框寬 ×1.1（高已近滿 0.952h，只能加寬）
+    # ---- 小卡專屬（2026-11-24 使用者指定，left3–left6）----
+    # 小卡照片框固定 85×142（設計 px，近滿高）；照片→文字間距統一 5px
+    # （2026-11-24 第二次指定：大卡小卡一律 5px，取代舊 gap1=0.087h／小卡 10px）；
+    # 空間不夠時由右側黨徽適當縮小讓出（見 party_geom 的 small 分支，
+    # 以「文字區 ≥ min_text」反解黨徽上限）。
+    photo_small=(85, 142),
+    gap1_small=5,                   # 照片 → 文字間距（設計 px，大小卡統一）
+    em_min_small=0.42,              # 小卡黨徽縮小的下限（×h），避免被壓得太小
 )
+
+# 左欄小卡（2×2，552×150）——照片框 85×142、黨徽縮小等 small 幾何的適用範圍
+SMALL_CARDS = ("left3", "left4", "left5", "left6")
 
 
 # ---------------------------------------------------------------- 政黨卡 · 右欄緊湊條
@@ -174,47 +196,64 @@ def party_geom_compact(w, h, digits=2):
                 deep_x=deep_x, deep_w=deep_w, deep_h=h)
 
 
-def party_geom(w, h, digits=2, em_scale=1.0, photo_w_scale=1.0, em_vcenter=False):
+def party_geom(w, h, digits=2, em_scale=1.0, photo_w_scale=1.0, em_vcenter=False,
+               small=False):
     """政黨卡內部幾何（相對卡左上角）。渲染器與骨架圖共用，避免兩套數字漂移。
 
     photo 為 None 表示這張卡放不下照片框（極窄卡）。
     em_scale／photo_w_scale：左欄卡放大用（黨徽 ×1.5、照片寬 ×1.1），右欄傳 1。
     em_vcenter：黨徽**上下居中**（2026-11-20 使用者指定，左欄用）；
     False 時照樣張釘在圓心 em_cy（0.691h，跨第 2–3 行）。
+    small：左欄小卡（left3–left6，2026-11-24 使用者指定）——照片框固定
+    85×142、照片→文字間距統一 5px（gap1_small，大小卡同值），黨徽適當縮小讓出空間。
     """
     c = CARD
     deep_w = (c["deep_w_3d"] if digits >= 3 else c["deep_w"]) * h
     deep_x = w - deep_w
+    inset = c["inset"] * h
+    gap1_px = float(c["gap1_small"])   # 照片→文字間距：大小卡統一固定 5px
+
     em = c["em"] * h * em_scale
     if em_vcenter:
         # 上下居中：只受卡高約束（上下各留 3% 邊距）
         em = min(em, 0.94 * h)
-        em_y = (h - em) / 2.0
     else:
         # 黨徽以圓心 em_cy 定位：放大後不得溢出卡面（上下各留 1% 邊距）
         em_max = 2.0 * min(c["em_cy"], 1.0 - c["em_cy"] - 0.01) * h
         em = min(em, em_max)
-        em_y = c["em_cy"] * h - em / 2.0
+
+    if small:
+        # 2026-11-24 使用者指定：小卡照片框固定 85×142、與文字距離 5px；
+        # 黨徽縮小上限由「文字區 ≥ min_text」反解（照片 85 ＋ 間距 5 吃掉
+        # 的寬度全部從黨徽讓出），下限 em_min_small 防止被壓得太小。
+        pw, ph = c["photo_small"]
+        photo = (inset, (h - ph) / 2.0, float(pw), float(ph))
+        text_x = inset + pw + gap1_px
+        em_by_text = (deep_x - (c["gap_em_seat"] + c["gap_text_em"]) * h
+                      - text_x - c["min_text"] * h)
+        em = max(min(em, em_by_text), c["em_min_small"] * h)
+    else:
+        # 照片框 1:1.58（樣張 151×239）：高 0.952h 推寬；寬度不夠由可用寬反推高；
+        # photo_w_scale 把寬再乘 1.1（左欄；高不動，因為已近滿高）
+        ph = c["photo_h"] * h
+        pw = ph * c["photo_ar"]
+        pw_max = (deep_x - c["gap_em_seat"] * h - em - c["gap_text_em"] * h
+                  - inset - c["min_text"] * h - gap1_px)
+        if pw > pw_max:
+            pw = max(0.0, pw_max)
+            ph = pw / c["photo_ar"]
+        ph = min(ph, c["photo_h"] * h)
+        pw = min(ph * c["photo_ar"] * photo_w_scale, pw_max)
+        if (w / h) >= c["min_aspect"] and pw >= c["photo_w_min"] * h:
+            photo = (inset, (h - ph) / 2.0, pw, ph)
+            text_x = inset + pw + gap1_px
+        else:
+            photo = None
+            text_x = inset
+
+    em_y = (h - em) / 2.0 if em_vcenter else c["em_cy"] * h - em / 2.0
     em_x = deep_x - c["gap_em_seat"] * h - em
     text_right = em_x - c["gap_text_em"] * h
-
-    inset = c["inset"] * h
-    # 照片框 1:1.58（樣張 151×239）：高 0.952h 推寬；寬度不夠由可用寬反推高；
-    # photo_w_scale 把寬再乘 1.1（左欄；高不動，因為已近滿高）
-    ph = c["photo_h"] * h
-    pw = ph * c["photo_ar"]
-    pw_max = text_right - inset - c["min_text"] * h - c["gap1"] * h
-    if pw > pw_max:
-        pw = max(0.0, pw_max)
-        ph = pw / c["photo_ar"]
-    ph = min(ph, c["photo_h"] * h)
-    pw = min(ph * c["photo_ar"] * photo_w_scale, pw_max)
-    if (w / h) >= c["min_aspect"] and pw >= c["photo_w_min"] * h:
-        photo = (inset, (h - ph) / 2.0, pw, ph)
-        text_x = inset + pw + c["gap1"] * h
-    else:
-        photo = None
-        text_x = inset
 
     return dict(deep_x=deep_x, deep_w=deep_w, deep_h=h,
                 em_x=em_x, em_y=em_y, em=em,
@@ -277,12 +316,15 @@ ELEMENTS = [
          spec="兩欄其餘政黨 · `黨名  X萬XXXX票`（無行首「-」、無得票率）· "
               "字級雙向自適應（欄寬 × 0.74rowH，上限 28）· 上緣距小卡 12"),
 
-    # ---- 右側地圖：1 主圖 ＋ 1 輔圖（各自獨立，不互相疊壓）----
-    # 輔圖吃滿主圖左側的最大可用空間（400 寬）；主圖 860 寬、高 1120 喫滿。
-    # 兩張素材都是整張海報等比 contain（0.727 比例，去海色透明底）。
+    # ---- 右側地圖：1 主圖 ＋ 2 輔圖（各自獨立，不互相疊壓）----
+    # 輔圖欄 400 寬：上半＝縣市級（貼欄頂）、下半＝直轄市放大圖（貼欄底）；
+    # 主圖 860 寬、高 1120 喫滿。素材都是整張海報等比 contain（去海色透明底）。
     dict(no=20, key="auxmap", name="輔圖 · 縣市級", kind="minimap", radius=12,
-         rect=(1208, 284, 400, 1120),
-         spec="400×1120 框 · legislative_county_{year} 整張等比 contain · 居中 · 不鋪底板"),
+         rect=AUX_TOP_RECT,
+         spec="400×550 框 · legislative_county_{year} 整張等比 contain · 貼欄頂 · 不鋪底板"),
+    dict(no=21, key="zoommap", name="輔圖 · 直轄市放大圖", kind="minimap", radius=12,
+         rect=AUX_ZOOM_RECT,
+         spec="400×554 框 · tw{year}_zoom 整張等比 contain · 貼欄底（1969–1989 才有）"),
     dict(no=11, key="map1", name="主圖 · 選區級", kind="map", radius=22,
          rect=(1628, 284, 860, 1120),
          spec="860×1120 框 · legislative_district_{year} 整張等比 contain · 不鋪底板"),
@@ -316,7 +358,8 @@ def _party_spec(w, h, key=""):
     g = party_geom(w, h,
                    em_scale=c["em_scale_left"] if left else 1.0,
                    photo_w_scale=c["photo_w_scale_left"] if left else 1.0,
-                   em_vcenter=left)
+                   em_vcenter=left,
+                   small=key in SMALL_CARDS)
     photo = ("照片框 %.0f×%.0f" % (g["photo"][2], g["photo"][3])) if g["photo"] else "無照片框"
     return ("滿色圓角 · %s · 黨名 %.1f · 票數 %.1f／萬·票 %.1f · 主席 %.1f＋小標 %.1f · "
             "得票率 %.1f · 黨徽 %.0f（cy %.2fh%s）· 席次塊 %.0f×%.0f"

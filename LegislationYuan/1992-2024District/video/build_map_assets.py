@@ -15,6 +15,7 @@ build_map_assets.py — 把海報地圖轉成看板可用的透明底 PNG
   舊的 `video/2024.png`（鄉鎮）/ `video/2024-2.png`（縣市）不再使用。
 """
 
+import argparse
 import os
 import numpy as np
 from PIL import Image
@@ -34,16 +35,25 @@ MAP_2008 = os.path.join(HERE, os.pardir, os.pardir, "2008-2024", "map")
 #   輔圖 2  ← 2008-2024/map/legislative_county_{y}_party_lead_map.png
 YEARS = (2008, 2012, 2016, 2020, 2024)
 ROLES = [
-    (os.path.join(MAP_1992, "legislative_district_%d_party_lead_map.png"),
+    ("district", os.path.join(MAP_1992, "legislative_district_%d_party_lead_map.png"),
      "tw%d_district.png", "主圖 1 · 選區級"),
-    (os.path.join(MAP_2008, "legislative_township_%d_party_lead_map.png"),
+    ("township", os.path.join(MAP_2008, "legislative_township_%d_party_lead_map.png"),
      "tw%d_township.png", "主圖 2 · 鄉鎮市區級"),
-    (os.path.join(MAP_1992, "legislative_election_%d_party_lead_map.png"),
+    ("election", os.path.join(MAP_1992, "legislative_election_%d_party_lead_map.png"),
      "tw%d_election.png", "輔圖 1 · 選舉得票級"),
-    (os.path.join(MAP_2008, "legislative_county_%d_party_lead_map.png"),
+    ("county", os.path.join(MAP_2008, "legislative_county_%d_party_lead_map.png"),
      "tw%d_county.png", "輔圖 2 · 縣市級"),
 ]
-JOBS = [(src % y, dst % y, f"{y} {role}") for y in YEARS for src, dst, role in ROLES]
+ROLE_KEYS = tuple(r[0] for r in ROLES)
+
+
+def select_jobs(years=None, roles=None):
+    """按 --years / --roles 過濾 JOBS（不給就全跑，維持舊行為）。"""
+    ys = set(years) if years else set(YEARS)
+    rs = set(roles) if roles else set(ROLE_KEYS)
+    return [(src % y, dst % y, f"{y} {role}")
+            for y in YEARS for key, src, dst, role in ROLES
+            if y in ys and key in rs]
 
 SEA = np.array([50, 50, 50])             # 海報底色 #323232
 
@@ -104,5 +114,22 @@ def build(src, dst, role="", tol=14):
 
 
 if __name__ == "__main__":
-    for s, d, r in JOBS:
-        build(s, d, r)
+    ap = argparse.ArgumentParser(
+        description="海報地圖 → 看板用透明底 PNG（預設 2008–2024 五屆 × 四張全跑）")
+    ap.add_argument("--years", nargs="+", type=int, default=None,
+                    help="只跑這幾屆，例：--years 2012 2016")
+    ap.add_argument("--roles", nargs="+", choices=ROLE_KEYS, default=None,
+                    help="只跑這幾張圖：district / township / election / county")
+    ap.add_argument("--list", action="store_true", help="只列出會跑的檔案，不執行")
+    a = ap.parse_args()
+
+    jobs = select_jobs(a.years, a.roles)
+    if not jobs:
+        raise SystemExit("沒有符合條件的檔案，請檢查 --years / --roles")
+    for s, d, r in jobs:
+        if a.list:
+            print(f"[dry] {r}：{s} → {d}")
+        else:
+            build(s, d, r)
+    if not a.list:
+        print(f"完成 {len(jobs)} 張")

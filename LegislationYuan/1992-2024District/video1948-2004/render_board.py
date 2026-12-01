@@ -60,6 +60,9 @@ PARTY_BADGE = {
     "tsu": "台湾团结联盟.png",
     "nsu": "无党团结联盟.png",
     "tba": "台湾基进.png",
+    # 2026-11-23：兩黨黨旗已更新（使用者指定），改走素材不再用首字代用品
+    "dssd": "中国民主社会党.png",
+    "ycp": "中国青年党.png",
 }
 
 
@@ -164,7 +167,7 @@ PAL = {
     "nca":  dict(base=(126, 190, 196), deep=(55, 115, 122)),  # 新國家連線 青
     "twpp": dict(base=(200, 168, 140), deep=(120, 90, 65)),   # 台灣吾黨 棕
     # 1948 第一屆特有政黨（year_data.PARTIES 註冊表引用；Video 素材庫無徽章）
-    "dssd": dict(base=(150, 110, 200), deep=(90, 60, 130)),   # 中國民主社會黨 紫
+    "dssd": dict(base=(101, 70, 0), deep=(65, 45, 0)),        # 中國民主社會黨 #654600（2026-11-23 使用者指定）
     "ycp":  dict(base=(240, 150, 50),  deep=(150, 85, 20)),   # 中國青年黨 橘
     # 缺額：半圓空心點「白圈黑底」，base 供索引不崩，實際畫法見 hemicycle()
     "vacant": dict(base=(0, 0, 0), deep=(0, 0, 0)),
@@ -385,6 +388,12 @@ def apply_profile(year):
     # 1992–2004 只有 district／county 兩套透明底素材（見 build_map_assets.py）
     MAP_FILES = {k: os.path.join(A, f"tw{year}_{k}.png")
                  for k in ("district", "county")}
+    # 2026-11-30（使用者指定）：1969–1989 另有直轄市放大圖（台北市／高雄市
+    # 在主圖上太小）——build_1969_1989_board_assets.py 產出 tw{y}_zoom.png，
+    # 放在縣市輔圖正下方。1992–2004 與 1948 沒有這張素材 → 該欄留空。
+    zf = os.path.join(A, f"tw{year}_zoom.png")
+    if os.path.isfile(zf):
+        MAP_FILES["zoom"] = zf
     if year == 1948:
         # 2026-11-22（使用者指定）：1948 輔圖改用 ward 級地圖 —— ward.png
         # 經 build_1948_board_assets.py 處理（#3F48CC 藍填色與白底 → 透明、
@@ -731,6 +740,13 @@ class Render(Board):
         """Video 素材庫（Video/assets/party）的政黨徽章，背景已轉透明；
         每個 key 只轉檔一次（badge_transparent 是全圖 numpy 運算）。"""
         if key not in self.badges:
+            if key in ("dssd", "ycp"):
+                # 2026-11-23：這兩張是**完整矩形黨旗**（四角即旗面底色），
+                # badge_transparent 會把與邊緣連通的旗面整片摳成透明，
+                # 因此原樣載入，不加圓盤、不去背。
+                self.badges[key] = Image.open(
+                    os.path.join(PARTY_SRC, PARTY_BADGE[key])).convert("RGBA")
+                return self.badges[key]
             src = Image.open(os.path.join(PARTY_SRC, PARTY_BADGE[key]))
             im = badge_transparent(src)
             if key == "tpp":
@@ -1133,7 +1149,9 @@ class Render(Board):
                     src = self.badge(m)
                     self.contain(src, ex, ey, es, es)
                 else:
-                    self.d.ellipse(self.box(ex, ey, es, es), fill=deep + (255,))
+                    # 2026-11-24 使用者指定：無徽章圓牌改填**卡片同色**（base），
+                    # 不再用深一階 deep（未註冊黨回退 ind 時＝#60666E → #A6A6A6）
+                    self.d.ellipse(self.box(ex, ey, es, es), fill=base + (255,))
                 # 黨名照樣張「頂滿黨徽→席次塊」，剩餘空隙按字間距均分；
                 # 2026-11-22：長英文名（如 China Democratic Socialist Party）
                 # 單行字級過小時拆兩行（wrap_two，中文名無空格不受影響）
@@ -1291,9 +1309,10 @@ class Render(Board):
             src = self.badge(mark)
             self.contain(src, ex, ey, es, es)
         else:
-            self.d.ellipse(self.box(ex, ey, es, es), fill=deep + (255,))
+            # 2026-11-24 使用者指定：無徽章圓牌改填卡片同色（base），首字色同步跟 base
+            self.d.ellipse(self.box(ex, ey, es, es), fill=base + (255,))
             self.text((ex + es / 2, ey + es / 2 + es * 0.02), d["cn"][0],
-                      es * 0.50, WHITE if _lum(deep) <= 150 else col, anchor="mm")
+                      es * 0.50, WHITE if _lum(base) <= 150 else col, anchor="mm")
 
         # 文字區（黨徽 → 席次塊之間）
         tx, tw = x + g["name_x"], g["name_right"] - g["name_x"]
@@ -1348,12 +1367,14 @@ class Render(Board):
         # 領袖稱謂（1948／1969／1972 國民黨＝「總裁」；其餘「主席」）
         tag = d.get("leader_tag") or "主席"
         # 左欄卡（2026-11-19 指定）：黨徽 ×1.5、照片框寬 ×1.1、上下居中；
-        # 右欄完全不變
+        # 小卡（left3–left6，2026-11-24 指定）：照片框固定 85×142、
+        # 照片→文字 10px，黨徽適當縮小；右欄完全不變
         left = el["key"].startswith("left")
         g = L.party_geom(w, h, len(str(d["seats"])),
                          em_scale=c["em_scale_left"] if left else 1.0,
                          photo_w_scale=c["photo_w_scale_left"] if left else 1.0,
-                         em_vcenter=left)
+                         em_vcenter=left,
+                         small=el["key"] in L.SMALL_CARDS)
         base, deep = d["base"], d["deep"]
         col = card_ink(base)
 
@@ -1384,10 +1405,12 @@ class Render(Board):
             src = self.badge(mark)
             self.contain(src, ex, ey, es, es)
         else:
-            # 沒有徽章檔時的保底：深色圓牌**留白不放首字**。
+            # 沒有徽章檔時的保底：圓牌**留白不放首字**。
             # 2026-11-22 使用者指定：所有無徽章檔的政黨圓牌一律留白，
             # 不論有無席次（含全國民主非政黨聯盟、民主聯盟等有席次小黨）。
-            self.d.ellipse(self.box(ex, ey, es, es), fill=deep + (255,))
+            # 2026-11-24 使用者指定：圓牌填色改為**卡片同色**（base）——
+            # 未註冊黨（如工黨）回退 ind 時＝#60666E → #A6A6A6，不再用深一階 deep
+            self.d.ellipse(self.box(ex, ey, es, es), fill=base + (255,))
 
         tx, tw = x + g["text_x"], g["text_w"]
 
@@ -1680,12 +1703,14 @@ class Render(Board):
         self.contain(self.load(path), x, y, w, h)
 
     def minimap_panel(self, el, path):
-        """輔圖（縣市級）：獨立放在主圖左側的最大可用空間（400×1120 框）。
+        """輔圖（縣市級）：獨立放在主圖左側的輔圖欄上半（400×550 框）。
         **不鋪底板** —— 素材本身透明底直接疊上，不留黑框。
         2026-11-22（使用者指定「輔圖放在左下方、面積更大一點」）：1948 輔圖
         （橫版全中國圖）改放**左下空區** AUX1948_RECT（1120×510，首屆
         left5／left6 與其他政黨清單全空），contain 後 623×510、貼框底與
         主圖下緣（1404）對齊，面積約為原 400×327 的 2.4 倍。
+        2026-11-30（使用者指定「輔圖往上移動一點」）：其餘屆別由框內垂直
+        置中改**貼欄頂**（y 284），讓出下半段給直轄市放大圖。
         """
         x, y, w, h = el["rect"]
         if VACANT > 0:                           # 僅 1948 走左下大框
@@ -1694,7 +1719,17 @@ class Render(Board):
             x, y, w, h = L.AUX1948_RECT
             self.contain(self.load(path), x, y, w, h, va="bottom", ha="right")
             return
-        self.contain(self.load(path), x, y, w, h)
+        self.contain(self.load(path), x, y, w, h, va="top")
+
+    def zoommap_panel(self, el, path):
+        """直轄市放大圖（2026-11-30 使用者指定新增）：放在縣市輔圖正下方的
+        AUX_ZOOM_RECT（400×554），整張 contain、水平置中、**貼欄底**（下緣
+        1404 與主圖對齊），不加文字標題（使用者指定）。
+        素材 tw{y}_zoom.png 由 build_1969_1989_board_assets.py 產出
+        （海色 #323232 → 透明、黑線 → 6px 白線、白框與白字不動）。
+        只有 1969–1989 有這張圖；沒有時 build() 直接跳過、該欄留空。"""
+        x, y, w, h = el["rect"]
+        self.contain(self.load(path), x, y, w, h, va="bottom")
 
     def _wrap_text(self, s, size, width, max_lines):
         """貪婪換行（2026-11-22 三修，中英共用）：拉丁文斷詞、CJK 斷字；
@@ -1809,11 +1844,14 @@ class Render(Board):
         # 其他政黨清單（兩欄、預留空間）：列出榜外政黨，按票數降序
         self.other_list(E("others_l"), others, cols=2)
 
-        # 1 主圖（選區級）＋ 1 輔圖（縣市級），各自獨立不疊壓：
-        #   輔圖吃滿主圖左側最大空間，主圖在右側喫滿高度。
+        # 1 主圖（選區級）＋ 2 輔圖（縣市級在上、直轄市放大圖在下）：
+        #   輔圖欄上半放縣市圖，下半放放大圖，主圖在右側喫滿高度。
         # 2026-11-21：改讀 MAP_FILES（--year/--all 按屆切換）
         self.minimap_panel(E("auxmap"), MAP_FILES["county"])
         self.map_panel(E("map1"), MAP_FILES["district"])
+        # 2026-11-30：直轄市放大圖（僅 1969–1989 有素材）
+        if "zoom" in MAP_FILES:
+            self.zoommap_panel(E("zoommap"), MAP_FILES["zoom"])
 
         # 2026-11-22（使用者指定）：1948 左下空區再切成三段 ——
         #   說明文字（x 72 → 蒙古圖左緣）｜ 蒙古地方選舉圖（505,891–1213,1430）

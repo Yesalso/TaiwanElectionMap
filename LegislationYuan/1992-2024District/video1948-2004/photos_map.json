@@ -1,0 +1,85 @@
+{
+  "1948": [
+    { "party": "中國國民黨",     "src": "蔣中正.png", "name": "蔣中正", "seats": 716 },
+    { "party": "中國民主社會黨", "src": "張君勱.png", "name": "張君勱", "seats": 17 },
+    { "party": "中國青年黨",     "src": "曾琦.png",   "name": "曾琦",   "seats": 6 }
+  ],
+  "1969": [
+    { "party": "中國國民黨", "src": "蔣中正.png", "name": "蔣中正", "seats": 8 }
+  ],
+  "1972": [
+    { "party": "中國國民黨", "src": "蔣中正.png", "name": "蔣中正", "seats": 41 },
+    { "party": "中國青年黨", "src": "李璜.png",   "name": "李璜",   "seats": 1 }
+  ],
+  "1975": [
+    { "party": "中國國民黨", "src": "蔣經國.png", "name": "蔣經國", "seats": 43 },
+    { "party": "中國青年黨", "src": "李璜.png",   "name": "李璜",   "seats": 1 }
+  ],
+  "1980": [
+    { "party": "中國國民黨", "src": "蔣經國.png", "name": "蔣經國", "seats": 81 },
+    { "party": "中國青年黨", "src": "李璜.png",   "name": "李璜",   "seats": 2 }
+  ],
+  "1983": [
+    { "party": "中國國民黨", "src": "蔣經國.png", "name": "蔣經國", "seats": 83 },
+    { "party": "中國青年黨", "src": "李璜.png",   "name": "李璜",   "seats": 2 }
+  ],
+  "1986": [
+    { "party": "中國國民黨", "src": "蔣經國.png", "name": "蔣經國", "seats": 79 },
+    { "party": "民主進步黨", "src": "江鵬堅.png", "name": "江鵬堅", "seats": 12 },
+    { "party": "中國青年黨", "src": "李璜.png",   "name": "李璜",   "seats": 2 }
+  ],
+  "1989": [
+    { "party": "中國國民黨", "src": "李登輝.png", "name": "李登輝", "seats": 94 },
+    { "party": "民主進步黨", "src": "黃信介.png", "name": "黃信介", "seats": 21 },
+    { "party": "中國青年黨", "src": "李璜.png",   "name": "李璜",   "seats": 1 }
+  ],
+  "1992": [
+    { "party": "中國國民黨",     "src": "李登輝.png", "name": "李登輝", "seats": 95 },
+    { "party": "民主進步黨",     "src": "許信良.png", "name": "許信良", "seats": 51 },
+    { "party": "中華社會民主黨", "src": "朱高正.png", "name": "朱高正", "seats": 1 }
+  ],
+  "1995": [
+    { "party": "中國國民黨", "src": "李登輝.png", "name": "李登輝", "seats": 85 },
+    { "party": "民主進步黨", "src": "施明德.png", "name": "施明德", "seats": 54 },
+    { "party": "新黨",       "src": "陳癸淼.png", "name": "陳癸淼", "seats": 21 }
+  ],
+  "1998": [
+    { "party": "中國國民黨", "src": "李登輝.png", "name": "李登輝", "seats": 123 },
+    { "party": "民主進步黨", "src": "林義雄.png", "name": "林義雄", "seats": 70 },
+    { "party": "新黨",       "src": "周陽山.png", "name": "周陽山", "seats": 11 }
+  ],
+  "2001": [
+    { "party": "民主進步黨",   "src": "謝長廷.png", "name": "謝長廷", "seats": 87 },
+    { "party": "中國國民黨",   "src": "連戰.png",   "name": "連戰",   "seats": 68 },
+    { "party": "親民黨",       "src": "宋楚瑜.png", "name": "宋楚瑜", "seats": 46 },
+    { "party": "台灣團結聯盟", "src": "黃主文.png", "name": "黃主文", "seats": 13 },
+    { "party": "新黨",         "src": "謝啟大.png", "name": "謝啟大", "seats": 1 }
+  ],
+  "2004": [
+    { "party": "民主進步黨",   "src": "陳水扁.png", "name": "陳水扁", "seats": 89 },
+    { "party": "中國國民黨",   "src": "連戰.png",   "name": "連戰",   "seats": 79 },
+    { "party": "親民黨",       "src": "宋楚瑜.png", "name": "宋楚瑜", "seats": 34 },
+    { "party": "台灣團結聯盟", "src": "黃主文.png", "name": "黃主文", "seats": 12 },
+    { "party": "無黨團結聯盟", "src": "張博雅.png", "name": "張博雅", "seats": 6 }
+  ],
+  "2001_test": [
+    {
+      "party": "民主進步黨",
+      "src": "test_dpp.png",
+      "name": "示例DPP",
+      "seats": 87
+    },
+    {
+      "party": "中國國民黨",
+      "src": "test_kmt.png",
+      "name": "示例KMT",
+      "seats": 68
+    },
+    {
+      "party": "親民黨",
+      "src": "test_tpp.png",
+      "name": "示例TPP",
+      "seats": 46
+    }
+  ]
+}

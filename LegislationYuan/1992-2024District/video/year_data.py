@@ -47,7 +47,7 @@ PARTIES = {
     "新黨":         dict(badge="np",  pal="np",  en="NP"),
     "無黨團結聯盟": dict(badge="nsu", pal="nsu", en="NSU"),
     "台灣團結聯盟": dict(badge="tsu", pal="tsu", en="TSU"),
-    "台灣基進":     dict(badge="tba", pal="tba", en="TBA"),
+    "台灣基進":     dict(badge="tba", pal="tba", en="TSP"),
 }
 # json 內的異體名 → 顯示名（簡繁／全稱統一）
 ALIAS = {

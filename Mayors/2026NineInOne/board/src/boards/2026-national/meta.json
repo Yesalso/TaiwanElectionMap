@@ -1,0 +1,258 @@
+{
+  "id": "2026-national",
+  "meta": {
+    "election": "2026年九合一選舉",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "figures": "display",
+    "office": "全國 22 縣市長",
+    "officeEn": "County Magistrates & Mayors, All 22",
+    "county": "全國",
+    "countyShort": "全國",
+    "countyLine": false,
+    "electorate": 19574984,
+    "turnout": 65.03,
+    "validVotes": 12556271,
+    "invalidVotes": 172618,
+    "castVotes": 12728889,
+    "dataNote": "票數＝22 場縣市看板（中選會 2026 開票結果）逐場彙總；席次＝國民黨 11／民進黨 10／無黨籍 1（2026-11-28 指定；2026-11-29 民進黨改為 10 席）；地圖＝2026九合一_县市得票率地图／2026九合一_乡镇市区得票率地图",
+    "header": {
+      "role": "時任總統",
+      "name": "賴清德",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "photoSrc": "assets/incumbent/賴清德.png",
+      "stats": [
+        {
+          "label": "投票率",
+          "value": "65.03%"
+        },
+        {
+          "label": "有效票",
+          "value": "1255萬6271 票"
+        },
+        {
+          "label": "無效票",
+          "value": "17萬2618 票"
+        },
+        {
+          "label": "選舉人數",
+          "value": "1957萬4984 人"
+        }
+      ]
+    }
+  },
+  "candidates": [
+    {
+      "key": "dpp",
+      "name": "民主進步黨",
+      "nameEn": "",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "partyEn": "Democratic Progressive Party",
+      "number": 1,
+      "votes": 6032152,
+      "pct": 48.04,
+      "elected": false,
+      "seats": 10,
+      "sub": "賴清德",
+      "leader": "賴清德"
+    },
+    {
+      "key": "kmt",
+      "name": "中國國民黨",
+      "nameEn": "",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "partyEn": "Kuomintang",
+      "number": 2,
+      "votes": 5884236,
+      "pct": 46.86,
+      "elected": false,
+      "seats": 11,
+      "sub": "鄭麗文",
+      "leader": "鄭麗文"
+    },
+    {
+      "key": "ind",
+      "name": "無黨籍",
+      "nameEn": "",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 3,
+      "votes": 549701,
+      "pct": 4.38,
+      "elected": false,
+      "seats": 1,
+      "sub": "",
+      "color": "#8d93a6",
+      "order": 1
+    },
+    {
+      "key": "tpp",
+      "name": "台灣民眾黨",
+      "nameEn": "",
+      "party": "台灣民眾黨",
+      "partyShort": "TPP",
+      "partyEn": "Taiwan People's Party",
+      "number": 4,
+      "votes": 55364,
+      "pct": 0.44,
+      "elected": false,
+      "seats": 0,
+      "sub": "黃國昌",
+      "leader": "黃國昌",
+      "order": 2
+    },
+    {
+      "key": "oth5",
+      "name": "司法正義黨",
+      "nameEn": "",
+      "party": "其他政黨",
+      "partyShort": "OTH",
+      "partyEn": "",
+      "number": 5,
+      "votes": 14113,
+      "pct": 0.11,
+      "elected": false,
+      "seats": 0,
+      "sub": "",
+      "color": "#8d93a6"
+    },
+    {
+      "key": "oth6",
+      "name": "臺灣SoR無法黨",
+      "nameEn": "",
+      "party": "其他政黨",
+      "partyShort": "OTH",
+      "partyEn": "",
+      "number": 6,
+      "votes": 7277,
+      "pct": 0.06,
+      "elected": false,
+      "seats": 0,
+      "sub": "",
+      "color": "#8d93a6"
+    },
+    {
+      "key": "oth7",
+      "name": "司法改革黨",
+      "nameEn": "",
+      "party": "其他政黨",
+      "partyShort": "OTH",
+      "partyEn": "",
+      "number": 7,
+      "votes": 7245,
+      "pct": 0.06,
+      "elected": false,
+      "seats": 0,
+      "sub": "",
+      "color": "#8d93a6"
+    },
+    {
+      "key": "oth8",
+      "name": "三勢團結促進聯盟",
+      "nameEn": "",
+      "party": "其他政黨",
+      "partyShort": "OTH",
+      "partyEn": "",
+      "number": 8,
+      "votes": 2911,
+      "pct": 0.02,
+      "elected": false,
+      "seats": 0,
+      "sub": "",
+      "color": "#8d93a6"
+    },
+    {
+      "key": "oth9",
+      "name": "台灣麻將最大黨",
+      "nameEn": "",
+      "party": "其他政黨",
+      "partyShort": "OTH",
+      "partyEn": "",
+      "number": 9,
+      "votes": 2547,
+      "pct": 0.02,
+      "elected": false,
+      "seats": 0,
+      "sub": "",
+      "color": "#8d93a6"
+    },
+    {
+      "key": "oth10",
+      "name": "台灣團結聯盟",
+      "nameEn": "",
+      "party": "其他政黨",
+      "partyShort": "OTH",
+      "partyEn": "",
+      "number": 10,
+      "votes": 790,
+      "pct": 0.01,
+      "elected": false,
+      "seats": 0,
+      "sub": "",
+      "color": "#8d93a6"
+    },
+    {
+      "key": "oth11",
+      "name": "台灣工黨",
+      "nameEn": "",
+      "party": "其他政黨",
+      "partyShort": "OTH",
+      "partyEn": "",
+      "number": 11,
+      "votes": 620,
+      "pct": 0.0,
+      "elected": false,
+      "seats": 0,
+      "sub": "",
+      "color": "#8d93a6"
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "disabled": false,
+      "inner": 0,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 625.5,
+      "y": 248,
+      "w": 638.5,
+      "h": 854,
+      "src": "assets/map.png"
+    },
+    "map2": {
+      "x": 1300.0,
+      "y": 248,
+      "w": 638.5,
+      "h": 854,
+      "src": "assets/map2.png",
+      "enabled": true,
+      "allowWithLegend": true
+    },
+    "ribbon": {
+      "disabled": true
+    },
+    "minors": {
+      "smallMax": 2,
+      "groupGap": 16,
+      "padL": 10,
+      "padR": 12,
+      "subInk": "rgba(255,255,255,0.86)",
+      "othersMaxTextW": 285
+    }
+  }
+}

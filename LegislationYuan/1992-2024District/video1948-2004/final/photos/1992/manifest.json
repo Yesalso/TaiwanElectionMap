@@ -1,0 +1,400 @@
+{
+  "year": 1992,
+  "tol": 8,
+  "decontam": 2,
+  "reach": 3,
+  "algo": "white-key v3 (pure-white gate + CC classify + near-white flood) + cover crop + card radius mask",
+  "source_root": "..\\candidate",
+  "items": [
+    {
+      "slot": "left1",
+      "src": "李登輝.png",
+      "out": "1992_left1_中國國民黨_李登輝.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 34.56,
+      "bg_area_min": 28991,
+      "bg_components": 1,
+      "grow_px": 782,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "李登輝",
+      "party": "中國國民黨",
+      "fallback": false,
+      "source_size": [
+        668,
+        1085
+      ],
+      "cut_size": [
+        668,
+        992
+      ],
+      "output_size": [
+        165,
+        245
+      ],
+      "soften_px": 3226,
+      "decontam_px": 1890,
+      "decontam_r": 2,
+      "box": [
+        72,
+        214,
+        165,
+        245
+      ],
+      "radius": 24,
+      "fit": {
+        "head_w_source": 514,
+        "head_cx_source": 345,
+        "ink_top_source": 4,
+        "scale": 0.2568,
+        "scaled": [
+          172,
+          255
+        ],
+        "crop": [
+          6,
+          0
+        ],
+        "head_ratio_after": 0.8,
+        "head_ratio_before": 0.769,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left2",
+      "src": "許信良.png",
+      "out": "1992_left2_民主進步黨_許信良.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 29.05,
+      "bg_area_min": 1767,
+      "bg_components": 1,
+      "grow_px": 98,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "許信良",
+      "party": "民主進步黨",
+      "fallback": false,
+      "source_size": [
+        168,
+        263
+      ],
+      "cut_size": [
+        168,
+        249
+      ],
+      "output_size": [
+        165,
+        245
+      ],
+      "soften_px": 856,
+      "decontam_px": 1804,
+      "decontam_r": 2,
+      "box": [
+        72,
+        476,
+        165,
+        245
+      ],
+      "radius": 24,
+      "fit": {
+        "head_w_source": 130,
+        "head_cx_source": 87,
+        "ink_top_source": 3,
+        "scale": 1.0154,
+        "scaled": [
+          171,
+          253
+        ],
+        "crop": [
+          6,
+          0
+        ],
+        "head_ratio_after": 0.8,
+        "head_ratio_before": 0.774,
+        "upscaled": true
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left4",
+      "src": "朱高正.png",
+      "out": "1992_left4_中華社會民主黨_朱高正.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 36.53,
+      "bg_area_min": 594,
+      "bg_components": 1,
+      "grow_px": 21,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "朱高正",
+      "party": "中華社會民主黨",
+      "fallback": false,
+      "source_size": [
+        110,
+        135
+      ],
+      "cut_size": [
+        110,
+        135
+      ],
+      "output_size": [
+        85,
+        147
+      ],
+      "soften_px": 84,
+      "decontam_px": 615,
+      "decontam_r": 1,
+      "box": [
+        640,
+        736,
+        85,
+        147
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 76,
+        "head_cx_source": 57,
+        "ink_top_source": 2,
+        "scale": 1.0889,
+        "scaled": [
+          120,
+          147
+        ],
+        "crop": [
+          20,
+          0
+        ],
+        "head_ratio_after": 0.974,
+        "head_ratio_before": 0.691,
+        "upscaled": true
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left3",
+      "src": "D:\\Windows\\TaiwanElection\\LegislationYuan\\1992-2024District\\candidate\\得票率过低.png",
+      "out": "1992_left3_無黨籍_得票率过低.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 53.34,
+      "bg_area_min": 43200,
+      "bg_components": 1,
+      "grow_px": 1444,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "得票率过低",
+      "party": "無黨籍",
+      "fallback": true,
+      "source_size": [
+        960,
+        1125
+      ],
+      "cut_size": [
+        960,
+        979
+      ],
+      "output_size": [
+        85,
+        147
+      ],
+      "soften_px": 7151,
+      "decontam_px": 610,
+      "decontam_r": 1,
+      "box": [
+        72,
+        736,
+        85,
+        147
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 0,
+        "head_cx_source": 480,
+        "ink_top_source": 0,
+        "scale": 0.1502,
+        "scaled": [
+          144,
+          147
+        ],
+        "crop": [
+          30,
+          0
+        ],
+        "head_ratio_after": 0.0,
+        "head_ratio_before": 0.0,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left5",
+      "src": "D:\\Windows\\TaiwanElection\\LegislationYuan\\1992-2024District\\candidate\\得票率过低.png",
+      "out": "1992_left5_工黨_得票率过低.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 53.34,
+      "bg_area_min": 43200,
+      "bg_components": 1,
+      "grow_px": 1444,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "得票率过低",
+      "party": "工黨",
+      "fallback": true,
+      "source_size": [
+        960,
+        1125
+      ],
+      "cut_size": [
+        960,
+        979
+      ],
+      "output_size": [
+        85,
+        147
+      ],
+      "soften_px": 7151,
+      "decontam_px": 610,
+      "decontam_r": 1,
+      "box": [
+        72,
+        898,
+        85,
+        147
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 0,
+        "head_cx_source": 480,
+        "ink_top_source": 0,
+        "scale": 0.1502,
+        "scaled": [
+          144,
+          147
+        ],
+        "crop": [
+          30,
+          0
+        ],
+        "head_ratio_after": 0.0,
+        "head_ratio_before": 0.0,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left6",
+      "src": "D:\\Windows\\TaiwanElection\\LegislationYuan\\1992-2024District\\candidate\\得票率过低.png",
+      "out": "1992_left6_勞動黨_得票率过低.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 53.34,
+      "bg_area_min": 43200,
+      "bg_components": 1,
+      "grow_px": 1444,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "得票率过低",
+      "party": "勞動黨",
+      "fallback": true,
+      "source_size": [
+        960,
+        1125
+      ],
+      "cut_size": [
+        960,
+        979
+      ],
+      "output_size": [
+        85,
+        147
+      ],
+      "soften_px": 7151,
+      "decontam_px": 610,
+      "decontam_r": 1,
+      "box": [
+        640,
+        898,
+        85,
+        147
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 0,
+        "head_cx_source": 480,
+        "ink_top_source": 0,
+        "scale": 0.1502,
+        "scaled": [
+          144,
+          147
+        ],
+        "crop": [
+          30,
+          0
+        ],
+        "head_ratio_after": 0.0,
+        "head_ratio_before": 0.0,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    }
+  ]
+}

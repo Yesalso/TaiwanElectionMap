@@ -11,8 +11,10 @@ Design rules:
   (`gensekigothic-h.ttc` for text, `Noto Sans` for digits) as the Chinese board.
 - **Vote counts are the only exception to "use English":** `603萬5971票` becomes
   the Western thousands-separated numeral `6,035,971` (no unit word).
-- Party names use their common short English names / abbreviations so they fit
-  the same card geometry. Party leaders use their standard English spellings.
+- Major parties keep short English names / abbreviations so they fit the same
+  card geometry. Small parties use the official English party names listed in
+  Wikipedia's election-result tables (En_wiki.txt). Party leaders use their
+  standard English spellings.
 
 ---
 
@@ -54,91 +56,91 @@ Design rules:
 | 無黨團結聯盟 | NSU |
 | 無黨團 結聯盟 | NSU |
 | 台灣團結聯盟 | TSU |
-| 台灣基進 | TBA |
+| 台灣基進 | TSP |
 
 ## All other parties (small-party lists)
 
 | Chinese | English |
 |---|---|
-| 一邊一國行動黨 | One-Country Action Party |
+| 一邊一國行動黨 | Taiwan Action Party Alliance |
 | 世界和平黨 | World Peace Party |
-| 中國和平統一黨 | Peaceful Unification Party |
+| 中國和平統一黨 | Chinese Peace Unification Party |
 | 中國生產黨 | Chinese Production Party |
-| 中華台商愛國黨 | Taiwan Business Patriotic Party |
+| 中華台商愛國黨 | Taiwan Businessmen Party |
 | 中華婦女黨 | Chinese Women's Party |
-| 中華愛國同心黨 | Chinese Patriotic Unity Party |
-| 中華文化共和黨 | Chinese Cultural Republican Party |
-| 中華文化復興在理黨 | Chinese Cultural Revival Party |
-| 中華新住民黨 | New Residents Party |
-| 中華民國機車黨 | ROC Motorcycle Party |
-| 中華民國臺灣基本法連 | Taiwan Basic Law Alliance |
-| 中華民國臺灣基本法連線 | Taiwan Basic Law Network |
-| 中華照生黨 | Life-Care Party |
-| 中華統一促進黨 | Unification Promotion Party |
-| 中華聯合黨 | Chinese United Party |
-| 人民最大黨 | People's Greatest Party |
-| 人民民主陣線 | People's Democracy Front |
-| 人民民主黨 | People's Democracy Party |
-| 信心希望聯盟 | Confidence & Hope Alliance |
-| 健保免費連線 | Free Healthcare Network |
-| 公民黨 | Citizen Party |
-| 制度救世島 | Salvation Island |
-| 制憲聯盟 | Constitution Alliance |
+| 中華愛國同心黨 | Chung Hua Ai Kuo Tung Hsin Dang |
+| 中華文化共和黨 | Chinese Culture Republican Party |
+| 中華文化復興在理黨 | Chinese Culture Revival Party |
+| 中華新住民黨 | Chinese New Inhabitant Party |
+| 中華民國機車黨 | The Motorists' Party of ROC |
+| 中華民國臺灣基本法連 | Taiwan Basic Laws Party |
+| 中華民國臺灣基本法連線 | Taiwan Basic Laws Party |
+| 中華照生黨 | Cheng Hua Chao Sheng Dang |
+| 中華統一促進黨 | Chinese Unification Promotion Party |
+| 中華聯合黨 | Cheng Hua United Party |
+| 人民最大黨 | The People Union Party |
+| 人民民主陣線 | People's Democratic Front |
+| 人民民主黨 | People's Democratic Party |
+| 信心希望聯盟 | Faith And Hope League |
+| 健保免費連線 | National Health Service Alliance |
+| 公民黨 | Civil Party |
+| 制度救世島 | Institutional Island of Saving the World |
+| 制憲聯盟 | Constitutional Conventions of Taiwan |
 | 勞動黨 | Labor Party |
-| 勞工黨 | Workers' Party |
-| 台澎黨 | Taiwan-Penghu Party |
+| 勞工黨 | Labour Party |
+| 台澎黨 | Sovereign State for Formosa & Pescadores Party |
 | 台灣主義黨 | Taiwanism Party |
 | 台灣動物保護黨 | Taiwan Animal Protection Party |
-| 台灣國民會議 | Taiwan National Assembly |
+| 台灣國民會議 | Taiwan National Congress |
 | 台灣國民黨 | Taiwan Nationalist Party |
 | 台灣工黨 | Taiwan Labor Party |
-| 台灣整復師聯盟工黨 | Therapists Union Labor Party |
+| 台灣整復師聯盟工黨 | Taiwan Manipulative Therapist Union Labor Party |
 | 台灣未來黨 | Taiwan Future Party |
 | 台灣民意黨 | Public Opinion Party |
 | 台灣獨立黨 | Taiwan Independence Party |
-| 台灣綠黨 | Taiwan Green Party |
-| 台灣維新 | Taiwan Renewal |
+| 台灣綠黨 | Green Party Taiwan |
+| 台灣維新 | Taiwan Renewal Party |
 | 台灣農民黨 | Taiwan Farmers' Party |
-| 台灣雙語無法黨 | Taiwan Bilingual Party |
+| 台灣雙語無法黨 | MiLinguall Party |
 | 台灣革命黨 | Taiwan Revolutionary Party |
-| 台灣麻將最大黨 | Taiwan Mahjong Party |
-| 司法改革黨 | Judicial Reform Party |
-| 司法正義黨 | Judicial Justice Party |
-| 合一行動聯盟 | Unity Action Alliance |
+| 台灣麻將最大黨 | Taiwan Mahjong Greatest Party |
+| 司法改革黨 | Judicial Revolution Party |
+| 司法正義黨 | Law Justice Party |
+| 合一行動聯盟 | United Action Alliance |
 | 和平鴿聯盟黨 | Peace Dove Alliance Party |
-| 喜樂島聯盟 | Joy Island Alliance |
+| 喜樂島聯盟 | Formosa Alliance |
 | 國會政黨聯盟 | Congress Party Alliance |
-| 圓黨 | Circle Party |
+| 圓黨 | Round Party |
 | 大愛憲改聯盟 | Constitutional Reform Alliance |
-| 大道慈悲濟世黨 | Compassion Party |
-| 天宙和平統一家庭黨 | Peace & Unification Family Party |
-| 安定力量 | Stability Force |
-| 宗教聯盟 | Religious Alliance |
+| 大道慈悲濟世黨 | Great Mercy and Charity Party |
+| 天宙和平統一家庭黨 | Tianzhou Peaceful Unity Family Party |
+| 安定力量 | Stabilizing Force Party |
+| 宗教聯盟 | Interfaith Union |
 | 客家黨 | Hakka Party |
-| 家庭基本收入 | Basic Income Party |
-| 小民參政歐巴桑聯盟 | Obasan Alliance |
+| 家庭基本收入 | Family Basic Income |
+| 小民參政歐巴桑聯盟 | Taiwan Obasang Political Equality Party |
 | 復康聯盟黨 | Rehabilitation Alliance Party |
-| 樹黨 | Tree Party |
-| 正黨 | Justice Party |
-| 民主自由黨 | Democratic Freedom Party |
-| 民國黨 | Republican Party |
-| 民生公益 | Livelihood & Public Welfare |
-| 泛盟黨 | Pan Alliance Party |
-| 洪運忠義黨 | Loyalty Party |
+| 樹黨 | Trees Party |
+| 正黨 | Righteous Party |
+| 民主自由黨 | Democratic Liberal Party |
+| 民國黨 | Minkuotang |
+| 民生公益 | Min Sheng Gong Yi |
+| 泛盟黨 | Pan-Pacific E.P. Union Party |
+| 洪運忠義黨 | Hongyun Loyalty Party |
 | 社會民主黨 | Social Democratic Party |
 | 社會福利黨 | Social Welfare Party |
 | 第三社會黨 | Third Society Party |
-| 紅黨 | Red Party |
-| 經濟黨 | Economy Party |
-| 綠黨 | Green Party |
-| 綠黨社會民主黨聯盟 | Green-Social Democratic Alliance |
+| 紅黨 | Home Party |
+| 經濟黨 | Economic Party |
+| 綠黨 | Green Party Taiwan |
+| 綠黨社會民主黨聯盟 | Green–Social Democratic Coalition |
 | 聾國黨 | Deaf Nation Party |
 | 自由台灣黨 | Free Taiwan Party |
 | 臺灣前進黨 | Taiwan Forward Party |
-| 興中同盟會 | Xingzhong Alliance |
-| 言論自由聯盟 | Free Speech Alliance |
-| 軍公教聯盟黨 | Military-Civil-Teachers Alliance |
-| 金門高粱黨 | Kinmen Kaoliang Party |
+| 興中同盟會 | Hsing Chung Ting Meng Hui |
+| 言論自由聯盟 | Free Speech Coalition |
+| 軍公教聯盟黨 | Military, Civil and Faculty Alliance Party |
+| 金門高粱黨 | Kinmen Kao-Liang Party |
 
 ## Party leaders (shown as "Chair: <name>" on the district cards)
 

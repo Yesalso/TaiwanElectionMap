@@ -1,0 +1,126 @@
+{
+  "id": "2026-hualien",
+  "meta": {
+    "election": "2026年九合一選舉",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "花蓮長",
+    "officeEn": "County Magistrate / Mayor of 花蓮縣",
+    "county": "花蓮縣",
+    "countyShort": "花蓮",
+    "electorate": 264472,
+    "turnout": 64.26,
+    "validVotes": 167302,
+    "invalidVotes": 2642,
+    "castVotes": 169944,
+    "dataNote": "真實開票結果：花蓮縣 中選會各縣市彙總（fetch_cec_2026.py）；主圖＝村里級得票地圖＋輔圖＝鄉鎮級得票地圖",
+    "header": {
+      "role": "現任縣長",
+      "name": "徐榛蔚",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "stats": [
+        {
+          "label": "投票率",
+          "value": "64.26%"
+        },
+        {
+          "label": "有效票",
+          "value": "16萬7302 票"
+        },
+        {
+          "label": "無效票",
+          "value": "2642 票"
+        },
+        {
+          "label": "選舉人數",
+          "value": "26萬4472 人"
+        }
+      ],
+      "photoSrc": "assets/incumbent/花蓮縣.png"
+    }
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "魏嘉賢",
+      "nameEn": "",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 1,
+      "votes": 41013,
+      "pct": 24.51,
+      "elected": false
+    },
+    {
+      "key": "c2",
+      "name": "張峻",
+      "nameEn": "",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 2,
+      "votes": 62656,
+      "pct": 37.45,
+      "elected": false
+    },
+    {
+      "key": "c3",
+      "name": "游淑貞",
+      "nameEn": "",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "partyEn": "Kuomintang",
+      "number": 3,
+      "votes": 63013,
+      "pct": 37.66,
+      "elected": false
+    },
+    {
+      "key": "c4",
+      "name": "羅佩秦",
+      "nameEn": "",
+      "party": "台灣工黨",
+      "partyShort": "OTH",
+      "partyEn": "Other Parties",
+      "number": 4,
+      "votes": 620,
+      "pct": 0.37,
+      "elected": false,
+      "color": "#C1121F"
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "src": "assets/legend_nat.png",
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "inner": 0,
+      "opacity": 1,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 1179.7,
+      "y": 256.3,
+      "w": 576.5,
+      "h": 1017.5
+    },
+    "map2": {
+      "x": 603.1,
+      "y": 271.0,
+      "w": 553.8,
+      "h": 977.3,
+      "enabled": true,
+      "allowWithLegend": true
+    }
+  }
+}

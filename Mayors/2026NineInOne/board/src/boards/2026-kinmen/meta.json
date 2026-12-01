@@ -1,0 +1,161 @@
+{
+  "id": "2026-kinmen",
+  "meta": {
+    "election": "2026年九合一選舉",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "金門長",
+    "officeEn": "County Magistrate / Mayor of 金門縣",
+    "county": "金門縣",
+    "countyShort": "金門",
+    "electorate": 121150,
+    "turnout": 38.6,
+    "validVotes": 45277,
+    "invalidVotes": 1484,
+    "castVotes": 46761,
+    "dataNote": "真實開票結果：金門縣 中選會各縣市彙總（fetch_cec_2026.py）；主圖＝村里級得票地圖＋輔圖＝鄉鎮級得票地圖",
+    "header": {
+      "role": "現任縣長",
+      "name": "陳福海",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "stats": [
+        {
+          "label": "投票率",
+          "value": "38.60%"
+        },
+        {
+          "label": "有效票",
+          "value": "4萬5277 票"
+        },
+        {
+          "label": "無效票",
+          "value": "1484 票"
+        },
+        {
+          "label": "選舉人數",
+          "value": "12萬1150 人"
+        }
+      ],
+      "photoSrc": "assets/incumbent/金門縣.png"
+    }
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "張國威",
+      "nameEn": "",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 1,
+      "votes": 1040,
+      "pct": 2.3,
+      "elected": false
+    },
+    {
+      "key": "c2",
+      "name": "李文良",
+      "nameEn": "",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 2,
+      "votes": 13253,
+      "pct": 29.27,
+      "elected": false
+    },
+    {
+      "key": "c3",
+      "name": "洪和成",
+      "nameEn": "",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 3,
+      "votes": 606,
+      "pct": 1.34,
+      "elected": false
+    },
+    {
+      "key": "c4",
+      "name": "張火木",
+      "nameEn": "",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 4,
+      "votes": 145,
+      "pct": 0.32,
+      "elected": false
+    },
+    {
+      "key": "c5",
+      "name": "陳玉珍",
+      "nameEn": "",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "partyEn": "Kuomintang",
+      "number": 5,
+      "votes": 28750,
+      "pct": 63.5,
+      "elected": false
+    },
+    {
+      "key": "c6",
+      "name": "梁文韜",
+      "nameEn": "",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 6,
+      "votes": 763,
+      "pct": 1.69,
+      "elected": false
+    },
+    {
+      "key": "c7",
+      "name": "黃世團",
+      "nameEn": "",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 7,
+      "votes": 720,
+      "pct": 1.59,
+      "elected": false
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "src": "assets/legend_nat.png",
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "inner": 0,
+      "opacity": 1,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 600.1,
+      "y": 261.1,
+      "w": 1336.6,
+      "h": 597.0
+    },
+    "map2": {
+      "x": 600.7,
+      "y": 853.2,
+      "w": 862.7,
+      "h": 399.5,
+      "enabled": true,
+      "allowWithLegend": true
+    }
+  }
+}

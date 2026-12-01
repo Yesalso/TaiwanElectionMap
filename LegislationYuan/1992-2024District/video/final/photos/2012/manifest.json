@@ -1,0 +1,279 @@
+{
+  "year": 2012,
+  "tol": 8,
+  "pw_tol": 2,
+  "decontam": 2,
+  "reach": 3,
+  "algo": "white-key v3 (pure-white gate + CC classify + near-white flood) + cover crop + card radius mask",
+  "rembg": false,
+  "source_root": "..\\candidate",
+  "items": [
+    {
+      "slot": "left1",
+      "src": "馬英九.png",
+      "out": "2012_left1_KMT_馬英九.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 23.17,
+      "bg_area_min": 5393,
+      "bg_components": 1,
+      "grow_px": 283,
+      "restored_px": 0,
+      "body_white_px": 5,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "馬英九",
+      "party": "KMT",
+      "placeholder": false,
+      "source_size": [
+        299,
+        451
+      ],
+      "cut_size": [
+        299,
+        432
+      ],
+      "output_size": [
+        98,
+        130
+      ],
+      "soften_px": 1111,
+      "decontam_px": 1058,
+      "decontam_r": 2,
+      "box": [
+        72,
+        211,
+        98,
+        130
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 265,
+        "head_cx_source": 149,
+        "ink_top_source": 2,
+        "scale": 0.3278,
+        "scaled": [
+          98,
+          142
+        ],
+        "crop": [
+          0,
+          0
+        ],
+        "head_ratio_after": 0.886,
+        "head_ratio_before": 0.886,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left2",
+      "src": "蔡英文.png",
+      "out": "2012_left2_DPP_蔡英文.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 15.87,
+      "bg_area_min": 3620,
+      "bg_components": 1,
+      "grow_px": 234,
+      "restored_px": 0,
+      "body_white_px": 54,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "蔡英文",
+      "party": "DPP",
+      "placeholder": false,
+      "source_size": [
+        250,
+        362
+      ],
+      "cut_size": [
+        250,
+        358
+      ],
+      "output_size": [
+        98,
+        130
+      ],
+      "soften_px": 1034,
+      "decontam_px": 940,
+      "decontam_r": 2,
+      "box": [
+        72,
+        359,
+        98,
+        130
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 242,
+        "head_cx_source": 127,
+        "ink_top_source": 3,
+        "scale": 0.392,
+        "scaled": [
+          98,
+          140
+        ],
+        "crop": [
+          0,
+          0
+        ],
+        "head_ratio_after": 0.968,
+        "head_ratio_before": 0.968,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left3",
+      "src": "D:\\Windows\\TaiwanElection\\Video\\assets\\candidate\\得票率过低.png",
+      "out": "2012_left3_IND_無黨籍.png",
+      "status": "done",
+      "mode": "diff-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        230,
+        230,
+        230
+      ],
+      "bg_pct": 46.86,
+      "bg_area_min": 0,
+      "bg_components": 1,
+      "grow_px": 0,
+      "restored_px": 0,
+      "body_white_px": 0,
+      "protect_px": 0,
+      "collar_kept": [],
+      "name": "無黨籍",
+      "party": "IND",
+      "placeholder": true,
+      "source_size": [
+        960,
+        1280
+      ],
+      "cut_size": [
+        960,
+        1135
+      ],
+      "output_size": [
+        98,
+        130
+      ],
+      "soften_px": 0,
+      "decontam_px": 1019,
+      "decontam_r": 2,
+      "box": [
+        72,
+        507,
+        98,
+        130
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 0,
+        "head_cx_source": 480,
+        "ink_top_source": 0,
+        "scale": 0.1145,
+        "scaled": [
+          110,
+          130
+        ],
+        "crop": [
+          6,
+          0
+        ],
+        "head_ratio_after": 0.0,
+        "head_ratio_before": 0.0,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left4",
+      "src": "林炳坤.png",
+      "out": "2012_left4_NSU_林炳坤.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 24.66,
+      "bg_area_min": 5167,
+      "bg_components": 1,
+      "grow_px": 312,
+      "restored_px": 0,
+      "body_white_px": 35,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "林炳坤",
+      "party": "NSU",
+      "placeholder": false,
+      "source_size": [
+        289,
+        447
+      ],
+      "cut_size": [
+        289,
+        432
+      ],
+      "output_size": [
+        88,
+        118
+      ],
+      "soften_px": 1309,
+      "decontam_px": 566,
+      "decontam_r": 1,
+      "box": [
+        72,
+        655,
+        88,
+        118
+      ],
+      "radius": 16,
+      "fit": {
+        "head_w_source": 247,
+        "head_cx_source": 142,
+        "ink_top_source": 3,
+        "scale": 0.3045,
+        "scaled": [
+          88,
+          132
+        ],
+        "crop": [
+          0,
+          0
+        ],
+        "head_ratio_after": 0.855,
+        "head_ratio_before": 0.855,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "id": "2026-taichung-nomap",
+  "meta": {
+    "election": "2026年九合一選舉",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "臺中長",
+    "officeEn": "County Magistrate / Mayor of 臺中市",
+    "county": "臺中市",
+    "countyShort": "臺中",
+    "electorate": 2376502,
+    "turnout": 60.01,
+    "validVotes": 1407163,
+    "invalidVotes": 18976,
+    "castVotes": 1426139,
+    "dataNote": "占位：票數依 2022 得票推估（本人續用＋政黨票池＋背書移轉），投票率與無效票比率沿用 2022；選舉人數取自 wiki.txt",
+    "header": {
+      "role": "時任縣市長",
+      "name": "盧秀燕",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "stats": [
+        {
+          "label": "投票率",
+          "value": "60.01%"
+        },
+        {
+          "label": "有效票",
+          "value": "140萬7163 票"
+        },
+        {
+          "label": "無效票",
+          "value": "1萬8976 票"
+        },
+        {
+          "label": "選舉人數",
+          "value": "237萬6502 人"
+        }
+      ]
+    }
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "何欣純",
+      "nameEn": "",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "partyEn": "Democratic Progressive Party",
+      "number": 1,
+      "votes": 549195,
+      "pct": 39.03,
+      "elected": false
+    },
+    {
+      "key": "c2",
+      "name": "洪麗華",
+      "nameEn": "",
+      "party": "司法正義黨",
+      "partyShort": "OTH",
+      "partyEn": "Other Parties",
+      "number": 2,
+      "votes": 20796,
+      "pct": 1.48,
+      "elected": false,
+      "color": "#D6408B"
+    },
+    {
+      "key": "c3",
+      "name": "江啟臣",
+      "nameEn": "",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "partyEn": "Kuomintang",
+      "number": 3,
+      "votes": 837172,
+      "pct": 59.49,
+      "elected": false
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "disabled": true
+    },
+    "map": {
+      "enabled": false
+    },
+    "map2": {
+      "enabled": false
+    }
+  }
+}

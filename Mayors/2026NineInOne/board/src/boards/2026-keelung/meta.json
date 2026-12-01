@@ -1,0 +1,113 @@
+{
+  "id": "2026-keelung",
+  "meta": {
+    "election": "2026年九合一選舉",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "基隆長",
+    "officeEn": "County Magistrate / Mayor of 基隆市",
+    "county": "基隆市",
+    "countyShort": "基隆",
+    "electorate": 310951,
+    "turnout": 63.38,
+    "validVotes": 194905,
+    "invalidVotes": 2164,
+    "castVotes": 197069,
+    "dataNote": "真實開票結果：基隆市 中選會各縣市彙總（fetch_cec_2026.py）；主圖＝村里級得票地圖＋輔圖＝鄉鎮級得票地圖",
+    "header": {
+      "role": "現任縣長",
+      "name": "謝國樑",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "stats": [
+        {
+          "label": "投票率",
+          "value": "63.38%"
+        },
+        {
+          "label": "有效票",
+          "value": "19萬4905 票"
+        },
+        {
+          "label": "無效票",
+          "value": "2164 票"
+        },
+        {
+          "label": "選舉人數",
+          "value": "31萬0951 人"
+        }
+      ],
+      "photoSrc": "assets/incumbent/基隆市.png"
+    }
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "童子瑋",
+      "nameEn": "",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "partyEn": "Democratic Progressive Party",
+      "number": 1,
+      "votes": 92790,
+      "pct": 47.61,
+      "elected": false
+    },
+    {
+      "key": "c2",
+      "name": "魏造文",
+      "nameEn": "",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 2,
+      "votes": 2200,
+      "pct": 1.13,
+      "elected": false
+    },
+    {
+      "key": "c3",
+      "name": "謝國樑",
+      "nameEn": "",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "partyEn": "Kuomintang",
+      "number": 3,
+      "votes": 99915,
+      "pct": 51.26,
+      "elected": false
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "src": "assets/legend_nat.png",
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "inner": 0,
+      "opacity": 1,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 962.5,
+      "y": 276.7,
+      "w": 1019.0,
+      "h": 765.6
+    },
+    "map2": {
+      "x": 595.2,
+      "y": 916.6,
+      "w": 641.6,
+      "h": 482.1,
+      "enabled": true,
+      "allowWithLegend": true
+    }
+  }
+}

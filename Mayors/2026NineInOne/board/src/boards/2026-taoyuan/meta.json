@@ -1,0 +1,101 @@
+{
+  "id": "2026-taoyuan",
+  "meta": {
+    "election": "2026年九合一選舉",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "桃園長",
+    "officeEn": "County Magistrate / Mayor of 桃園市",
+    "county": "桃園市",
+    "countyShort": "桃園",
+    "electorate": 1943537,
+    "turnout": 60.43,
+    "validVotes": 1162951,
+    "invalidVotes": 11577,
+    "castVotes": 1174528,
+    "dataNote": "真實開票結果：桃園市 中選會各縣市彙總（fetch_cec_2026.py）；主圖＝村里級得票地圖＋輔圖＝鄉鎮級得票地圖",
+    "header": {
+      "role": "現任市長",
+      "name": "張善政",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "stats": [
+        {
+          "label": "投票率",
+          "value": "60.43%"
+        },
+        {
+          "label": "有效票",
+          "value": "116萬2951 票"
+        },
+        {
+          "label": "無效票",
+          "value": "1萬1577 票"
+        },
+        {
+          "label": "選舉人數",
+          "value": "194萬3537 人"
+        }
+      ],
+      "photoSrc": "assets/incumbent/桃園市.png"
+    }
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "黃世杰",
+      "nameEn": "",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "partyEn": "Democratic Progressive Party",
+      "number": 1,
+      "votes": 515453,
+      "pct": 44.32,
+      "elected": false
+    },
+    {
+      "key": "c2",
+      "name": "張善政",
+      "nameEn": "",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "partyEn": "Kuomintang",
+      "number": 2,
+      "votes": 647498,
+      "pct": 55.68,
+      "elected": false
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "src": "assets/legend_nat.png",
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "inner": 0,
+      "opacity": 1,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 1030.7,
+      "y": 250.7,
+      "w": 962.7,
+      "h": 1135.1
+    },
+    "map2": {
+      "x": 569.3,
+      "y": 632.7,
+      "w": 668.7,
+      "h": 788.7,
+      "enabled": true,
+      "allowWithLegend": true
+    }
+  }
+}

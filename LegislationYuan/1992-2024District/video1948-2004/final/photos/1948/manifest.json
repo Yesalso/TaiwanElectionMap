@@ -1,0 +1,270 @@
+{
+  "year": 1948,
+  "tol": 8,
+  "decontam": 2,
+  "reach": 3,
+  "algo": "white-key v3 (pure-white gate + CC classify + near-white flood) + cover crop + card radius mask",
+  "source_root": "..\\candidate",
+  "items": [
+    {
+      "slot": "left1",
+      "src": "蔣中正.png",
+      "out": "1948_left1_中國國民黨_蔣中正.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 33.03,
+      "bg_area_min": 2308,
+      "bg_components": 1,
+      "grow_px": 82,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "蔣中正",
+      "party": "中國國民黨",
+      "fallback": false,
+      "source_size": [
+        195,
+        296
+      ],
+      "cut_size": [
+        195,
+        282
+      ],
+      "output_size": [
+        165,
+        245
+      ],
+      "soften_px": 444,
+      "decontam_px": 1813,
+      "decontam_r": 2,
+      "box": [
+        72,
+        214,
+        165,
+        245
+      ],
+      "radius": 24,
+      "fit": {
+        "head_w_source": 155,
+        "head_cx_source": 100,
+        "ink_top_source": 3,
+        "scale": 0.8688,
+        "scaled": [
+          169,
+          245
+        ],
+        "crop": [
+          4,
+          0
+        ],
+        "head_ratio_after": 0.816,
+        "head_ratio_before": 0.795,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left3",
+      "src": "張君勱.png",
+      "out": "1948_left3_中國民主社會黨_張君勱.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 32.96,
+      "bg_area_min": 4128,
+      "bg_components": 1,
+      "grow_px": 123,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "張君勱",
+      "party": "中國民主社會黨",
+      "fallback": false,
+      "source_size": [
+        253,
+        408
+      ],
+      "cut_size": [
+        253,
+        385
+      ],
+      "output_size": [
+        85,
+        147
+      ],
+      "soften_px": 873,
+      "decontam_px": 619,
+      "decontam_r": 1,
+      "box": [
+        72,
+        736,
+        85,
+        147
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 190,
+        "head_cx_source": 129,
+        "ink_top_source": 2,
+        "scale": 0.3818,
+        "scaled": [
+          97,
+          147
+        ],
+        "crop": [
+          7,
+          0
+        ],
+        "head_ratio_after": 0.853,
+        "head_ratio_before": 0.751,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left4",
+      "src": "曾琦.png",
+      "out": "1948_left4_中國青年黨_曾琦.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 23.78,
+      "bg_area_min": 1908,
+      "bg_components": 1,
+      "grow_px": 127,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "曾琦",
+      "party": "中國青年黨",
+      "fallback": false,
+      "source_size": [
+        164,
+        291
+      ],
+      "cut_size": [
+        164,
+        276
+      ],
+      "output_size": [
+        85,
+        147
+      ],
+      "soften_px": 588,
+      "decontam_px": 627,
+      "decontam_r": 1,
+      "box": [
+        640,
+        736,
+        85,
+        147
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 143,
+        "head_cx_source": 86,
+        "ink_top_source": 2,
+        "scale": 0.5326,
+        "scaled": [
+          87,
+          147
+        ],
+        "crop": [
+          2,
+          0
+        ],
+        "head_ratio_after": 0.896,
+        "head_ratio_before": 0.872,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left2",
+      "src": "D:\\Windows\\TaiwanElection\\LegislationYuan\\1992-2024District\\candidate\\得票率过低.png",
+      "out": "1948_left2_無黨籍_得票率过低.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 53.34,
+      "bg_area_min": 43200,
+      "bg_components": 1,
+      "grow_px": 1444,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "得票率过低",
+      "party": "無黨籍",
+      "fallback": true,
+      "source_size": [
+        960,
+        1125
+      ],
+      "cut_size": [
+        960,
+        979
+      ],
+      "output_size": [
+        165,
+        245
+      ],
+      "soften_px": 7151,
+      "decontam_px": 1866,
+      "decontam_r": 2,
+      "box": [
+        72,
+        476,
+        165,
+        245
+      ],
+      "radius": 24,
+      "fit": {
+        "head_w_source": 0,
+        "head_cx_source": 480,
+        "ink_top_source": 0,
+        "scale": 0.2503,
+        "scaled": [
+          240,
+          245
+        ],
+        "crop": [
+          38,
+          0
+        ],
+        "head_ratio_after": 0.0,
+        "head_ratio_before": 0.0,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    }
+  ]
+}

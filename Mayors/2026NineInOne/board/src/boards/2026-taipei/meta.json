@@ -1,0 +1,152 @@
+{
+  "id": "2026-taipei",
+  "meta": {
+    "election": "2026年九合一選舉",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "臺北長",
+    "officeEn": "County Magistrate / Mayor of 臺北市",
+    "county": "臺北市",
+    "countyShort": "臺北",
+    "electorate": 2031431,
+    "turnout": 72.14,
+    "validVotes": 1454408,
+    "invalidVotes": 11090,
+    "castVotes": 1465498,
+    "dataNote": "真實開票結果：臺北市 中選會各縣市彙總（fetch_cec_2026.py）；主圖＝村里級得票地圖＋輔圖＝鄉鎮級得票地圖",
+    "header": {
+      "role": "現任市長",
+      "name": "蔣萬安",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "stats": [
+        {
+          "label": "投票率",
+          "value": "72.14%"
+        },
+        {
+          "label": "有效票",
+          "value": "145萬4408 票"
+        },
+        {
+          "label": "無效票",
+          "value": "1萬1090 票"
+        },
+        {
+          "label": "選舉人數",
+          "value": "203萬1431 人"
+        }
+      ],
+      "photoSrc": "assets/incumbent/臺北市.png"
+    }
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "郭璽",
+      "nameEn": "",
+      "party": "台灣麻將最大黨",
+      "partyShort": "OTH",
+      "partyEn": "Other Parties",
+      "number": 1,
+      "votes": 2547,
+      "pct": 0.18,
+      "elected": false,
+      "color": "#E8384F"
+    },
+    {
+      "key": "c2",
+      "name": "林志成",
+      "nameEn": "",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 2,
+      "votes": 1035,
+      "pct": 0.07,
+      "elected": false
+    },
+    {
+      "key": "c3",
+      "name": "沈伯洋",
+      "nameEn": "",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "partyEn": "Democratic Progressive Party",
+      "number": 3,
+      "votes": 664586,
+      "pct": 45.69,
+      "elected": false
+    },
+    {
+      "key": "c4",
+      "name": "蕭文乾",
+      "nameEn": "",
+      "party": "臺灣SoR無法黨",
+      "partyShort": "OTH",
+      "partyEn": "Other Parties",
+      "number": 4,
+      "votes": 2017,
+      "pct": 0.14,
+      "elected": false,
+      "color": "#7B4FD1"
+    },
+    {
+      "key": "c5",
+      "name": "蔣萬安",
+      "nameEn": "",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "partyEn": "Kuomintang",
+      "number": 5,
+      "votes": 781312,
+      "pct": 53.72,
+      "elected": false
+    },
+    {
+      "key": "c6",
+      "name": "唐新民",
+      "nameEn": "",
+      "party": "三勢團結促進聯盟",
+      "partyShort": "OTH",
+      "partyEn": "Other Parties",
+      "number": 6,
+      "votes": 2911,
+      "pct": 0.2,
+      "elected": false,
+      "color": "#F2A104"
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "src": "assets/legend_nat.png",
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "inner": 0,
+      "opacity": 1,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 579.8,
+      "y": 281.7,
+      "w": 752.4,
+      "h": 986.2
+    },
+    "map2": {
+      "x": 1323.2,
+      "y": 281.4,
+      "w": 642.1,
+      "h": 840.7,
+      "enabled": true,
+      "allowWithLegend": true
+    }
+  }
+}

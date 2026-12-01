@@ -1,0 +1,273 @@
+
+Party	Votes	%	Seats	+/–
+Kuomintang	5,030,725	53.02	95	+1
+Democratic Progressive Party	2,944,195	31.03	51	+30
+Chinese Social Democratic Party	126,213	1.33	1	New
+Workers' Party	32,349	0.34	0	New
+Labor Party	11,224	0.12	0	New
+Truth Party	6,545	0.07	0	New
+China Unity Party	1,438	0.02	0	New
+People's Action Party	1,221	0.01	0	New
+Chinese Youth Party	1,035	0.01	0	–1
+National Revival Party	886	0.01	0	New
+China All People Welfare Party	677	0.01	0	New
+China Democratic Socialist Party	418	0.00	0	New
+China Great Harmony Democratic Party	201	0.00	0	New
+China Justice Party	90	0.00	0	New
+Independents	1,331,555	14.03	14	0
+Total	9,488,772	100.00	161	+31
+Valid votes	9,488,772	98.17	
+Invalid/blank votes	177,249	1.83	
+Total votes	9,666,021	100.00	
+Registered voters/turnout	13,421,170	72.02	
+Party	Votes	%	Seats	+/–
+Kuomintang	4,349,089	46.06	85	–10
+Democratic Progressive Party	3,132,156	33.17	54	+3
+New Party	1,222,931	12.95	21	New
+Taiwan Indigenous Party	5,707	0.06	0	New
+Labor Party	1,207	0.01	0	0
+Democratic Non-Partisan Alliance	517	0.01	0	New
+Independents	730,529	7.74	4	–10
+Total	9,442,136	100.00	164	+3
+Valid votes	9,442,136	98.62	
+Invalid/blank votes	132,252	1.38	
+Total votes	9,574,388	100.00	
+Registered voters/turnout	14,153,410	67.65	
+Party	Votes	%	Seats	+/–
+Kuomintang	4,659,679	46.43	123	+38
+Democratic Progressive Party	2,966,834	29.56	70	+16
+New Party	708,465	7.06	11	–10
+Democratic Union of Taiwan	375,118	3.74	4	New
+New Nation Alliance	157,826	1.57	1	New
+Taiwan Independence Party	145,118	1.45	1	New
+Democratic Non-Partisan Alliance	66,033	0.66	3	+3
+Green Party Taiwan	8,089	0.08	0	New
+Taiwan Indigenous Party	1,171	0.01	0	0
+Chinese Youth Party	723	0.01	0	New
+National Democratic Party	342	0.00	0	New
+Independents	946,431	9.43	12	+8
+Total	10,035,829	100.00	225	+61
+Valid votes	10,035,829	98.50	
+Invalid/blank votes	152,473	1.50	
+Total votes	10,188,302	100.00	
+Registered voters/turnout	14,961,900	68.09	
+Source: Nohlen et al.
+Party	Votes	%	Seats	+/–
+Democratic Progressive Party	3,447,740	33.38	87	+17
+Kuomintang	2,949,371	28.56	68	–55
+People First Party	1,917,836	18.57	46	New
+Taiwan Solidarity Union	801,560	7.76	13	New
+New Party	269,620	2.61	1	–10
+Democratic Non-Partisan Alliance	22,784	0.22	0	–3
+Taiwan Number One Party	12,917	0.13	1	New
+Wisdom Action Party	3,224	0.03	0	New
+Taiwan Independence Party	1,382	0.01	0	–1
+Green Party Taiwan	1,045	0.01	0	0
+Chinese Taiwan Aborigine Democratic Party	790	0.01	0	New
+Great Chinese Battle Line of Unification	332	0.00	0	New
+Independents	899,254	8.71	9	–3
+Total	10,327,855	100.00	225	0
+Valid votes	10,327,855	98.65	
+Invalid/blank votes	141,150	1.35	
+Total votes	10,469,005	100.00	
+Registered voters/turnout	15,822,583	66.16
+Party	Votes	%	Seats	+/–
+Democratic Progressive Party	3,471,429	35.72	89	+2
+Kuomintang	3,190,081	32.83	79	+11
+People First Party	1,350,613	13.90	34	–12
+Taiwan Solidarity Union	756,712	7.79	12	–1
+Non-Partisan Solidarity Union	353,164	3.63	6	New
+New Party	12,137	0.12	1	0
+Labor & Education Worker's Alliance	3,176	0.03	0	New
+Taiwan Independence Party	1,935	0.02	0	0
+Wisdom Action Party	820	0.01	0	0
+Independents	577,292	5.94	4	–5
+Total	9,717,359	100.00	225	0
+Valid votes	9,717,359	99.19	
+Invalid/blank votes	78,940	0.81	
+Total votes	9,796,299	100.00	
+Registered voters/turnout	16,559,254	59.16	
+Party	Party-list	Constituency/Aboriginal	Total
+seats
+Votes	%	Seats	Votes	%	Seats
+Kuomintang[i][ii]	5,010,801	51.23	20	5,291,512	53.50	61	81
+Democratic Progressive Party	3,610,106	36.91	14	3,775,352	38.17	13	27
+New Party[ii]	386,660	3.95	0		0
+Taiwan Solidarity Union	344,887	3.53	0	93,840	0.95	0	0
+Home Party	77,870	0.80	0	6,355	0.06	0	0
+Non-Partisan Solidarity Union	68,527	0.70	0	239,317	2.42	3	3
+Green Party Taiwan	58,473	0.60	0	14,767	0.15	0	0
+Taiwan Farmers' Party	57,144	0.58	0	8,681	0.09	0	0
+Civil Party	48,192	0.49	0	6,562	0.07	0	0
+Third Society Party	45,594	0.47	0	10,057	0.10	0	0
+Hakka Party	42,004	0.43	0	8,860	0.09	0	0
+Taiwan Constitution Association	30,315	0.31	0	3,926	0.04	0	0
+People First Party[i]		28,254	0.29	1	1
+Democratic Liberal Party		5,094	0.05	0	0
+Great Mercy and Charity Party [zh]		3,783	0.04	0	0
+Hongyun Loyalty Party		581	0.01	0	0
+World Peace Party		489	0.00	0	0
+Independents[iii]		393,346	3.98	1	1
+Total	9,780,573	100.00	34	9,890,776	100.00	79	113
+Valid votes	9,780,573	97.07		9,890,776	98.41		
+Invalid/blank votes	295,666	2.93		159,843	1.59		
+Total votes	10,076,239	100.00		10,050,619	100.00		
+Registered voters/turnout	17,288,551	58.28		17,179,656	58.50	
+Party	Party-list	Constituency/Indigenous	Total
+seats	+/–
+Votes	%	Seats	Votes	%	Seats
+Kuomintang	5,863,379	44.55	16	6,339,301	48.18	48	64	–17
+Democratic Progressive Party	4,556,526	34.62	13	5,763,186	43.80	27	40	+13
+Taiwan Solidarity Union	1,178,896	8.96	3		3	+3
+People First Party	722,089	5.49	2	175,032	1.33	1	3	+2
+Green Party Taiwan	229,566	1.74	0	79,729	0.61	0	0	0
+New Party	195,960	1.49	0	10,678	0.08	0	0	0
+National Health Service Alliance [zh]	163,344	1.24	0	19,088	0.15	0	0	New
+Taiwan National Congress	118,632	0.90	0	19,987	0.15	0	0	New
+People United Party [zh]	84,818	0.64	0	13,044	0.10	0	0	New
+Taiwanism Party	29,889	0.23	0	16,280	0.12	0	0	New
+Taiwan Basic Laws Party	19,274	0.15	0	9,666	0.07	0	0	New
+Non-Partisan Solidarity Union		168,861	1.28	2	2	–1
+People are the Boss Alliance		5,852	0.04	0	0	New
+Taiwan Businessmen Party		3,156	0.02	0	0	New
+Righteous Party		1,852	0.01	0	0	New
+Independents		532,270	4.05	1	1	0
+Total	13,162,373	100.00	34	13,157,982	100.00	79	113	0
+Valid votes	13,162,373	97.89		13,157,982	98.26		
+Invalid/blank votes	283,619	2.11		232,344	1.74		
+Total votes	13,445,992	100.00		13,390,326	100.00		
+Registered voters/turnout	18,090,295	74.33		17,980,578	74.47	
+Party	Party-list	Constituency/Aboriginal	Total
+seats	+/–
+Votes	%	+/–	Seats	Votes	%	+/–	Seats
+Democratic Progressive Party	5,370,953	44.06	+9.44	18	5,416,683	44.59	+0.79	50	68	+28
+Kuomintang	3,280,949	26.91	–17.64	11	4,724,394	38.89	–9.29	24	35	–29
+People First Party	794,838	6.52	+1.03	3	156,212	1.29	–0.04	0	3	0
+New Power Party	744,315	6.11	New	2	351,244	2.89	New	3	5	New
+New Party	510,074	4.18	+2.69	0	75,372	0.62	+0.54	0	0	0
+Green–Social Democratic Coalition	308,106	2.53	+0.79	0	203,658	1.68	+1.07	0	0	0
+Taiwan Solidarity Union	305,675	2.51	–6.45	0	97,765	0.80	New	0	0	–3
+Faith And Hope League	206,629	1.70	New	0	71,101	0.59	New	0	0	New
+Minkuotang	197,627	1.62	New	0	195,140	1.61	New	0	0	New
+Military, Civil and Faculty Alliance Party	87,213	0.72	New	0	17,718	0.15	New	0	0	New
+Non-Partisan Solidarity Union	77,672	0.64	New	0	27,690	0.23	–1.05	1	1	–1
+Trees Party	77,174	0.63	New	0	30,224	0.25	New	0	0	New
+Chinese Unification Promotion Party	56,347	0.46	New	0	18,812	0.15	New	0	0	New
+National Health Service Alliance	51,024	0.42	–0.82	0	12,429	0.10	–0.05	0	0	0
+Free Taiwan Party	47,988	0.39	New	0	18,495	0.15	New	0	0	New
+Peace Dove Alliance Party	30,617	0.25	New	0	10,318	0.08	New	0	0	New
+Taiwan Independence Party	27,496	0.23	New	0	7,809	0.06	New	0	0	New
+Constitutional Conventions of Taiwan	15,442	0.13	New	0	13,518	0.11	New	0	0	New
+People's Democratic Front		7,403	0.06	New	0	0	New
+Taiwan Labor Party		6,098	0.05	New	0	0	New
+Labor Party		5,773	0.05	New	0	0	New
+The Motorists' Party of ROC		3,040	0.03	New	0	0	New
+Social Welfare Party		2,751	0.02	New	0	0	New
+Taiwan Win Party		2,700	0.02	New	0	0	New
+Pan-Pacific E.P. Union Party		1,946	0.02	New	0	0	New
+Righteous Party		847	0.01	–0.00	0	0	0
+Taiwan First Party		567	0.00	New	0	0	New
+Chinese Production Party		568	0.00	New	0	0	New
+Independents		668,446	5.50	+1.45	1	1	0
+Total	12,190,139	100.00	–	34	12,148,721	100.00	–	79	113	0
+Valid votes	12,190,139	97.94		12,148,721	97.97		
+Invalid/blank votes	256,897	2.06		251,308	2.03		
+Total votes	12,447,036	100.00		12,400,029	100.00		
+Registered voters/turnout	18,786,940	66.25		18,692,217	66.34	
+Party	Party-list	Constituency/Aboriginal	Total
+seats	+/–
+Votes	%	Seats	Votes	%	Seats
+Democratic Progressive Party	4,811,241	33.98	13	6,383,783	45.11	48	61	–7
+Kuomintang	4,723,504	33.36	13	5,761,995	40.71	25	38	+3
+Taiwan People's Party	1,588,806	11.22	5	264,478	1.87	0	5	New
+New Power Party	1,098,100	7.75	3	141,952	1.00	0	3	–2
+People First Party	518,921	3.66	0	60,614	0.43	0	0	–3
+Taiwan Statebuilding Party	447,286	3.16	0	141,503	1.00	1	1	New
+Green Party Taiwan	341,465	2.41	0	39,387	0.28	0	0	0
+New Party	147,373	1.04	0		0	0
+Taiwan Action Party Alliance	143,617	1.01	0	20,134	0.14	0	0	New
+Stabilizing Force Party	94,563	0.67	0	28,696	0.20	0	0	New
+Taiwan Solidarity Union	50,435	0.36	0		0	0
+Congress Party Alliance	40,331	0.28	0	81,508	0.58	0	0	New
+Chinese Unification Promotion Party	32,966	0.23	0	8,790	0.06	0	0	0
+Interfaith Union	31,117	0.22	0	7,702	0.05	0	0	0
+Formosa Alliance	29,324	0.21	0	12,742	0.09	0	0	New
+Labor Party	19,941	0.14	0	13,694	0.10	0	0	0
+United Action Alliance	17,515	0.12	0	15,846	0.11	0	0	New
+Taiwan Renewal Party	11,952	0.08	0	41,891	0.30	0	0	New
+Sovereign State for Formosa & Pescadores Party	11,681	0.08	0	6,063	0.04	0	0	New
+Taiwan Animal Protection Party		7,660	0.05	0	0	New
+Chinese Women's Party		3,507	0.02	0	0	New
+Judicial Justice Party		3,336	0.02	0	0	New
+Labour Party		2,451	0.02	0	0	New
+Taiwan Revolutionary Party		2,088	0.01	0	0	New
+Taiwan Labor Party		2,041	0.01	0	0	0
+Cheng Hua Chao Sheng Dang		1,999	0.01	0	0	New
+People's Democratic Party		1,870	0.01	0	0	New
+Taiwan Motive Force Party		1,356	0.01	0	0	New
+Chinese Culture Revival Party		1,296	0.01	0	0	New
+Taiwan Independence Party [zh]		939	0.01	0	0	0
+Kinmen Kao-Liang Party		899	0.01	0	0	New
+Positive Party		623	0.00	0	0	New
+Tianzhou Peaceful Unity Family Party		574	0.00	0	0	New
+Chinese Peace Unification Party		570	0.00	0	0	New
+Taiwan Public Interest Party		534	0.00	0	0	New
+Round Party		488	0.00	0	0	New
+Chinese New Inhabitant Party		428	0.00	0	0	New
+Min Sheng Gong Yi		417	0.00	0	0	New
+Taiwan Manipulative Therapist Union Labour Party		366	0.00	0	0	New
+Deaf Nation Party		352	0.00	0	0	New
+Cheng Hua United Party		306	0.00	0	0	New
+Free Speech Coalition		290	0.00	0	0	New
+Hsing Chung Ting Meng Hui		155	0.00	0	0	New
+Chung Hua Ai Kuo Tung Hsin Dang		134	0.00	0	0	New
+Chinese Production Party		112	0.00	0	0	0
+Independents		1,086,463	7.68	5	5	+4
+Total	14,160,138	100.00	34	14,152,032	100.00	79	113	0
+Valid votes	14,160,138	97.95		14,152,032	98.26		
+Invalid/blank votes	296,155	2.05		250,043	1.74		
+Total votes	14,456,293	100.00		14,402,075	100.00		
+Registered voters/turnout	19,312,105	74.86		19,221,861	74.93	
+Party	Party-list	Constituency/Aboriginal	Total
+seats	+/–
+Votes	%	Seats	Votes	%	Seats
+Democratic Progressive Party	4,982,062	36.16	13	6,095,276	45.09	38	51	–10
+Kuomintang	4,764,576	34.58	13	5,401,933	39.96	39	52	+14
+Taiwan People's Party	3,040,615	22.07	8	403,357	2.98	0	8	+3
+New Power Party	353,670	2.57	0	96,589	0.71	0	0	–3
+Taiwan Obasang Political Equality Party	128,613	0.93	0	78,138	0.58	0	0	New
+Green Party Taiwan	117,298	0.85	0	15,557	0.12	0	0	0
+Taiwan Statebuilding Party	95,078	0.69	0	32,583	0.24	0	0	–1
+People First Party	69,817	0.51	0		0	0
+MiLinguall Party	44,852	0.33	0	55,937	0.41	0	0	New
+Taiwan Solidarity Union	43,372	0.31	0		0	0
+New Party	40,429	0.29	0	9,143	0.07	0	0	0
+Judicial Revolution Party [zh]	37,755	0.27	0	38,685	0.29	0	0	New
+Institutional Island of Saving the World [zh]	19,691	0.14	0	11,260	0.08	0	0	New
+Chinese Unification Promotion Party	18,425	0.13	0	13,203	0.10	0	0	0
+The People Union Party [zh]	11,746	0.09	0	25,216	0.19	0	0	New
+Taiwan Renewal Party	10,303	0.07	0	33,347	0.25	0	0	0
+Social Democratic Party		74,375	0.55	0	0	New
+Formosa Alliance		15,433	0.11	0	0	0
+Taiwan Mahjong Greatest Party [zh]		7,839	0.06	0	0	New
+Rehabilitation Alliance Party [zh-yue]		7,441	0.06	0	0	New
+Labor Party		6,453	0.05	0	0	0
+Law Justice Party		6,331	0.05	0	0	New
+United China Party [zh-yue]		4,139	0.03	0	0	New
+Taiwan Nationalist Party		3,293	0.02	0	0	New
+Taiwan Revolutionary Party		3,072	0.02	0	0	0
+Chinese Culture Republican Party		2,583	0.02	0	0	New
+Family Basic Income		2,361	0.02	0	0	New
+Taiwan Manipulative Therapist Union Labor Party		1,881	0.01	0	0	New
+Chinese Women's Party		1,029	0.01	0	0	0
+People's Democratic Party		836	0.01	0	0	0
+Economic Party		472	0.00	0	0	New
+Chinese Patriot Alliance Party		310	0.00	0	0	New
+United Action Alliance [zh]		174	0.00	0	0	0
+Revival of the Chinese Alliance		136	0.00	0	0	New
+Independents		1,069,758	7.91	2	2	–3
+Total	13,778,302	100.00	34	13,518,140	100.00	79	113	0
+Valid votes	13,778,302	98.10		13,518,140	97.41		
+Invalid/blank votes	267,306	1.90		359,917	2.59		
+Total votes	14,045,608	100.00		13,878,057	100.00		
+Registered voters/turnout	19,566,007	71.79		19,468,969	71.28	

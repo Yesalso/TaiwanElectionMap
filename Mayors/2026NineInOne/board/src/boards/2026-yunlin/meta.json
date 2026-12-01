@@ -1,0 +1,125 @@
+{
+  "id": "2026-yunlin",
+  "meta": {
+    "election": "2026年九合一選舉",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "雲林長",
+    "officeEn": "County Magistrate / Mayor of 雲林縣",
+    "county": "雲林縣",
+    "countyShort": "雲林",
+    "electorate": 551747,
+    "turnout": 67.31,
+    "validVotes": 362473,
+    "invalidVotes": 8885,
+    "castVotes": 371358,
+    "dataNote": "真實開票結果：雲林縣 中選會各縣市彙總（fetch_cec_2026.py）；主圖＝村里級得票地圖＋輔圖＝鄉鎮級得票地圖",
+    "header": {
+      "role": "現任縣長",
+      "name": "張麗善",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "stats": [
+        {
+          "label": "投票率",
+          "value": "67.31%"
+        },
+        {
+          "label": "有效票",
+          "value": "36萬2473 票"
+        },
+        {
+          "label": "無效票",
+          "value": "8885 票"
+        },
+        {
+          "label": "選舉人數",
+          "value": "55萬1747 人"
+        }
+      ],
+      "photoSrc": "assets/incumbent/雲林縣.png"
+    }
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "吳炳輝",
+      "nameEn": "",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 1,
+      "votes": 3103,
+      "pct": 0.86,
+      "elected": false
+    },
+    {
+      "key": "c2",
+      "name": "張嘉郡",
+      "nameEn": "",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "partyEn": "Kuomintang",
+      "number": 2,
+      "votes": 178184,
+      "pct": 49.16,
+      "elected": false
+    },
+    {
+      "key": "c3",
+      "name": "劉建國",
+      "nameEn": "",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "partyEn": "Democratic Progressive Party",
+      "number": 3,
+      "votes": 178357,
+      "pct": 49.21,
+      "elected": false
+    },
+    {
+      "key": "c4",
+      "name": "林佳瑜",
+      "nameEn": "",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 4,
+      "votes": 2829,
+      "pct": 0.78,
+      "elected": false
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "src": "assets/legend_nat.png",
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "inner": 0,
+      "opacity": 1,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 564.7,
+      "y": 186.0,
+      "w": 1403.9,
+      "h": 883.8
+    },
+    "map2": {
+      "x": 987.3,
+      "y": 744.7,
+      "w": 933.3,
+      "h": 587.5,
+      "enabled": true,
+      "allowWithLegend": true
+    }
+  }
+}

@@ -1,0 +1,279 @@
+{
+  "year": 2024,
+  "tol": 8,
+  "pw_tol": 2,
+  "decontam": 2,
+  "reach": 3,
+  "algo": "white-key v3 (pure-white gate + CC classify + near-white flood) + cover crop + card radius mask",
+  "rembg": false,
+  "source_root": "..\\candidate",
+  "items": [
+    {
+      "slot": "left1",
+      "src": "朱立倫.png",
+      "out": "2024_left1_KMT_朱立倫.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 39.0,
+      "bg_area_min": 2921,
+      "bg_components": 1,
+      "grow_px": 199,
+      "restored_px": 0,
+      "body_white_px": 0,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "朱立倫",
+      "party": "KMT",
+      "placeholder": false,
+      "source_size": [
+        218,
+        335
+      ],
+      "cut_size": [
+        218,
+        299
+      ],
+      "output_size": [
+        98,
+        130
+      ],
+      "soften_px": 866,
+      "decontam_px": 981,
+      "decontam_r": 2,
+      "box": [
+        72,
+        211,
+        98,
+        130
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 161,
+        "head_cx_source": 86,
+        "ink_top_source": 3,
+        "scale": 0.487,
+        "scaled": [
+          106,
+          146
+        ],
+        "crop": [
+          0,
+          0
+        ],
+        "head_ratio_after": 0.8,
+        "head_ratio_before": 0.739,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left2",
+      "src": "賴清德.png",
+      "out": "2024_left2_DPP_賴清德.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 30.11,
+      "bg_area_min": 4675,
+      "bg_components": 1,
+      "grow_px": 602,
+      "restored_px": 0,
+      "body_white_px": 3628,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "賴清德",
+      "party": "DPP",
+      "placeholder": false,
+      "source_size": [
+        277,
+        422
+      ],
+      "cut_size": [
+        277,
+        403
+      ],
+      "output_size": [
+        98,
+        130
+      ],
+      "soften_px": 850,
+      "decontam_px": 1040,
+      "decontam_r": 2,
+      "box": [
+        72,
+        359,
+        98,
+        130
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 225,
+        "head_cx_source": 150,
+        "ink_top_source": 3,
+        "scale": 0.3538,
+        "scaled": [
+          98,
+          143
+        ],
+        "crop": [
+          0,
+          0
+        ],
+        "head_ratio_after": 0.812,
+        "head_ratio_before": 0.812,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left3",
+      "src": "D:\\Windows\\TaiwanElection\\Video\\assets\\candidate\\得票率过低.png",
+      "out": "2024_left3_IND_無黨籍.png",
+      "status": "done",
+      "mode": "diff-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        230,
+        230,
+        230
+      ],
+      "bg_pct": 46.86,
+      "bg_area_min": 0,
+      "bg_components": 1,
+      "grow_px": 0,
+      "restored_px": 0,
+      "body_white_px": 0,
+      "protect_px": 0,
+      "collar_kept": [],
+      "name": "無黨籍",
+      "party": "IND",
+      "placeholder": true,
+      "source_size": [
+        960,
+        1280
+      ],
+      "cut_size": [
+        960,
+        1135
+      ],
+      "output_size": [
+        98,
+        130
+      ],
+      "soften_px": 0,
+      "decontam_px": 1019,
+      "decontam_r": 2,
+      "box": [
+        72,
+        507,
+        98,
+        130
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 0,
+        "head_cx_source": 480,
+        "ink_top_source": 0,
+        "scale": 0.1145,
+        "scaled": [
+          110,
+          130
+        ],
+        "crop": [
+          6,
+          0
+        ],
+        "head_ratio_after": 0.0,
+        "head_ratio_before": 0.0,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left4",
+      "src": "柯文哲.png",
+      "out": "2024_left4_TPP_柯文哲.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 34.03,
+      "bg_area_min": 12384,
+      "bg_components": 1,
+      "grow_px": 466,
+      "restored_px": 0,
+      "body_white_px": 6,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "柯文哲",
+      "party": "TPP",
+      "placeholder": false,
+      "source_size": [
+        458,
+        676
+      ],
+      "cut_size": [
+        458,
+        605
+      ],
+      "output_size": [
+        88,
+        118
+      ],
+      "soften_px": 1897,
+      "decontam_px": 557,
+      "decontam_r": 1,
+      "box": [
+        72,
+        655,
+        88,
+        118
+      ],
+      "radius": 16,
+      "fit": {
+        "head_w_source": 357,
+        "head_cx_source": 213,
+        "ink_top_source": 3,
+        "scale": 0.1972,
+        "scaled": [
+          90,
+          119
+        ],
+        "crop": [
+          0,
+          0
+        ],
+        "head_ratio_after": 0.8,
+        "head_ratio_before": 0.779,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    }
+  ]
+}

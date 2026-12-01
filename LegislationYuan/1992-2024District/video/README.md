@@ -24,6 +24,55 @@ PYTHONIOENCODING=utf-8 $PY video/blank_board.py --no-silhouette # 純空框（�
 
 ---
 
+## 一之二、改完地圖源，怎麼重跑某一屆（唯一的推薦路徑）
+
+改了 `map/` 或 `2008-2024/map/` 的源圖之後，要動的是**兩步**：
+① 重建 `video/assets/tw{年}_*.png`；② 用新素材重新渲染看板。
+**順序不能顛倒** —— `render_board.py` 只讀 `assets/`，先渲染等於用舊圖出圖。
+
+### 1. 一鍵（最省事）
+
+```bash
+cd LegislationYuan/1992-2024District      # 注意是 1992-2024District
+
+python video/rerun.py 2012 2016           # 素材全重建 ＋ 中英看板
+python video/rerun.py 2012 --roles district   # 只重建「主圖 1 · 選區級」
+python video/rerun.py 2016 --no-en        # 只出中文看板
+python video/rerun.py 2012 2016 --dry     # 干跑：只列會做什麼
+python video/rerun.py 2012 --scale 1.5    # 3840×2160
+```
+
+跑完會印出成品路徑、大小與時間：
+`video/dist/{年}_立法院看板_2560x1440.png`、`video/dist/dist_EN/{年}_LegislativeYuan_2560x1440.png`。
+
+### 2. 拆開跑（想單獨控制其中一步）
+
+```bash
+python video/build_map_assets.py --years 2012 2016 --roles district
+#   --years 可給多屆；--roles 選 district / township / election / county（不給＝四張全做）
+#   不給任何參數＝2008–2024 五屆 × 四張，共 20 張
+#   --list 只列不跑
+
+python video/render_board.py    --year 2012   # 中文 → dist/
+python video/render_board_en.py --year 2012   # 英文 → dist/dist_EN/
+```
+
+單張素材約 0.7s、一屆看板約 3.5s，2012＋2016 全套 8 張素材＋4 張看板約 25s。
+
+### 3. 在 VSCode 裡按鈕跑
+
+`.vscode/tasks.json`（放在 `1992-2024District/`）已備好任務，
+**用 VSCode 打開 `1992-2024District` 這個資料夾**後：
+
+- `Ctrl+Shift+B` → 跑預設任務「地圖重跑：指定屆別」，會提示輸入 `2012 2016`；
+- 或 `Ctrl+Shift+P` → `Tasks: Run Task` → 選「地圖重跑：2012」／「…：2016」／「…dry run」。
+
+任務的 `cwd` 是 `${workspaceFolder}`、`PYTHONIOENCODING=utf-8` 已設好；
+若 VSCode 選的 Python 不對，把任務裡的 `python` 換成
+`C:/Users/Windows/AppData/Local/Programs/Python/Python313/python.exe`。
+
+---
+
 ## 二、版面骨架
 
 ```
@@ -732,3 +781,205 @@ PYTHONIOENCODING=utf-8 $PY video/blank_board.py        # 骨架圖（spec 由 CA
    比例不變不互貼）：5 字黨名（國/民）需 334px＞文字區 272px → k=0.82
    （name≈0.52／votes≈0.46／pct≈0.33）；3 字（無黨籍）k=0.99 幾乎全額。
    `gap_name_votes` 0.10→0.12。
+
+---
+
+## 十九、附照片版（2026-11-24，先做 2024）
+
+> **★ 2026-11-30 改版（本節以下為 11-24 的歷史實作說明）**
+> 依 `video1948-2004/照片去背与裁切改造_总结对比报告_2026-11-30.md` 的經驗，
+> 照片邏輯已重寫，**五屆（2008/2012/2016/2020/2024）全部重跑覆蓋**：
+>
+> - `prepare_photos.py`：去背改成 v3 —— 上方兩角取底色 → 純白閘門
+>   （`PW_TOL=2`，白襯衫 247–254 不再被吃）→ 連通域面積/碰邊分類
+>   （只碰下緣的衣領保留）→ 近白連通生長 → `soften_edge` 收白邊 →
+>   `decontaminate` 換邊緣色 → 預乘 alpha 縮放。rembg 由內建改為選用
+>   （`--rembg`；本機沒裝也可跑），`--no-rembg` / `rembg_pad` 僅保留相容。
+> - 裁切改成 **cover 裁到貼板盒子**：大卡 98×130、小卡 88×118（設計 px），
+>   頭頂留 2% 往下裁身體、頭寬不足 80% 自動放大；不再是「框寬 × 自然高」，
+>   `--height-mode` 已停用。
+> - `render_board_photo.py`：照片原點貼到盒子，再套**卡片自己的圓角遮罩**
+>   （r=18／16，½px 外撐柔邊），左下角圓弧不再被方角照片蓋住；
+>   新增 `--fade-right N`（右緣渐層淡出，預設 0）。4K 放大走預乘 alpha，不浮亮環。
+> - **2026-12-01 補修**：背景認定只該是「一開始那片連通白區」；白襯衫若與它
+>   直接相連（領口敞開），會被連帶摳掉（實測 2024 賴清德左側襯衫消失）。
+>   新增 `body_white_rescue()`：用非白像素（西裝/皮膚/頭髮）逐行定人物帶，
+>   帶內近白區一律救回為衣物，`soften_edge` 也跳過；同時修好 2016 黃國昌、
+>   2020 陳奕齊的領口白區。五屆已重跑。
+> - 實測：20 張成品輪廓近白殘留約 0–1.2%（救援的白襯衫邊緣貢獻數 px）、無摳穿；常用指令不變
+>   （`python video/render_board_photo.py --year 2024 --force`、
+>   `--scale 1.5`、`--no-prepare`、`--fade-right 12`）。
+>
+> 以下舊段落（rembg 必備、自然高貼板、頭部裁邊等）僅供追溯，已非現行行為。
+
+不改既有 `render_board.py` / `layout_board.py` / `dist/`，新增三支檔案：
+
+| 檔案 | 用途 |
+|---|---|
+| `prepare_photos.py` | 取照片框寬度 → rembg 去背（**原尺寸**）→ 縮到框寬 → 寫 `final/photos/2024/` |
+| `render_board_photo.py` | 繼承 `Render`，在原看板上貼去背人物，輸出 `final/` |
+| `final/` | 照片版成品與去背素材（原 `dist/` 完全不動） |
+
+照片來源是 `1992-2024District/candidate/2024/`（原本 `final/` 是空資料夾）：
+`朱立伦.png → left1/KMT`、`赖2.png → left2/DPP`、`柯文哲2.png → left4/TPP`。
+無黨籍（left3）沒有照片。
+
+```bash
+python video/render_board_photo.py                 # 前置 + 渲染一次完成 → 2560×1440
+python video/render_board_photo.py --scale 1.5     # 3840×2160
+python video/render_board_photo.py --no-prepare    # 只重渲染
+python video/prepare_photos.py --force             # 只重做去背照片
+```
+
+**去背順序（2026-11-24 修正）**：原設計是先縮到框寬再去背，實測 u2netp 在小尺寸
+（87px 寬）下會把**白色襯衫衣領與領帶右側誤當背景吃掉**（洋紅對照實測，alpha
+蒙版出現大塊黑色缺口）。改為**原尺寸先去背、再等比縮到框寬**後衣領完整，
+最終照片寬度不變（仍等於 `party_geom()` 的 `photo.w`）。
+`--height-mode auto` 讓高度按原比例連動，不另外指定目標高度。
+
+**貼板座標（2026-11-24 四修）**：照片**左緣＝卡片左緣**（國民黨 x=72、其餘比照
+各自卡片），**底緣＝卡片下緣 +1**（國民黨 y=341、DPP 489、TPP 773）；寬度仍取
+`party_geom()` 的 `photo.w`（87/79px），高度按照片比例連動，因此照片頂端會
+略高於卡片上緣（上方溢出照需求不裁剪）。`slot_geom()` 回傳的 `x`/`bottom`
+即卡片左緣／下緣+1，原照片框座標另存 `frame_*` 供對照。`render_board_photo.py`
+不裁剪、不縮放到框內、不覆蓋 `dist/`。去背模型預設 `u2netp`（4.6MB，
+首次執行會下載到 `~/.rembg/models/`），可用 `--model` 換成更大的模型。
+
+**頭部佔比 ≥4/5（2026-11-24 四修，門檻由 75% 提高）**：`prepare_photos.py`
+去背後用 alpha 蒙版量「頭部最大寬」（圖片上半 55% 中不透明像素跨度最大的列，
+避開肩膀），若不足框寬 80%，就以頭部中心裁掉兩側多餘透明邊、再放大回框寬
+（`need_w = int(head_w / 0.8)` 向下取整以保證達標）—— 不拉伸變形、人物不變形，
+高度等比增加（頂端溢出照需求不裁）。實測：朱立倫 78.2%→80.0%（裁）、
+賴清德 72.4%→80.8%（裁）、柯文哲 77.2%→80.3%（裁），全部 ≥80%；
+比例與裁邊記錄寫入 `final/photos/<year>/manifest.json` 的 `head` 欄位。
+想改門檻只改常數 `HEAD_MIN_RATIO`。
+
+**低置信度半透明修復（2026-11-24 五修）**：`u2netp` 對深色大塊衣服會輸出
+alpha 64~191 的半透明（實測柯文哲左肩），貼到深色卡片上就透出底色、
+看起來「身子被抹掉」。去背後先經 `solidify_alpha()`：alpha≥`ALPHA_KEEP`
+（48）→ 255、其餘 → 0 二值化，左肩恢復實心而頭髮邊緣仍平順、不誤留背景。
+大模型 `u2net` 的下載被代理阻斷，故此方案完全離線、不依賴額外模型。
+門檻常數 `HEAD_MIN_RATIO = 0.75`，要更嚴格直接改它即可。
+
+### 19.1 擴展到 2008–2024 五屆（2026-11-24）
+
+`candidate/<year>/` 補齊各屆黨主席照片後，`PHOTOS` 對照表擴成五屆；
+照片貼的位置＝該屆**區域立委得票前四**政黨卡的左端（席次優先排序）：
+
+| 屆 | left1 | left2 | left3 | left4 |
+|---|---|---|---|---|
+| 2008 | KMT 吳伯雄 | DPP 陳水扁 | NSU 林炳坤 | 無黨籍（占位圖） |
+| 2012 | KMT 馬英九 | DPP 蔡英文 | 無黨籍（占位圖） | NSU 林炳坤 |
+| 2016 | DPP 蔡英文 | KMT 朱立倫 | NPP 黃國昌 | 無黨籍（占位圖） |
+| 2020 | DPP 卓榮泰 | KMT 吳敦義 | 無黨籍（占位圖） | TSP 陳奕齊 |
+| 2024 | KMT 朱立倫 | DPP 賴清德 | 無黨籍（占位圖） | TPP 柯文哲 |
+
+- `seats` 欄照各屆**區域席次**真值填（影響席次塊寬 → 照片框寬）。
+- 去背執行環境：`C:/Users/Windows/.workbuddy/binaries/python/versions/3.13.12/python.exe`
+  （rembg 2.0.87 裝在這支，系統 Python313 沒有 rembg）。
+- 五屆成品重出：`final/{年}_立法院看板_照片版_2560x1440.png`；
+  2024 照片成品 skip（已存在），只重渲染看板。目檢 2008／2016 兩屆無壓字、去背完整。
+
+### 19.2 無黨籍卡改貼占位圖（2026-11-24）
+
+無黨籍沒有黨主席照片，原本該格空著。使用者指定改貼
+`Video/assets/candidate/得票率过低.png`（960×1280、底色 `#e6e6e6`、人形 `#bebebe`；
+路徑由 `HERE/../../../Video/assets/candidate/` 解析，找不到才退回本專案
+`candidate/得票率过低.png` 舊檔）。
+
+- `PHOTOS` 五屆各補一筆無黨籍（`left3` 或 `left4`，視該屆排序），
+  標記 `placeholder=True`，`src` 指向 `candidate/` 根目錄（不分屆），
+  由新增的 `source_path()` 解析。
+- **底色鍵控**：`white_key()` 新增 `bg_rgb` 參數 —— 傳了就改成「與指定底色各通道
+  差 ≤ tol 即背景」模式。占位圖底色是 `#e6e6e6`，用絕對白門檻（255−24）會整片留下，
+  故以左上角像素為底色、容差 `PLACEHOLDER_BG_TOL = 6`。
+- **簡化流程**：占位圖只做底色鍵控去背 → 等比縮到照片框寬 → 貼板；
+  **不做**頭部 4/5 裁邊（沒有人臉可放大，裁邊只會切掉肩膀），
+  也**不啟用** rembg 輔助（純灰人形＋純白底不需要兜底）。
+- **改色**：原色 `#bebebe` 貼在無黨籍卡（底色 `#a6a6a6`）上幾乎隱形，
+  故 `tint_placeholder()` 把整個人形染成卡片深色調
+  `render_board.PAL["ind"]["deep"] = (96,102,110)`，不透明度 85%，
+  讀起來像「沒有人物」的剪影。要改色調只改 `PLACEHOLDER_RGB`／`PLACEHOLDER_ALPHA`。
+- 貼板幾何與主席照相同（左緣＝卡左緣、底緣＝卡下緣+1、寬＝照片框寬），
+  因占位圖比例較寬（0.75 vs 照片框 0.695），成品 97×129（第 4 張卡 88×117），
+  底部對齊、肩膀被卡下緣自然切掉，不碰文字。
+- 五屆成品重出：`python video/render_board_photo.py --year <屆>`（占位圖自動新增）。
+
+### 19.3 照片 → 文字間距固定 5px（2026-11-24）
+
+使用者指定：左欄政黨卡的**照片右緣到文字左緣固定 5 設計 px**，寬度相應調整。
+
+- `CARD` 新增 `gap_photo_text=5.0`；`party_geom()` 的 `photo` 改為
+  **x = 0（卡片左緣）** —— 這與貼板時的「照片左緣＝卡片左緣」一致（原本回傳的
+  `inset` 只是卡內照片框位置，貼板時並沒用到）。
+- **文字完全不動**：`text_x` 仍用舊公式 `inset + 框寬 + 0.087h` 算出，
+  與改動前逐像素相同（已用 `dist/2024` 重渲染比對：**diff max = 0、不同像素 0**）。
+- **照片寬度由文字錨點反推**：`photo_w = text_x − 5`，
+  因此左欄卡從 87.4 → 97.5（第 4 張卡 79.4 → 88.2），人像等比放大約 11%。
+- 成圖寬度向下取整（`int()`，不用 `round()`），保證照片右緣距文字 ≥5px
+  （實測 97px 寬時為 5.5px）。
+- 只有照片變寬，`generate` 的文字、地圖、右欄完全不受影響；
+  `render_board_photo.py --year <屆> --force` 重出五屆即可。
+
+### 19.4 白襯衫＋白底：左肩被當背景摳掉（2026-11-24）
+
+**現象**：2016／2024 朱立倫換成 `candidate/<year>/朱立倫.png`（614×987 的新人像，
+人物只穿白襯衫、背景純白 `#ffffff`）之後，**左右肩膀連同襯衫一起被摳掉**，
+看板上只剩頭和一塊衣領。
+
+**成因**（兩個環節都失手，不是參數調錯）：
+1. **白鍵控無能為力**：襯衫白區（255,255,255）與背景白區完全同色、且相連，
+   在 8 連通域裡是**同一塊**——不是「衣領從底邊進來」那種可分類的獨立區塊，
+   於是整塊被判成背景。此刻 tol 怎麼調都沒用：襯衫與背景在色彩上沒有邊界。
+2. **u2netp 也判錯**：人像幾乎佔滿畫面（頭頂到下巴只留很少背景），模型把
+   「貼左／右邊緣的白襯衫」判成背景；實測下方左右角落 alpha 均值
+   BL 76／BR 243（一側僥倖留、一側全丟），所以症狀是「只有一邊肩膀不見」。
+
+**解法**：新增 `pad_assist()` —— 把圖四周補 25% 白邊再跑一次 rembg，
+讓模型有足夠背景上下文（實測 BL 76 → 174、BR 243 → 155，兩側都回來），
+再與原 alpha 取 `max` 併集、以 `REMBG_PAD_T = 96` 二值化、1px 羽化。
+兩張 alpha 併集後前景 70.5% → 71.9%，正是丟失的襯衫面積。
+
+- 只對 `PHOTOS` 裡標了 `rembg_pad=True` 的照片生效（目前＝2016 left2、2024 left1
+  兩張朱立倫），**其餘照片輸出完全不變**（2008／2012／2020 成品位元組數與修改前一致）。
+- 換成同類「白襯衫＋白底」的新照片時，照樣加 `rembg_pad=True` 即可。
+- 參數：`REMBG_PAD_RATIO`（補邊比例）、`REMBG_PAD_T`（併集二值化門檻）。
+- 副產品：`isnet-general-use` 模型（179MB）試過能下載但速度極慢（~10–200 kB/s），
+  未採用；`u2netp` ＋ 加邊併集已足夠。
+
+---
+
+## 二十、全量重跑（2026-11-24 晚）：素材 → 中英看板 → 照片版 → 骨架圖
+
+使用者要求「把這個專案重新生成一次」，於是照依賴順序把整套產物從源圖重跑一遍
+（不做任何程式修改，只驗證管線可重現）：
+
+```bash
+PY313="C:/Users/Windows/AppData/Local/Programs/Python/Python313/python.exe"
+PYRMBG="C:/Users/Windows/.workbuddy/binaries/python/versions/3.13.12/python.exe"   # 有 rembg
+cd LegislationYuan/1992-2024District
+
+PYTHONIOENCODING=utf-8 $PY313 video/build_map_assets.py            # ① 20 張素材
+PYTHONIOENCODING=utf-8 $PY313 video/render_board.py    --all       # ② dist/ 中文 ×5
+PYTHONIOENCODING=utf-8 $PY313 video/render_board_en.py --all       # ③ dist/dist_EN/ 英文 ×5
+PYTHONIOENCODING=utf-8 $PYRMBG video/render_board_photo.py --year <屆> --force   # ④ final/ 照片版 ×5
+PYTHONIOENCODING=utf-8 $PY313 video/blank_board.py                 # ⑤ 骨架圖 3840×2160
+```
+
+| 產物 | 數量 | 位置 |
+|---|---|---|
+| 地圖素材 `tw{年}_{district,township,election,county}.png` | 20 | `video/assets/` |
+| 中文看板 2560×1440 | 5（2008／2012／2016／2020／2024） | `video/dist/` |
+| 英文看板 2560×1440 | 5 | `video/dist/dist_EN/`（＋ `dist_EN2008-2024.zip` 同步重打包） |
+| 照片版 2560×1440 | 5 | `video/final/`（去背素材 `final/photos/<年>/` ＋ manifest） |
+| 骨架圖 3840×2160 | 1 | `video/dist/空白看板_立法院_元素示意.png` |
+
+**結果**：全部成功，無需改任何程式碼（管線可重現）。目檢 2016／2020／2024 三屆
+照片版：去背完整、照片右緣距黨名 ≥5px、無壓字。去背頭部佔比記錄與前次一致
+（2024 賴清德 81.4%、柯文哲 77.3%→80.0%；2016 朱立倫 72.2%→80.5%；
+2020 吳敦義 77.3%→80.6%、陳奕齊 70.5%→80.5%）。
+
+**踩到一次環境問題（非程式錯）**：第一次跑 2024 照片版時 `Image.save()` 拋
+`OSError: [Errno 22] Invalid argument`，同一路徑用 `open(p,'w+b')` 手測卻正常；
+隔幾十秒原封不動重跑即成功 —— 屬於 Windows 上檔案被即時掃描／占用時的偶發，
+遇到就先重試一次，不必改路徑或改檔名。

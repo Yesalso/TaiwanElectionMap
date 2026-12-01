@@ -1,0 +1,279 @@
+{
+  "year": 2016,
+  "tol": 8,
+  "pw_tol": 2,
+  "decontam": 2,
+  "reach": 3,
+  "algo": "white-key v3 (pure-white gate + CC classify + near-white flood) + cover crop + card radius mask",
+  "rembg": false,
+  "source_root": "..\\candidate",
+  "items": [
+    {
+      "slot": "left1",
+      "src": "蔡英文.png",
+      "out": "2016_left1_DPP_蔡英文.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 20.08,
+      "bg_area_min": 10624,
+      "bg_components": 1,
+      "grow_px": 509,
+      "restored_px": 0,
+      "body_white_px": 4,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "蔡英文",
+      "party": "DPP",
+      "placeholder": false,
+      "source_size": [
+        415,
+        640
+      ],
+      "cut_size": [
+        415,
+        616
+      ],
+      "output_size": [
+        98,
+        130
+      ],
+      "soften_px": 1830,
+      "decontam_px": 981,
+      "decontam_r": 2,
+      "box": [
+        72,
+        211,
+        98,
+        130
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 395,
+        "head_cx_source": 203,
+        "ink_top_source": 3,
+        "scale": 0.2361,
+        "scaled": [
+          98,
+          145
+        ],
+        "crop": [
+          0,
+          0
+        ],
+        "head_ratio_after": 0.952,
+        "head_ratio_before": 0.952,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left2",
+      "src": "朱立倫.png",
+      "out": "2016_left2_KMT_朱立倫.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 47.1,
+      "bg_area_min": 3280,
+      "bg_components": 1,
+      "grow_px": 98,
+      "restored_px": 0,
+      "body_white_px": 0,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "朱立倫",
+      "party": "KMT",
+      "placeholder": false,
+      "source_size": [
+        237,
+        346
+      ],
+      "cut_size": [
+        237,
+        300
+      ],
+      "output_size": [
+        98,
+        130
+      ],
+      "soften_px": 541,
+      "decontam_px": 1027,
+      "decontam_r": 2,
+      "box": [
+        72,
+        359,
+        98,
+        130
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 170,
+        "head_cx_source": 113,
+        "ink_top_source": 3,
+        "scale": 0.4612,
+        "scaled": [
+          109,
+          138
+        ],
+        "crop": [
+          3,
+          0
+        ],
+        "head_ratio_after": 0.8,
+        "head_ratio_before": 0.717,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left3",
+      "src": "黃國昌.png",
+      "out": "2016_left3_NPP_黃國昌.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 27.5,
+      "bg_area_min": 30030,
+      "bg_components": 1,
+      "grow_px": 5114,
+      "restored_px": 0,
+      "body_white_px": 3648,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "黃國昌",
+      "party": "NPP",
+      "placeholder": false,
+      "source_size": [
+        715,
+        1050
+      ],
+      "cut_size": [
+        715,
+        1036
+      ],
+      "output_size": [
+        98,
+        130
+      ],
+      "soften_px": 4519,
+      "decontam_px": 1048,
+      "decontam_r": 2,
+      "box": [
+        72,
+        507,
+        98,
+        130
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 646,
+        "head_cx_source": 364,
+        "ink_top_source": 3,
+        "scale": 0.1371,
+        "scaled": [
+          98,
+          142
+        ],
+        "crop": [
+          0,
+          0
+        ],
+        "head_ratio_after": 0.903,
+        "head_ratio_before": 0.903,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left4",
+      "src": "D:\\Windows\\TaiwanElection\\Video\\assets\\candidate\\得票率过低.png",
+      "out": "2016_left4_IND_無黨籍.png",
+      "status": "done",
+      "mode": "diff-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        230,
+        230,
+        230
+      ],
+      "bg_pct": 46.86,
+      "bg_area_min": 0,
+      "bg_components": 1,
+      "grow_px": 0,
+      "restored_px": 0,
+      "body_white_px": 0,
+      "protect_px": 0,
+      "collar_kept": [],
+      "name": "無黨籍",
+      "party": "IND",
+      "placeholder": true,
+      "source_size": [
+        960,
+        1280
+      ],
+      "cut_size": [
+        960,
+        1135
+      ],
+      "output_size": [
+        88,
+        118
+      ],
+      "soften_px": 0,
+      "decontam_px": 553,
+      "decontam_r": 1,
+      "box": [
+        72,
+        655,
+        88,
+        118
+      ],
+      "radius": 16,
+      "fit": {
+        "head_w_source": 0,
+        "head_cx_source": 480,
+        "ink_top_source": 0,
+        "scale": 0.104,
+        "scaled": [
+          100,
+          118
+        ],
+        "crop": [
+          6,
+          0
+        ],
+        "head_ratio_after": 0.0,
+        "head_ratio_before": 0.0,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    }
+  ]
+}

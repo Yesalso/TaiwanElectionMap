@@ -1,0 +1,138 @@
+{
+  "id": "2026-kaohsiung",
+  "meta": {
+    "election": "2026年九合一選舉",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "高雄長",
+    "officeEn": "County Magistrate / Mayor of 高雄市",
+    "county": "高雄市",
+    "countyShort": "高雄",
+    "electorate": 2307917,
+    "turnout": 64.33,
+    "validVotes": 1464871,
+    "invalidVotes": 19731,
+    "castVotes": 1484602,
+    "dataNote": "真實開票結果：高雄市 中選會各縣市彙總（fetch_cec_2026.py）；主圖＝村里級得票地圖＋輔圖＝鄉鎮級得票地圖",
+    "header": {
+      "role": "現任市長",
+      "name": "陳其邁",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "stats": [
+        {
+          "label": "投票率",
+          "value": "64.33%"
+        },
+        {
+          "label": "有效票",
+          "value": "146萬4871 票"
+        },
+        {
+          "label": "無效票",
+          "value": "1萬9731 票"
+        },
+        {
+          "label": "選舉人數",
+          "value": "230萬7917 人"
+        }
+      ],
+      "photoSrc": "assets/incumbent/高雄市.png"
+    }
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "張靜",
+      "nameEn": "",
+      "party": "司法改革黨",
+      "partyShort": "OTH",
+      "partyEn": "Other Parties",
+      "number": 1,
+      "votes": 7245,
+      "pct": 0.49,
+      "elected": false,
+      "color": "#A45A2A"
+    },
+    {
+      "key": "c2",
+      "name": "王肇民",
+      "nameEn": "",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 2,
+      "votes": 5564,
+      "pct": 0.38,
+      "elected": false
+    },
+    {
+      "key": "c3",
+      "name": "柯志恩",
+      "nameEn": "",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "partyEn": "Kuomintang",
+      "number": 3,
+      "votes": 670728,
+      "pct": 45.79,
+      "elected": false
+    },
+    {
+      "key": "c4",
+      "name": "洪方隆",
+      "nameEn": "",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 4,
+      "votes": 6452,
+      "pct": 0.44,
+      "elected": false
+    },
+    {
+      "key": "c5",
+      "name": "賴瑞隆",
+      "nameEn": "",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "partyEn": "Democratic Progressive Party",
+      "number": 5,
+      "votes": 774882,
+      "pct": 52.9,
+      "elected": false
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "src": "assets/legend_nat.png",
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "inner": 0,
+      "opacity": 1,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 636.8,
+      "y": 339.0,
+      "w": 806.5,
+      "h": 997.9
+    },
+    "map2": {
+      "x": 1370.7,
+      "y": 281.4,
+      "w": 594.7,
+      "h": 735.9,
+      "enabled": true,
+      "allowWithLegend": true
+    }
+  }
+}

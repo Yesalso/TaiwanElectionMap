@@ -732,3 +732,123 @@ PYTHONIOENCODING=utf-8 $PY video/blank_board.py        # 骨架圖（spec 由 CA
    比例不變不互貼）：5 字黨名（國/民）需 334px＞文字區 272px → k=0.82
    （name≈0.52／votes≈0.46／pct≈0.33）；3 字（無黨籍）k=0.99 幾乎全額。
    `gap_name_votes` 0.10→0.12。
+
+## 十九、附照片版（2026-11-24 自 `video/` 移植）
+
+將 2024 區域版（`../video/`）的摳圖與貼板流程完整移植到本目錄，新增三個檔案：
+
+| 檔案 | 說明 |
+|---|---|
+| `prepare_photos.py` | 白鍵控去背（**2026-11-30 起為 v3**，見 §廿一）→ 收邊＋輪廓換色 → **cover 裁切到貼板盒子**（大卡 165×245／小卡 85×147）；成品寫 `final/photos/<year>/` + `manifest.json` |
+| `render_board_photo.py` | 繼承 `Render`，先 `RB.apply_profile(year)` 再 build，把去背人物**原點貼進貼板盒子**並套**卡片圓角遮罩**（左下角圓弧保留）；成品寫 `final/`，不覆蓋 `dist/` |
+| `photos_map.json` / `photos_map.example.json` | 年份→政黨→來源照片對照表 |
+
+**與 2024 版的關鍵差異**：本版左欄六卡由 `build_mixed_cards(6)` 依各屆席次
+動態排序，不能用固定 slot→政黨硬編碼。故照片對照改以「政黨名」配置，
+`resolve_slot()` 於渲染前查 `build_mixed_cards` 取得該黨目前落在 left1~left6
+哪一張卡；地圖中也可用 `"slot"` 欄位顯式指定兜底。大卡照片框約 165px、
+小卡約 64px，`slot_geom()` 自動適配。
+
+**用法**：
+
+```bash
+python render_board_photo.py --year 2001               # 去背＋出圖（2560×1440）
+python render_board_photo.py --year 2001 --scale 1.5   # 3840×2160
+python render_board_photo.py --year 2001 --no-prepare  # 照片已做好，只重渲染
+python prepare_photos.py --year 2001 --force           # 單獨重做去背
+```
+
+**來源照片**放 `../candidate/<year>/`，在 `photos_map.json` 加該年份條目即可
+（格式見 `photos_map.example.json`）。2001 年已以三張測試照片
+（`test_dpp/test_kmt/test_tpp.png`）驗證：民進黨→left1 大卡 165px、
+國民黨→left2 大卡 165px、親民黨→left3 小卡 64px，位置、頭部佔比與
+衣領完整度均正常。
+
+## 二十、輔圖上移 ＋ 新增「直轄市放大圖」（2026-11-30）
+
+**需求（使用者）**：① 縣市輔圖往上移；② 在它下方新增一張輔圖，素材取
+`1969-1989/{年}年立法委員選舉_{台北市|台北市高雄市}放大圖.png`（檔名一律
+「XXXX年XXXX放大圖」）；③ 1969–1989 的海報地圖已重繪，素材要重跑。
+
+**版式（`layout_board.py`）**：輔圖欄（x 1208，寬 400）一刀切兩段 ——
+
+| 元素 | rect | 說明 |
+|---|---|---|
+| 20 輔圖 · 縣市級 | `(1208, 284, 400, 550)` | 由「框內垂直置中」改**貼欄頂**（`va="top"`）；400×550 正好是 3203×4404 contain 後的原尺寸 |
+| 21 輔圖 · 直轄市放大圖 | `(1208, 850, 400, 554)` | 新增；`va="bottom"` 貼欄底（下緣 1404 與主圖對齊），**不加文字標題**（使用者指定） |
+
+兩段之間留 16 設計 px。放大圖 contain 後尺寸：1969–1975 台北市（664×1063）
+→ 346×554；1980–1986 台北市＋高雄市上下串接（664×2190）→ 168×554；
+1989 兩市串接（1274×1650）→ 400×518。
+
+**素材（`build_1969_1989_board_assets.py`）**：新增 `tw{年}_zoom.png` 一批
+（`zoom_src()` 以 glob 匹配「{年}年*放大圖.png」，不必硬編碼地名）。處理與
+其他 1969–1989 素材同一套 `build_map_assets.build()`：海色 `#323232` →
+alpha 0、黑線 → 6px 白線、`white_w=0`（不動白框／白字）。
+
+**渲染（`render_board.py` / `render_board_en.py`）**：`apply_profile()` 在
+`assets/tw{年}_zoom.png` 存在時才登錄 `MAP_FILES["zoom"]`，`build()` 對應呼叫
+新增的 `zoommap_panel()`。因此 **1992–2004 與 1948 沒有這張圖 → 該欄留空**
+（1948 仍走 `VACANT>0` 的左下大框分支，不受影響）。
+
+**重跑**：`build_1969_1989_board_assets.py` → `render_board.py --all` →
+`render_board_en.py --all` → `render_board_photo.py --year X --no-prepare`（13 屆）
+→ `blank_board.py`（骨架圖多了 21 號框）。
+
+## 廿一、照片去背 v3 ＋ cover 裁切 ＋ 卡片圓角遮罩（2026-11-30）
+
+**需求（使用者）**：① 把 `Mayors/2026NineInOne` 那套「去除人物照片背景（主要為聯通
+白色區域）」的寫法搬過來；② 照片要**做一定裁減**；③ **保留卡片的弧度（左下方）**；
+④ 出一份總結對比報告。
+
+**參考實作**：`Mayors/2026NineInOne/board/src/tools/prepare_candidate_photos.py`
+（純白閘門＋連通域分類＋`soften_edge`＋`decontaminate`）與
+`compose_board_photos.py`（`place_photo` 的 cover 口徑＋`rounded_mask` 圓角裁切）。
+
+### 1. 去背（`prepare_photos.py::white_key` v3）
+
+| 規則 | 舊（11-24） | 新（11-30） |
+|---|---|---|
+| 底色取樣 | 無（固定 tol=24） | **上方兩角**小方塊中位數（本目錄下角全是西裝） |
+| 候選 | `min ≥ 231` | **純白 `min ≥ 253`**（`PW_TOL=2`） |
+| 面積閘門 | 無 | `≥ max(400, 4%×全圖)` |
+| 過渡像素 | 1px 過渡環 | **近白連通生長**（以背景為種子整片洪水填充） |
+| 衣領 | 只碰下緣⇒保留 | 同左＋`COLLAR_BAND`／`"collar_band"` 保護帶 |
+| 白邊 | 無 | `soften_edge`（3px 亮度斜坡）＋`decontaminate`（外 1–2px 換內部色） |
+
+實測（成品尺寸、同一原圖）：輪廓帶近白殘留 **8.9% → 0.1%**（8 張抽樣，6.8–11.1% → 0–0.7%）。
+
+### 2. 裁切（`fit_to_box`）
+
+成品**恰好等於貼板盒子**：大卡 `165×245`、小卡 `85×147`（設計 px）。
+cover 口徑（短邊貼滿、長邊裁掉）＋頭頂釘在盒頂 `2%` 處、往下裁身體；
+頭寬不足框寬 80% 時再放大到 80%。縮放走 `resize_rgba()`（預乘 alpha），
+避免大倍率降採樣（剪影 ×0.09、蔣經國 ×0.25）在輪廓外留下 1px 亮環。
+
+### 3. 貼板（`render_board_photo.py::card_radius_mask`）
+
+照片原點貼在 `(卡片左緣, 照片框上緣)`、底到卡片下緣 +1，再用**卡片自己的圓角
+矩形**（r=24／18）當遮罩 —— 只有左側兩條弧落在畫布內，右緣是直邊，
+左下角圓弧因此原樣保留。三個必須對齊的細節（都踩過）：
+
+1. **位移**：照片上緣比卡片上緣低 6px（小卡 4px），遮罩要用 `dy = 卡片 y − 照片 y`，
+   否則整組弧線下移、上下弧度都錯；
+2. **端點**：`Board.box()` 是「含端點」（`x+w`），遮罩寫 `−1` 會少 1px、露出綠線；
+3. **不要超取樣**：卡片本身是 PIL 硬邊柵格化，遮罩用同樣整數座標＋同樣半徑硬邊填滿，
+   再 ½px 外撐做柔邊 —— 4× 超取樣縮回會讓半透明邊透出黨色，變成沿弧線的綠線。
+
+可選 `--fade-right N`（設計 px）：右緣 alpha 漸層淡出，讓西裝的垂直切口融進黨色
+（預設 0＝保持設計原樣）。
+
+### 4. 重跑與對照
+
+```bash
+python prepare_photos.py --year 2001 --force --debug-cut   # 去背（另存 *_cut.png）
+python render_board_photo.py --year 2001 --no-prepare      # 貼板出圖
+python render_board_photo.py --year 2001 --no-prepare --scale 1.5   # 4K
+```
+
+13 屆（1948–2004）已全部重跑，`final/` 為新版；`final/photos/<年>/manifest.json`
+逐張記錄 `bg_pct / grow_px / soften_px / decontam_px / fit`。
+完整對比（含效果圖與踩坑記錄）見
+`照片去背与裁切改造_总结对比报告_2026-11-30.md`。

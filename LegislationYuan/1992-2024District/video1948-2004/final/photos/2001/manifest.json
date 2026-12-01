@@ -1,0 +1,400 @@
+{
+  "year": 2001,
+  "tol": 8,
+  "decontam": 2,
+  "reach": 3,
+  "algo": "white-key v3 (pure-white gate + CC classify + near-white flood) + cover crop + card radius mask",
+  "source_root": "..\\candidate",
+  "items": [
+    {
+      "slot": "left1",
+      "src": "謝長廷.png",
+      "out": "2001_left1_民主進步黨_謝長廷.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 36.76,
+      "bg_area_min": 2453,
+      "bg_components": 1,
+      "grow_px": 71,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "謝長廷",
+      "party": "民主進步黨",
+      "fallback": false,
+      "source_size": [
+        213,
+        288
+      ],
+      "cut_size": [
+        213,
+        270
+      ],
+      "output_size": [
+        165,
+        245
+      ],
+      "soften_px": 547,
+      "decontam_px": 1856,
+      "decontam_r": 2,
+      "box": [
+        72,
+        214,
+        165,
+        245
+      ],
+      "radius": 24,
+      "fit": {
+        "head_w_source": 147,
+        "head_cx_source": 93,
+        "ink_top_source": 3,
+        "scale": 0.9074,
+        "scaled": [
+          193,
+          245
+        ],
+        "crop": [
+          2,
+          0
+        ],
+        "head_ratio_after": 0.808,
+        "head_ratio_before": 0.69,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left2",
+      "src": "連戰.png",
+      "out": "2001_left2_中國國民黨_連戰.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 30.82,
+      "bg_area_min": 1936,
+      "bg_components": 1,
+      "grow_px": 143,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "連戰",
+      "party": "中國國民黨",
+      "fallback": false,
+      "source_size": [
+        178,
+        272
+      ],
+      "cut_size": [
+        178,
+        259
+      ],
+      "output_size": [
+        165,
+        245
+      ],
+      "soften_px": 852,
+      "decontam_px": 1731,
+      "decontam_r": 2,
+      "box": [
+        72,
+        476,
+        165,
+        245
+      ],
+      "radius": 24,
+      "fit": {
+        "head_w_source": 138,
+        "head_cx_source": 87,
+        "ink_top_source": 3,
+        "scale": 0.9565,
+        "scaled": [
+          170,
+          248
+        ],
+        "crop": [
+          1,
+          0
+        ],
+        "head_ratio_after": 0.8,
+        "head_ratio_before": 0.775,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left3",
+      "src": "宋楚瑜.png",
+      "out": "2001_left3_親民黨_宋楚瑜.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 33.49,
+      "bg_area_min": 1990,
+      "bg_components": 1,
+      "grow_px": 113,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "宋楚瑜",
+      "party": "親民黨",
+      "fallback": false,
+      "source_size": [
+        174,
+        286
+      ],
+      "cut_size": [
+        174,
+        263
+      ],
+      "output_size": [
+        85,
+        147
+      ],
+      "soften_px": 538,
+      "decontam_px": 647,
+      "decontam_r": 1,
+      "box": [
+        72,
+        736,
+        85,
+        147
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 139,
+        "head_cx_source": 86,
+        "ink_top_source": 2,
+        "scale": 0.5589,
+        "scaled": [
+          97,
+          147
+        ],
+        "crop": [
+          6,
+          0
+        ],
+        "head_ratio_after": 0.914,
+        "head_ratio_before": 0.799,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left4",
+      "src": "黃主文.png",
+      "out": "2001_left4_台灣團結聯盟_黃主文.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 27.54,
+      "bg_area_min": 421,
+      "bg_components": 1,
+      "grow_px": 30,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "黃主文",
+      "party": "台灣團結聯盟",
+      "fallback": false,
+      "source_size": [
+        78,
+        135
+      ],
+      "cut_size": [
+        78,
+        129
+      ],
+      "output_size": [
+        85,
+        147
+      ],
+      "soften_px": 146,
+      "decontam_px": 645,
+      "decontam_r": 1,
+      "box": [
+        640,
+        736,
+        85,
+        147
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 62,
+        "head_cx_source": 40,
+        "ink_top_source": 3,
+        "scale": 1.1395,
+        "scaled": [
+          89,
+          147
+        ],
+        "crop": [
+          3,
+          0
+        ],
+        "head_ratio_after": 0.831,
+        "head_ratio_before": 0.795,
+        "upscaled": true
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left6",
+      "src": "謝啟大.png",
+      "out": "2001_left6_新黨_謝啟大.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 24.8,
+      "bg_area_min": 486,
+      "bg_components": 1,
+      "grow_px": 28,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "謝啟大",
+      "party": "新黨",
+      "fallback": false,
+      "source_size": [
+        90,
+        135
+      ],
+      "cut_size": [
+        90,
+        133
+      ],
+      "output_size": [
+        85,
+        147
+      ],
+      "soften_px": 195,
+      "decontam_px": 597,
+      "decontam_r": 1,
+      "box": [
+        640,
+        898,
+        85,
+        147
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 88,
+        "head_cx_source": 44,
+        "ink_top_source": 2,
+        "scale": 1.1053,
+        "scaled": [
+          99,
+          147
+        ],
+        "crop": [
+          6,
+          0
+        ],
+        "head_ratio_after": 1.144,
+        "head_ratio_before": 0.978,
+        "upscaled": true
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left5",
+      "src": "D:\\Windows\\TaiwanElection\\LegislationYuan\\1992-2024District\\candidate\\得票率过低.png",
+      "out": "2001_left5_無黨籍_得票率过低.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 53.34,
+      "bg_area_min": 43200,
+      "bg_components": 1,
+      "grow_px": 1444,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "得票率过低",
+      "party": "無黨籍",
+      "fallback": true,
+      "source_size": [
+        960,
+        1125
+      ],
+      "cut_size": [
+        960,
+        979
+      ],
+      "output_size": [
+        85,
+        147
+      ],
+      "soften_px": 7151,
+      "decontam_px": 610,
+      "decontam_r": 1,
+      "box": [
+        72,
+        898,
+        85,
+        147
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 0,
+        "head_cx_source": 480,
+        "ink_top_source": 0,
+        "scale": 0.1502,
+        "scaled": [
+          144,
+          147
+        ],
+        "crop": [
+          30,
+          0
+        ],
+        "head_ratio_after": 0.0,
+        "head_ratio_before": 0.0,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    }
+  ]
+}

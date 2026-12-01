@@ -1,0 +1,101 @@
+{
+  "id": "2026-chiayicounty",
+  "meta": {
+    "election": "2026年九合一選舉",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "嘉義長",
+    "officeEn": "County Magistrate / Mayor of 嘉義縣",
+    "county": "嘉義縣",
+    "countyShort": "嘉義縣",
+    "electorate": 413028,
+    "turnout": 66.58,
+    "validVotes": 266783,
+    "invalidVotes": 8194,
+    "castVotes": 274977,
+    "dataNote": "真實開票結果：嘉義縣 中選會各縣市彙總（fetch_cec_2026.py）；主圖＝村里級得票地圖＋輔圖＝鄉鎮級得票地圖",
+    "header": {
+      "role": "現任縣長",
+      "name": "翁章梁",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "stats": [
+        {
+          "label": "投票率",
+          "value": "66.58%"
+        },
+        {
+          "label": "有效票",
+          "value": "26萬6783 票"
+        },
+        {
+          "label": "無效票",
+          "value": "8194 票"
+        },
+        {
+          "label": "選舉人數",
+          "value": "41萬3028 人"
+        }
+      ],
+      "photoSrc": "assets/incumbent/嘉義縣.png"
+    }
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "吳品叡",
+      "nameEn": "",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 1,
+      "votes": 117743,
+      "pct": 44.13,
+      "elected": false
+    },
+    {
+      "key": "c2",
+      "name": "蔡易餘",
+      "nameEn": "",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "partyEn": "Democratic Progressive Party",
+      "number": 2,
+      "votes": 149040,
+      "pct": 55.87,
+      "elected": false
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "src": "assets/legend_nat.png",
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "inner": 0,
+      "opacity": 1,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 630.5,
+      "y": 259.2,
+      "w": 1299.1,
+      "h": 706.3
+    },
+    "map2": {
+      "x": 632.7,
+      "y": 956.5,
+      "w": 814.5,
+      "h": 442.7,
+      "enabled": true,
+      "allowWithLegend": true
+    }
+  }
+}

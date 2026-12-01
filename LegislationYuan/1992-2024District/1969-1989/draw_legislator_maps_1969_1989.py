@@ -38,9 +38,22 @@ script/draw_county_maps_1992_2024.py（縣市版）改寫。
        福建省標註固定置於左下角 (229,4152)-(996,4374) 矩形內。
        多個標註之間互不重疊。
 
+政黨認定：
+    1986 年民進黨尚未完成法人登記，候選人以「無黨籍（民主進步黨推薦）」參選。
+    資料端「政黨（標準化）」已標為「無黨籍（民主進步黨）」，或原文含「民主進步黨」
+    卻只記為「無黨籍」者，本腳本一律視同民主進步黨（得票率、領先政黨、圓圈顏色
+    全部按民進黨處理）。
+
 輸出（本目錄）：
     {year}年立法委員選舉_縣市得票領先政黨地圖.png
     {year}年立法委員選舉_選區當選標註地圖.png
+    {year}年立法委員選舉_台北市(高雄市)放大圖.png
+        台北市、高雄市面積過小，主圖內的標註勢必侷促；另出一張放大圖：
+        兩市以同一倍率適度放大，只有本市保留政黨色、其餘區域填畫布底色，
+        市界以 3px 白色細框框起，市名與當選人圓圈（席次）一律置於白框內，
+        不另加任何標題。1989 年兩市各分兩個選區：字體、顏色、底色同其他年份，
+        但每區各成一組（「台北市-1／-2」），分放白框左右兩側、市界之外，
+        不壓在選區上。
 
 執行：
     py draw_legislator_maps_1969_1989.py            # 全部七屆
@@ -182,13 +195,28 @@ def region_key(name):
     return s, 0
 
 
+def norm_party(std, orig):
+    """政黨標準化：民進黨推薦的無黨籍候選人視同民主進步黨。
+
+    1986 年民進黨尚未完成政黨登記，其推薦人選一律以「無黨籍」參選，資料端
+    「政黨（標準化）」記為「無黨籍（民主進步黨）」；為穩健起見，只要原文政黨
+    字串出現「民主進步黨」而標準化仍為「無黨籍」，也一併視為民主進步黨。
+    """
+    p = str(std).translate(S2T).strip()
+    o = str(orig).translate(S2T)
+    if p in ("無黨籍", "無黨籍（民主進步黨）") and "民主進步黨" in o:
+        return "民主進步黨"
+    return p
+
+
 # ===================== 政黨色 =====================
 # 圓圈用政黨色（沿用 video1948-2004/render_board.py 的 PAL 明色）
 PARTY_CIRCLE = {
     "中國國民黨": (0, 176, 240),
     "民主進步黨": (0, 176, 80),
     "無黨籍": (166, 166, 166),
-    "無黨籍（民主進步黨）": (166, 166, 166),
+    # 1986 民進黨推薦、以無黨籍參選者：一律視為民進黨（綠色圓圈）
+    "無黨籍（民主進步黨）": (0, 176, 80),
     "中國青年黨": (240, 150, 50),
     "中國民主社會黨": (150, 110, 200),
     "工黨": (166, 111, 43),
@@ -236,7 +264,8 @@ PARTY_RAMP = {
     "中國國民黨": "中國國民黨",
     "民主進步黨": "民主進步黨",
     "無黨籍": "無黨籍",
-    "無黨籍（民主進步黨）": "無黨籍",
+    # 1986 民進黨推薦、以無黨籍參選者：得票率併入民進黨計算
+    "無黨籍（民主進步黨）": "民主進步黨",
     "中國青年黨": "親民黨",          # 橘色系
     "中國民主社會黨": "中華社會民主黨",
     "工黨": "工黨",
@@ -309,7 +338,8 @@ def load_candidates():
     df = pd.read_excel(DATA_XLSX, sheet_name="候選人得票")
     df = df[df["選區"].notna()].copy()
     df["key"] = df["選區"].map(region_key)
-    df["party"] = df["政黨（標準化）"].map(lambda s: str(s).translate(S2T))
+    df["party"] = [norm_party(s, o) for s, o in
+                   zip(df["政黨（標準化）"], df["政黨（原文）"])]
     # 非區域選區（山胞、職業團體）排除
     geo = {"台北市", "高雄市", "台灣省", "福建省"}
     df = df[df["key"].map(lambda k: k[0] in geo)]
@@ -388,29 +418,31 @@ def largest_component(mask):
             "pixels": int(big.sum())}
 
 
-def mainland_exclusion(key, color_keys, tol=40):
-    """同一顏色若在「台灣本島外接框」內已有區塊，則本島外的同色區塊
-    （大陸、離島圖框內的中國海岸灰塊等裝飾）一律視為應排除的像素。
-    例如 1989 底圖大陸灰 #7F7F7F＝台北市第2選舉區。"""
+def mainland_exclusion(key, color_keys, is_land=None):
+    """同一顏色若在我國陸地上已有區塊，則陸地外的同色區塊（大陸灰塊、
+    離島圖框內的中國海岸裝飾等）一律視為應排除的像素。
+    例如 1989 底圖大陸灰 #7F7F7F＝台北市第2選舉區。
+
+    2026-11-23 修正：原本用「所有選區色塊最大連通區的外接框」充當本島範圍，
+    但選區色塊被邊界線切開，最大連通區其實只是單一縣（1989 年為台東縣一帶），
+    導致本島其他縣被誤判為「本島外」而整塊排除——1989 台東縣明明國民黨
+    63.74% 領先，縣市圖卻保留底圖原色（紫＝民社党色系）。改用 land_mask()
+    算出的陸地遮罩逐區塊判定，只排除真正落在本島外的同色裝飾。
+    """
     color_keys = list(color_keys)
     src = np.isin(key, color_keys)
     if not src.any():
         return np.zeros(key.shape, dtype=bool)
     lab, nl = ndi.label(src)
-    sizes = np.bincount(lab.ravel())
-    sizes[0] = 0
-    island_id = int(np.argmax(sizes))
-    sl = ndi.find_objects(lab)[island_id - 1]
-    iy0, iy1 = sl[0].start - tol, sl[0].stop + tol
-    ix0, ix1 = sl[1].start - tol, sl[1].stop + tol
+    if is_land is None:
+        # 沒有陸地遮罩時保守處理：不排除任何像素（寧可留裝飾，不可誤傷選區）
+        return np.zeros(key.shape, dtype=bool)
     inside = np.zeros(nl + 1, dtype=bool)
     for cid, s in enumerate(ndi.find_objects(lab), start=1):
         if s is None:
             continue
-        if s[0].start >= iy0 and s[0].stop <= iy1 \
-                and s[1].start >= ix0 and s[1].stop <= ix1:
-            inside[cid] = True
-    # 每個顏色：本島內有區塊 → 排除其本島外區塊
+        inside[cid] = bool(np.any((lab[s] == cid) & is_land[s]))
+    # 每個顏色：陸地上有區塊 → 排除其陸地外區塊
     exclude = np.zeros(key.shape, dtype=bool)
     ids = lab[src]
     cols = key[src]
@@ -786,6 +818,278 @@ class AnnotationPlacer:
                        fill=col, outline=(10, 10, 10), width=lw)
 
 
+# ===================== 直轄市放大圖 =====================
+# 台北市（206×271 px）、高雄市（約 150×270 px）在 3203×4404 的主圖上僅佔
+# 一小塊，標題＋圓圈塞進去必然侷促。另出一張放大圖：以固定倍率適度放大，
+# 只有本市保留政黨色、其餘區域一律填畫布底色，市界以 3px 白色細框框起，
+# 市名與當選人圓圈（席次）一律放在白框「裡面」，不加任何標題。
+# 1989 年台北市／高雄市各分兩個選區：字體、顏色、底色與其他年份完全一致，
+# 只是每區各成一組（「台北市-1」「台北市-2」），分別擺在白框左右兩側、
+# 市界之外，不會壓在選區上；第 1 區在左、第 2 區在右，各自對齊所屬選區
+# 的垂直中心。
+ZOOM_CITY_PREFIXES = ("台北市", "高雄市")
+ZOOM_TARGET = 900        # 放大後長邊目標（px）
+ZOOM_MARGIN = 40         # 來源裁切四周留邊（px）
+ZOOM_FRAME_PAD = 16      # 白色外框與市界的間距（放大後 px）
+ZOOM_FRAME_W = 3         # 白色外框線寬（px）
+ZOOM_INSET = 22          # 框內距白框的留白
+ZOOM_OUTER = 26          # 白框外再留的畫布邊
+ZOOM_D_MAX = 64.0        # 圓圈直徑
+ZOOM_PER_ROW = 6         # 單選區每列圓圈上限
+ZOOM_NAME_H = 76         # 市名文字高度
+ZOOM_NAME_GAP = 10       # 市名與圓圈框之間的間距
+# 多選區（1989）用：每個選區一組「選區名＋席次」，分放白框左右兩側，
+# 不壓在市界上；字體、顏色、底色與單選區年份完全一致（白字、無底板）。
+ZOOM_SUB_PER_ROW = 3     # 分區標註每列圓圈上限（6 席 → 3×2）
+ZOOM_SIDE_GAP = 54       # 標註欄與市界之間的間距
+ZOOM_SIDE_PAD = 24       # 標註欄距白框內緣的留白
+
+
+def _balanced_rows(k, max_per_row):
+    """把 k 個圓圈平均分配到最少列（8 → 4+4，而非 6+2）。"""
+    rows = max(1, math.ceil(k / float(max_per_row)))
+    return max(1, math.ceil(k / float(rows)))
+
+
+def _zoom_group_size(k, d, per_row):
+    gap, pad = d * 0.16, d * 0.30
+    rows = max(1, math.ceil(k / float(per_row)))
+    box_w = per_row * d + (per_row - 1) * gap + 2 * pad
+    box_h = rows * d + (rows - 1) * gap + 2 * pad
+    return gap, pad, box_w, box_h, rows
+
+
+def _zoom_draw_group(dr, x, y, elected, extra_assign, d, per_row,
+                     edge=(10, 10, 10)):
+    gap, pad, box_w, box_h, rows = _zoom_group_size(len(elected), d, per_row)
+    dr.rounded_rectangle([x, y, x + box_w, y + box_h], radius=d * 0.42,
+                         outline=edge, width=max(2, int(round(d * 0.05))))
+    lw = max(2, int(round(d * 0.06)))
+    for i, (rank, party) in enumerate(elected):
+        r, c = divmod(i, per_row)
+        ex = x + pad + c * (d + gap) + d / 2.0
+        ey = y + pad + r * (d + gap) + d / 2.0
+        col = circle_color(party, extra_assign)
+        dr.ellipse([ex - d / 2, ey - d / 2, ex + d / 2, ey + d / 2],
+                   fill=col, outline=(10, 10, 10), width=lw)
+    return box_w, box_h
+
+
+def _upmask(mask, w, h):
+    """把布林遮罩放大到成圖尺寸（最近鄰，保持邊界硬朗）。"""
+    return np.array(Image.fromarray((mask * 255).astype(np.uint8))
+                    .resize((w, h), Image.NEAREST)) > 127
+
+
+def _place_band(p):
+    """單一選區：市名＋席次放在白框下緣新闢的空白帶裡。"""
+    rx0, ry0, rx1, ry1 = p["rect"]
+    iw, ih = p["info_w"], p["info_h"]
+    if rx1 - rx0 < iw + 2 * ZOOM_INSET:
+        extra = (iw + 2 * ZOOM_INSET - (rx1 - rx0)) / 2.0
+        rx0 -= extra
+        rx1 += extra
+    ry1 = ry1 + ZOOM_INSET + ih + ZOOM_INSET
+    p["rect"] = [rx0, ry0, rx1, ry1]
+    p["blocks"] = []
+    p["band"] = {"x": rx0 + (rx1 - rx0 - iw) / 2.0,
+                 "y": ry1 - ZOOM_INSET - ih, "w": iw,
+                 "label": p["city"], "elected": p["elected"],
+                 "bw": p["box_w"], "per_row": p["per_row"], "d": ZOOM_D_MAX}
+
+
+def _place_side_blocks(p, probe, name_font):
+    """多選區（1989）：每區一組「台北市-1／-2 ＋ 該區席次」，分放白框左右兩側。
+
+    形制與單選區年份一致（白字、無底板、深色畫布底），只是位置改到市界之外，
+    不會壓在選區上；第 1 選舉區在左、第 2 選舉區在右，並各對齊自己那一區的
+    垂直中心（仍是上 1 下 2）。
+    """
+    rx0, ry0, rx1, ry1 = p["rect"]
+    fh = ry1 - ry0
+    blocks = []
+    for g in p["groups"]:
+        k = len(g["elected"])
+        per_row = _balanced_rows(k, ZOOM_SUB_PER_ROW)
+        _, _, bw, bh, _ = _zoom_group_size(k, ZOOM_D_MAX, per_row)
+        blocks.append({
+            "label": g["label"], "elected": g["elected"],
+            "per_row": per_row, "bw": bw, "bh": bh,
+            "w": max(bw, float(probe.textlength(g["label"], font=name_font))),
+            "h": ZOOM_NAME_H + ZOOM_NAME_GAP + bh,
+        })
+
+    left, right = blocks[0], blocks[1:]
+    lw = left["w"] + ZOOM_SIDE_GAP
+    rw = (max(b["w"] for b in right) + ZOOM_SIDE_GAP) if right else 0.0
+    if fh < max(b["h"] for b in blocks) + 2 * ZOOM_INSET:   # 標註比圖高 → 往下延伸
+        fh = max(b["h"] for b in blocks) + 2 * ZOOM_INSET
+        ry1 = ry0 + fh
+    p["rect"] = [rx0 - lw, ry0, rx1 + rw, ry1]
+
+    def _y(block, idx):
+        """對齊該選區自身色塊的垂直中心，超界就夾回框內。"""
+        m = p["msks"][idx]
+        ys = np.nonzero(m.any(axis=1))[0] if m.any() else None
+        cy = (ys.min() + ys.max()) / 2.0 if ys is not None else fh / 2.0
+        y = cy - block["h"] / 2.0
+        return max(ry0 + ZOOM_INSET, min(y, ry1 - ZOOM_INSET - block["h"]))
+
+    left["x"] = rx0 - lw + ZOOM_SIDE_PAD
+    left["y"] = _y(left, 0)
+    for j, b in enumerate(right):
+        b["x"] = rx1 + rw - ZOOM_SIDE_PAD - b["w"]
+        b["y"] = _y(b, j + 1)
+    p["blocks"] = blocks
+    p["band"] = None
+
+
+def draw_zoom_map(year, session_label, districts, corr, arr2, placer, data,
+                  extra_assign, out_dir):
+    """台北市／高雄市放大圖；回傳輸出路徑（無直轄市選區時回傳 None）。"""
+    groups = OrderedDict()
+    for label, counties, anchor, dkey in districts:
+        for city in ZOOM_CITY_PREFIXES:
+            if label.startswith(city):
+                groups.setdefault(city, []).append((label, anchor, dkey))
+    if not groups:
+        return None
+
+    H, W = arr2.shape[:2]
+    base_col = np.array(CANVAS_COLOR, dtype=np.uint8)
+
+    panels = []
+    for city, items in groups.items():
+        union = np.zeros((H, W), dtype=bool)
+        glist = []
+        for label, anchor, dkey in items:
+            rgb = hex2rgb(corr[anchor])
+            ckey = (rgb[0] << 16) | (rgb[1] << 8) | rgb[2]
+            union |= placer.own_mask(ckey)
+            e = data["elected"].get((year,) + dkey, []) if dkey else []
+            if e:
+                glist.append({"label": label, "key": ckey, "elected": e})
+        if not union.any():
+            print(f"    ※ 警告：放大圖找不到 {city} 色塊")
+            continue
+        if not glist:
+            continue
+        elected = [x for g in glist for x in g["elected"]]
+
+        # 底圖上偶有零星同色雜點（抗鋸齒邊），會把裁切範圍整個撐大，
+        # 只保留面積夠大的連通塊（本島色塊＋離島）。
+        _lab, _n = ndi.label(union)
+        if _n > 1:
+            _sz = np.bincount(_lab.ravel())
+            _sz[0] = 0
+            union = np.isin(_lab, np.nonzero(_sz >= max(80, _sz.max() * 0.02))[0])
+
+        ys, xs = np.nonzero(union)
+        ux0, uy0 = int(xs.min()), int(ys.min())
+        ux1, uy1 = int(xs.max()), int(ys.max())
+        cx0, cy0 = max(0, ux0 - ZOOM_MARGIN), max(0, uy0 - ZOOM_MARGIN)
+        cx1, cy1 = min(W - 1, ux1 + ZOOM_MARGIN), min(H - 1, uy1 + ZOOM_MARGIN)
+        # 只有本市保留原色：市界黑線／選區界白線保留，鄰縣色塊一律刷成底色，
+        # 免得市界邊上漏出一小條鄰縣顏色。
+        crop = arr2[cy0:cy1 + 1, cx0:cx1 + 1]
+        here = union[cy0:cy1 + 1, cx0:cx1 + 1]
+        grown = ndi.binary_dilation(union, iterations=2)[cy0:cy1 + 1,
+                                                         cx0:cx1 + 1]
+        line = (crop.max(axis=2) <= 70) | (crop.min(axis=2) >= 225)
+        keep = here | (grown & ~here & line)
+        sub = np.where(keep[..., None], crop, base_col)
+        panels.append({
+            "city": city, "img": Image.fromarray(sub),
+            "groups": glist, "elected": elected,
+            "mcity": here,
+            "mper": [placer.own_mask(g["key"])[cy0:cy1 + 1, cx0:cx1 + 1]
+                     for g in glist],
+            "bbox": (ux0 - cx0, uy0 - cy0, ux1 - cx0, uy1 - cy0),
+        })
+
+    if not panels:
+        return None
+
+    # 共同倍率：兩市維持同一比例尺
+    scale = ZOOM_TARGET / float(max(max(p["img"].width, p["img"].height)
+                                    for p in panels))
+    name_font = font(60)
+    probe = ImageDraw.Draw(Image.new("RGB", (8, 8), CANVAS_COLOR))
+    for p in panels:
+        im = p["img"]
+        w, h = int(round(im.width * scale)), int(round(im.height * scale))
+        p["up"] = im.resize((w, h), Image.LANCZOS)
+        s = w / float(im.width)
+        bx0, by0, bx1, by1 = p["bbox"]
+        p["rect"] = [bx0 * s - ZOOM_FRAME_PAD, by0 * s - ZOOM_FRAME_PAD,
+                     (bx1 + 1) * s + ZOOM_FRAME_PAD,
+                     (by1 + 1) * s + ZOOM_FRAME_PAD]
+        p["msk"] = _upmask(p["mcity"], w, h)
+        p["msks"] = [_upmask(m, w, h) for m in p["mper"]]
+        if len(p["groups"]) == 1:
+            # 單一選區：市名＋席次 → 白框下緣空白帶
+            k = len(p["elected"])
+            p["per_row"] = _balanced_rows(k, ZOOM_PER_ROW)
+            _, _, p["box_w"], p["box_h"], _ = _zoom_group_size(
+                k, ZOOM_D_MAX, p["per_row"])
+            p["info_w"] = max(p["box_w"],
+                              float(probe.textlength(p["city"], font=name_font)))
+            p["info_h"] = ZOOM_NAME_H + ZOOM_NAME_GAP + p["box_h"]
+
+    for p in panels:
+        if len(p["groups"]) == 1:
+            _place_band(p)
+        else:
+            _place_side_blocks(p, probe, name_font)
+
+    M = ZOOM_OUTER
+    for p in panels:
+        rx0, ry0, rx1, ry1 = p["rect"]
+        p["panel_w"] = int(math.ceil(rx1 - rx0)) + 2 * M
+        p["panel_h"] = int(math.ceil(ry1 - ry0)) + 2 * M
+        p["ox"], p["oy"] = M - rx0, M - ry0
+
+    gap = 40
+    total_w = max(p["panel_w"] for p in panels) + 2 * M
+    total_h = sum(p["panel_h"] for p in panels) + gap * (len(panels) - 1) + 2 * M
+    canvas = Image.new("RGB", (total_w, total_h), CANVAS_COLOR)
+    dr = ImageDraw.Draw(canvas)
+
+    y = M
+    for p in panels:
+        px = (total_w - p["panel_w"]) // 2
+        canvas.paste(p["up"], (int(round(px + p["ox"])),
+                               int(round(y + p["oy"]))))
+        rx0, ry0, rx1, ry1 = p["rect"]
+        dr.rectangle([px + M, y + M, px + M + (rx1 - rx0), y + M + (ry1 - ry0)],
+                     outline=(255, 255, 255), width=ZOOM_FRAME_W)
+        ox, oy = px + p["ox"], y + p["oy"]
+
+        if p["blocks"]:                      # 多選區：左右兩側
+            for b in p["blocks"]:
+                ax, ay = ox + b["x"], oy + b["y"]
+                dr.text((ax + b["w"] / 2.0, ay), b["label"], font=name_font,
+                        fill=(255, 255, 255), anchor="ma")
+                _zoom_draw_group(dr, ax + (b["w"] - b["bw"]) / 2.0,
+                                 ay + ZOOM_NAME_H + ZOOM_NAME_GAP,
+                                 b["elected"], extra_assign, ZOOM_D_MAX,
+                                 b["per_row"])
+        else:                                # 單一選區：框內空白帶
+            b = p["band"]
+            ax, ay = ox + b["x"], oy + b["y"]
+            dr.text((ax + b["w"] / 2.0, ay), b["label"], font=name_font,
+                    fill=(255, 255, 255), anchor="ma")
+            _zoom_draw_group(dr, ax + (b["w"] - b["bw"]) / 2.0,
+                             ay + ZOOM_NAME_H + ZOOM_NAME_GAP,
+                             b["elected"], extra_assign, b["d"], b["per_row"])
+        y += p["panel_h"] + gap
+
+    names = "".join(p["city"] for p in panels)
+    path = os.path.join(out_dir, f"{year}年立法委員選舉_{names}放大圖.png")
+    save_png(canvas, path)
+    return path
+
+
 # ===================== 單屆繪圖 =====================
 def draw_year(year, session_label, base_png, district_png, pack, data, admin,
               base_cache):
@@ -845,7 +1149,11 @@ def draw_year(year, session_label, base_png, district_png, pack, data, admin,
     # 大陸灰色若與某縣市/選區同色（1989 #7F7F7F＝台北市第2），保持原色不重上
     src_keys = {(hex2rgb(hx)[0] << 16) | (hex2rgb(hx)[1] << 8) | hex2rgb(hx)[2]
                 for hx in corr.values()}
-    excl1 = mainland_exclusion(key, src_keys)
+    # 先用選區色塊當種子算「我國陸地」遮罩，排除大陸灰塊等裝飾；
+    # 不可改用單一连通區外接框——各選區被邊界線切開，會誤傷本島縣市。
+    src_mask = np.isin(key, np.array(sorted(src_keys), np.int64))
+    is_land = land_mask(arr, seed=src_mask)
+    excl1 = mainland_exclusion(key, src_keys, is_land=is_land)
     out1 = Image.fromarray(recolor(arr, color_map, exclude=excl1))
     p1 = os.path.join(OUT_DIR, f"{year}年立法委員選舉_縣市得票領先政黨地圖.png")
     save_png(out1, p1)
@@ -924,7 +1232,14 @@ def draw_year(year, session_label, base_png, district_png, pack, data, admin,
     p2 = os.path.join(OUT_DIR, f"{year}年立法委員選舉_選區當選標註地圖.png")
     save_png(out2, p2)
     print(f"  選區標註: {n_ann}/{len(jobs)} 區完整落在選區內")
-    print(f"  輸出: {os.path.basename(p2)}\n")
+    print(f"  輸出: {os.path.basename(p2)}")
+
+    # ---- 圖 3：台北市／高雄市 放大圖 ----
+    p3 = draw_zoom_map(year, session_label, districts, corr, arr2, placer,
+                       data, extra_assign, OUT_DIR)
+    if p3:
+        print(f"  輸出: {os.path.basename(p3)}")
+    print()
     return True
 
 

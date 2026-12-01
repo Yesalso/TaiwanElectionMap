@@ -1,0 +1,3 @@
+空白版（不放地圖）：請用
+  node src/tools/render_boards.mjs --boards 2026-newtaipei-nomap --out dist/dist_png_nomap --layout-root dist/boards_nomap
+單獨渲染。

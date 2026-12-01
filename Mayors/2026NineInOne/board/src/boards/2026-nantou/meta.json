@@ -1,0 +1,101 @@
+{
+  "id": "2026-nantou",
+  "meta": {
+    "election": "2026年九合一選舉",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "南投長",
+    "officeEn": "County Magistrate / Mayor of 南投縣",
+    "county": "南投縣",
+    "countyShort": "南投",
+    "electorate": 400204,
+    "turnout": 69.14,
+    "validVotes": 271863,
+    "invalidVotes": 4820,
+    "castVotes": 276683,
+    "dataNote": "真實開票結果：南投縣 中選會各縣市彙總（fetch_cec_2026.py）；主圖＝村里級得票地圖＋輔圖＝鄉鎮級得票地圖",
+    "header": {
+      "role": "現任縣長",
+      "name": "許淑華",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "stats": [
+        {
+          "label": "投票率",
+          "value": "69.14%"
+        },
+        {
+          "label": "有效票",
+          "value": "27萬1863 票"
+        },
+        {
+          "label": "無效票",
+          "value": "4820 票"
+        },
+        {
+          "label": "選舉人數",
+          "value": "40萬0204 人"
+        }
+      ],
+      "photoSrc": "assets/incumbent/南投縣.png"
+    }
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "許淑華",
+      "nameEn": "",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "partyEn": "Kuomintang",
+      "number": 1,
+      "votes": 169905,
+      "pct": 62.5,
+      "elected": false
+    },
+    {
+      "key": "c2",
+      "name": "温世政",
+      "nameEn": "",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "partyEn": "Democratic Progressive Party",
+      "number": 2,
+      "votes": 101958,
+      "pct": 37.5,
+      "elected": false
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "src": "assets/legend_nat.png",
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "inner": 0,
+      "opacity": 1,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 577.4,
+      "y": 295.9,
+      "w": 901.3,
+      "h": 1083.2
+    },
+    "map2": {
+      "x": 1403.0,
+      "y": 698.1,
+      "w": 561.9,
+      "h": 675.3,
+      "enabled": true,
+      "allowWithLegend": true
+    }
+  }
+}

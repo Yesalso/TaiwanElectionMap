@@ -1,0 +1,96 @@
+{
+  "id": "2026-newtaipei-nomap",
+  "meta": {
+    "election": "2026年九合一選舉",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "新北長",
+    "officeEn": "County Magistrate / Mayor of 新北市",
+    "county": "新北市",
+    "countyShort": "新北",
+    "electorate": 3434625,
+    "turnout": 56.6,
+    "validVotes": 1912252,
+    "invalidVotes": 31746,
+    "castVotes": 1943998,
+    "dataNote": "占位：票數依 2022 得票推估（本人續用＋政黨票池＋背書移轉），投票率與無效票比率沿用 2022；選舉人數取自 wiki.txt",
+    "header": {
+      "role": "時任縣市長",
+      "name": "侯友宜",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "stats": [
+        {
+          "label": "投票率",
+          "value": "56.60%"
+        },
+        {
+          "label": "有效票",
+          "value": "191萬2252 票"
+        },
+        {
+          "label": "無效票",
+          "value": "3萬1746 票"
+        },
+        {
+          "label": "選舉人數",
+          "value": "343萬4625 人"
+        }
+      ]
+    }
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "蘇巧慧",
+      "nameEn": "",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "partyEn": "Democratic Progressive Party",
+      "number": 1,
+      "votes": 708055,
+      "pct": 37.03,
+      "elected": false
+    },
+    {
+      "key": "c2",
+      "name": "蘇輝湟",
+      "nameEn": "",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 2,
+      "votes": 28260,
+      "pct": 1.48,
+      "elected": false
+    },
+    {
+      "key": "c3",
+      "name": "李四川",
+      "nameEn": "",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "partyEn": "Kuomintang",
+      "number": 3,
+      "votes": 1175937,
+      "pct": 61.49,
+      "elected": false
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "disabled": true
+    },
+    "map": {
+      "enabled": false
+    },
+    "map2": {
+      "enabled": false
+    }
+  }
+}

@@ -63,7 +63,8 @@ CARD = dict(
     photo_h=0.952,                  # 照片框高（239/251，近滿高）
     photo_ar=0.632,                 # 照片寬/高＝151/239 ≈ 1:1.58
     photo_w_min=0.30,               # 窄卡可收窄到此寬，再窄就不做
-    gap1=0.087,                     # 照片 → 文字（22/251）
+    gap1=0.087,                     # 照片 → 文字（舊值 22/251；現僅作為「回饋給照片寬度」的基準）
+    gap_photo_text=5.0,             # 照片右緣 → 文字左緣 = 固定 5 設計 px（2026-11-24 使用者指定）
     em=0.534,                       # 黨徽直徑（134/251）
     em_cy=0.691,                    # 黨徽圓心 y（173.5/251，跨第 2–3 行）
     gap_em_seat=0.052,              # 黨徽 → 席次塊（13/251）
@@ -180,17 +181,26 @@ def party_geom(w, h, digits=2, em_scale=1.0, photo_w_scale=1.0, em_vcenter=False
     inset = c["inset"] * h
     # 照片框 1:1.58（樣張 151×239）：高 0.952h 推寬；寬度不夠由可用寬反推高；
     # photo_w_scale 把寬再乘 1.1（左欄；高不動，因為已近滿高）
+    #
+    # 2026-11-24（使用者指定）：照片右緣 → 文字左緣固定 **5 設計 px**。
+    # 實際貼板時照片左緣＝**卡片左緣**（不是卡內 inset，見 prepare_photos.slot_geom
+    # 的「照片左緣＝卡片左緣」指定），所以照片寬度必須由文字錨點反推：
+    #     photo_w = text_x − 5
+    # text_x 本身仍用舊公式（inset + 框寬 + 0.087h）算出 → 文字位置與舊版
+    # 完全一致（不重排），只有照片變寬、右緣剛好停在文字前 5px。
+    gap = c["gap_photo_text"]
     ph = c["photo_h"] * h
-    pw = ph * c["photo_ar"]
-    pw_max = text_right - inset - c["min_text"] * h - c["gap1"] * h
-    if pw > pw_max:
-        pw = max(0.0, pw_max)
-        ph = pw / c["photo_ar"]
+    fw = ph * c["photo_ar"]
+    fw_max = text_right - inset - c["min_text"] * h - c["gap1"] * h
+    if fw > fw_max:
+        fw = max(0.0, fw_max)
+        ph = fw / c["photo_ar"]
     ph = min(ph, c["photo_h"] * h)
-    pw = min(ph * c["photo_ar"] * photo_w_scale, pw_max)
+    fw = min(ph * c["photo_ar"] * photo_w_scale, fw_max)
+    text_x = inset + fw + c["gap1"] * h          # 文字錨點（與舊版相同）
+    pw = max(0.0, text_x - gap)                  # 照片寬＝錨點 − 5px
     if (w / h) >= c["min_aspect"] and pw >= c["photo_w_min"] * h:
-        photo = (inset, (h - ph) / 2.0, pw, ph)
-        text_x = inset + pw + c["gap1"] * h
+        photo = (0.0, (h - ph) / 2.0, pw, ph)    # x=0：照片左緣貼卡片左緣
     else:
         photo = None
         text_x = inset

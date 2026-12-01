@@ -1,0 +1,279 @@
+{
+  "year": 2008,
+  "tol": 8,
+  "pw_tol": 2,
+  "decontam": 2,
+  "reach": 3,
+  "algo": "white-key v3 (pure-white gate + CC classify + near-white flood) + cover crop + card radius mask",
+  "rembg": false,
+  "source_root": "..\\candidate",
+  "items": [
+    {
+      "slot": "left1",
+      "src": "吳伯雄.png",
+      "out": "2008_left1_KMT_吳伯雄.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 21.21,
+      "bg_area_min": 901,
+      "bg_components": 1,
+      "grow_px": 74,
+      "restored_px": 0,
+      "body_white_px": 0,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "吳伯雄",
+      "party": "KMT",
+      "placeholder": false,
+      "source_size": [
+        118,
+        191
+      ],
+      "cut_size": [
+        118,
+        178
+      ],
+      "output_size": [
+        98,
+        130
+      ],
+      "soften_px": 385,
+      "decontam_px": 993,
+      "decontam_r": 2,
+      "box": [
+        72,
+        211,
+        98,
+        130
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 112,
+        "head_cx_source": 58,
+        "ink_top_source": 2,
+        "scale": 0.8305,
+        "scaled": [
+          98,
+          148
+        ],
+        "crop": [
+          0,
+          0
+        ],
+        "head_ratio_after": 0.949,
+        "head_ratio_before": 0.949,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left2",
+      "src": "陳水扁.png",
+      "out": "2008_left2_DPP_陳水扁.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 24.47,
+      "bg_area_min": 5058,
+      "bg_components": 1,
+      "grow_px": 164,
+      "restored_px": 0,
+      "body_white_px": 18,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "陳水扁",
+      "party": "DPP",
+      "placeholder": false,
+      "source_size": [
+        281,
+        450
+      ],
+      "cut_size": [
+        281,
+        424
+      ],
+      "output_size": [
+        98,
+        130
+      ],
+      "soften_px": 822,
+      "decontam_px": 1047,
+      "decontam_r": 2,
+      "box": [
+        72,
+        359,
+        98,
+        130
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 252,
+        "head_cx_source": 136,
+        "ink_top_source": 3,
+        "scale": 0.3488,
+        "scaled": [
+          98,
+          148
+        ],
+        "crop": [
+          0,
+          0
+        ],
+        "head_ratio_after": 0.897,
+        "head_ratio_before": 0.897,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left3",
+      "src": "林炳坤.png",
+      "out": "2008_left3_NSU_林炳坤.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 24.66,
+      "bg_area_min": 5167,
+      "bg_components": 1,
+      "grow_px": 312,
+      "restored_px": 0,
+      "body_white_px": 35,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "林炳坤",
+      "party": "NSU",
+      "placeholder": false,
+      "source_size": [
+        289,
+        447
+      ],
+      "cut_size": [
+        289,
+        432
+      ],
+      "output_size": [
+        98,
+        130
+      ],
+      "soften_px": 1309,
+      "decontam_px": 1063,
+      "decontam_r": 2,
+      "box": [
+        72,
+        507,
+        98,
+        130
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 247,
+        "head_cx_source": 142,
+        "ink_top_source": 3,
+        "scale": 0.3391,
+        "scaled": [
+          98,
+          146
+        ],
+        "crop": [
+          0,
+          0
+        ],
+        "head_ratio_after": 0.855,
+        "head_ratio_before": 0.855,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left4",
+      "src": "D:\\Windows\\TaiwanElection\\Video\\assets\\candidate\\得票率过低.png",
+      "out": "2008_left4_IND_無黨籍.png",
+      "status": "done",
+      "mode": "diff-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        230,
+        230,
+        230
+      ],
+      "bg_pct": 46.86,
+      "bg_area_min": 0,
+      "bg_components": 1,
+      "grow_px": 0,
+      "restored_px": 0,
+      "body_white_px": 0,
+      "protect_px": 0,
+      "collar_kept": [],
+      "name": "無黨籍",
+      "party": "IND",
+      "placeholder": true,
+      "source_size": [
+        960,
+        1280
+      ],
+      "cut_size": [
+        960,
+        1135
+      ],
+      "output_size": [
+        88,
+        118
+      ],
+      "soften_px": 0,
+      "decontam_px": 553,
+      "decontam_r": 1,
+      "box": [
+        72,
+        655,
+        88,
+        118
+      ],
+      "radius": 16,
+      "fit": {
+        "head_w_source": 0,
+        "head_cx_source": 480,
+        "ink_top_source": 0,
+        "scale": 0.104,
+        "scaled": [
+          100,
+          118
+        ],
+        "crop": [
+          6,
+          0
+        ],
+        "head_ratio_after": 0.0,
+        "head_ratio_before": 0.0,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    }
+  ]
+}

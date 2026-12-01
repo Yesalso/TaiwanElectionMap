@@ -456,12 +456,14 @@ class Board:
         """
         x, y, w, h = el["rect"]
         c = L.CARD
-        # 與渲染器同一組縮放：左欄卡黨徽 ×1.5、照片寬 ×1.1、上下居中，右欄不變
+        # 與渲染器同一組縮放：左欄卡黨徽 ×1.5、照片寬 ×1.1、上下居中，右欄不變；
+        # 小卡（left3–left6）照片框 85×142、照片→文字 10px、黨徽縮小（2026-11-24）
         left = el["key"].startswith("left")
         g = L.party_geom(w, h,
                          em_scale=c["em_scale_left"] if left else 1.0,
                          photo_w_scale=c["photo_w_scale_left"] if left else 1.0,
-                         em_vcenter=left)
+                         em_vcenter=left,
+                         small=el["key"] in L.SMALL_CARDS)
 
         self.fill_rr(x, y, w, h, el["radius"], (255, 255, 255, 18))
         self.fill_rr(x + g["deep_x"], y, g["deep_w"], h, el["radius"],

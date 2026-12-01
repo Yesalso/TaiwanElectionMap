@@ -1,0 +1,70 @@
+{
+  "year": 1998,
+  "tol": 8,
+  "decontam": 2,
+  "reach": 3,
+  "algo": "white-key v3 (pure-white gate + CC classify + near-white flood) + cover crop + card radius mask",
+  "source_root": "..\\candidate",
+  "items": [
+    {
+      "slot": "left1",
+      "src": "李登輝.png",
+      "out": "1998_left1_中國國民黨_李登輝.png",
+      "status": "skip",
+      "size": [
+        165,
+        245
+      ]
+    },
+    {
+      "slot": "left2",
+      "src": "林義雄.png",
+      "out": "1998_left2_民主進步黨_林義雄.png",
+      "status": "skip",
+      "size": [
+        165,
+        245
+      ]
+    },
+    {
+      "slot": "left4",
+      "src": "周陽山.png",
+      "out": "1998_left4_新黨_周陽山.png",
+      "status": "skip",
+      "size": [
+        85,
+        147
+      ]
+    },
+    {
+      "slot": "left3",
+      "src": "D:\\Windows\\TaiwanElection\\LegislationYuan\\1992-2024District\\candidate\\得票率过低.png",
+      "out": "1998_left3_無黨籍_得票率过低.png",
+      "status": "skip",
+      "size": [
+        85,
+        147
+      ]
+    },
+    {
+      "slot": "left5",
+      "src": "D:\\Windows\\TaiwanElection\\LegislationYuan\\1992-2024District\\candidate\\得票率过低.png",
+      "out": "1998_left5_民主聯盟_得票率过低.png",
+      "status": "skip",
+      "size": [
+        85,
+        147
+      ]
+    },
+    {
+      "slot": "left6",
+      "src": "D:\\Windows\\TaiwanElection\\LegislationYuan\\1992-2024District\\candidate\\得票率过低.png",
+      "out": "1998_left6_全國民主非政黨聯盟_得票率过低.png",
+      "status": "skip",
+      "size": [
+        85,
+        147
+      ]
+    }
+  ]
+}

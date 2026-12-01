@@ -1,0 +1,279 @@
+{
+  "year": 2020,
+  "tol": 8,
+  "pw_tol": 2,
+  "decontam": 2,
+  "reach": 3,
+  "algo": "white-key v3 (pure-white gate + CC classify + near-white flood) + cover crop + card radius mask",
+  "rembg": false,
+  "source_root": "..\\candidate",
+  "items": [
+    {
+      "slot": "left1",
+      "src": "卓榮泰.png",
+      "out": "2020_left1_DPP_卓榮泰.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 31.71,
+      "bg_area_min": 1542,
+      "bg_components": 1,
+      "grow_px": 72,
+      "restored_px": 0,
+      "body_white_px": 0,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "卓榮泰",
+      "party": "DPP",
+      "placeholder": false,
+      "source_size": [
+        145,
+        266
+      ],
+      "cut_size": [
+        145,
+        223
+      ],
+      "output_size": [
+        98,
+        130
+      ],
+      "soften_px": 418,
+      "decontam_px": 1010,
+      "decontam_r": 2,
+      "box": [
+        72,
+        211,
+        98,
+        130
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 118,
+        "head_cx_source": 74,
+        "ink_top_source": 2,
+        "scale": 0.6759,
+        "scaled": [
+          98,
+          151
+        ],
+        "crop": [
+          0,
+          0
+        ],
+        "head_ratio_after": 0.814,
+        "head_ratio_before": 0.814,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left2",
+      "src": "吳敦義.png",
+      "out": "2020_left2_KMT_吳敦義.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 37.52,
+      "bg_area_min": 1253,
+      "bg_components": 1,
+      "grow_px": 66,
+      "restored_px": 0,
+      "body_white_px": 2,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "吳敦義",
+      "party": "KMT",
+      "placeholder": false,
+      "source_size": [
+        138,
+        227
+      ],
+      "cut_size": [
+        138,
+        195
+      ],
+      "output_size": [
+        98,
+        130
+      ],
+      "soften_px": 498,
+      "decontam_px": 1032,
+      "decontam_r": 2,
+      "box": [
+        72,
+        359,
+        98,
+        130
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 107,
+        "head_cx_source": 66,
+        "ink_top_source": 3,
+        "scale": 0.7327,
+        "scaled": [
+          101,
+          143
+        ],
+        "crop": [
+          0,
+          0
+        ],
+        "head_ratio_after": 0.8,
+        "head_ratio_before": 0.775,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left3",
+      "src": "D:\\Windows\\TaiwanElection\\Video\\assets\\candidate\\得票率过低.png",
+      "out": "2020_left3_IND_無黨籍.png",
+      "status": "done",
+      "mode": "diff-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        230,
+        230,
+        230
+      ],
+      "bg_pct": 46.86,
+      "bg_area_min": 0,
+      "bg_components": 1,
+      "grow_px": 0,
+      "restored_px": 0,
+      "body_white_px": 0,
+      "protect_px": 0,
+      "collar_kept": [],
+      "name": "無黨籍",
+      "party": "IND",
+      "placeholder": true,
+      "source_size": [
+        960,
+        1280
+      ],
+      "cut_size": [
+        960,
+        1135
+      ],
+      "output_size": [
+        98,
+        130
+      ],
+      "soften_px": 0,
+      "decontam_px": 1019,
+      "decontam_r": 2,
+      "box": [
+        72,
+        507,
+        98,
+        130
+      ],
+      "radius": 18,
+      "fit": {
+        "head_w_source": 0,
+        "head_cx_source": 480,
+        "ink_top_source": 0,
+        "scale": 0.1145,
+        "scaled": [
+          110,
+          130
+        ],
+        "crop": [
+          6,
+          0
+        ],
+        "head_ratio_after": 0.0,
+        "head_ratio_before": 0.0,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    },
+    {
+      "slot": "left4",
+      "src": "陳奕齊.png",
+      "out": "2020_left4_TSP_陳奕齊.png",
+      "status": "done",
+      "mode": "white-key",
+      "tol": 8,
+      "pw_tol": 2,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "bg_pct": 40.31,
+      "bg_area_min": 14755,
+      "bg_components": 1,
+      "grow_px": 2699,
+      "restored_px": 0,
+      "body_white_px": 1978,
+      "protect_px": 0,
+      "collar_kept": [],
+      "protect": [],
+      "name": "陳奕齊",
+      "party": "TSP",
+      "placeholder": false,
+      "source_size": [
+        524,
+        704
+      ],
+      "cut_size": [
+        524,
+        678
+      ],
+      "output_size": [
+        88,
+        118
+      ],
+      "soften_px": 2865,
+      "decontam_px": 603,
+      "decontam_r": 1,
+      "box": [
+        72,
+        655,
+        88,
+        118
+      ],
+      "radius": 16,
+      "fit": {
+        "head_w_source": 371,
+        "head_cx_source": 268,
+        "ink_top_source": 3,
+        "scale": 0.1898,
+        "scaled": [
+          99,
+          129
+        ],
+        "crop": [
+          7,
+          0
+        ],
+        "head_ratio_after": 0.8,
+        "head_ratio_before": 0.708,
+        "upscaled": false
+      },
+      "decontam": 2,
+      "reach": 3
+    }
+  ]
+}
