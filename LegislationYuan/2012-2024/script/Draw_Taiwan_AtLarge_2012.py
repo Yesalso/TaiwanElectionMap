@@ -232,6 +232,10 @@ LINE_RGB = tuple(int(round(v * 255)) for v in nat.hex2rgb(LINE_COLOR))
 THRESHOLD_VAL = 40            # 線稿二值化閾值
 HOLE_MIN_AREA_M2 = 10000.0    # 小於此面積的內環視為 dissolve 雜訊，填平
 FAR_PART_MAX_KM = 100.0       # 距本島超過此距離的圖資碎塊不畫（東沙/南沙/釣魚台等）
+# 跨縣市細縫加回門檻（2026-12-05 補，見 compute_county_boundary 說明）：
+# 被海岸線緩衝扣掉的縣界段，若逐點距**其他縣市** < 此值 → 是沿河／河口的跨縣市細縫，
+# 不是海岸線，加回縣市界（細縫寬度遠小於 6px，畫成 6px 後兩岸疊合成同一條粗線）。
+SLIT_REATTACH_M = 10.0
 
 DPI = nat.DPI
 PX2PT = 72.0 / DPI
@@ -1544,6 +1548,40 @@ def render_thin_coast_layer(counties, w_px, h_px, minx, maxy, sx, sy):
     return skel
 
 
+def reattach_shared_slits(counties, dropped, max_gap_m=SLIT_REATTACH_M):
+    """把「被海岸線緩衝扣掉、但其實是跨縣市細縫」的縣界段挑回來。
+
+    為什麼需要（2026-12-05 使用者回報「臺中／彰化交界靠海一段線沒別處粗」）：
+      河口／沿河的細縫（兩縣市圖斑邊界相距 0~2m）在縣市聯集裡會接到外海，
+      於是變成聯集**外環**的一部分；`compute_county_boundary` 用
+      `allb.difference(coast.buffer(6m))` 扣海岸線，就會把這兩岸的縣界一起刪掉
+      → 圖上只剩 1px 村里界（明顯比 6px 縣市界細），且縣市界在中途斷頭。
+    判定：逐段取樣，若距**其他縣市**（非該段所屬縣市）< max_gap_m →
+      該處兩縣市幾乎貼在一起，只可能是跨縣市細縫／以河道為界的縣界，不是海岸
+      （海岸對側是海，10m 內不會有別縣市）→ 加回。
+    回傳：可加回的 LineString 清單（已剔除零碎小段）。
+    """
+    names = list(counties["OLD_COUNTY"])
+    geoms = list(counties.geometry)
+    by_owner = {}
+    for g in (dropped.geoms if hasattr(dropped, "geoms") else [dropped]):
+        if g.geom_type != "LineString" or g.length <= 0.01:
+            continue
+        mid = g.interpolate(0.5, normalized=True)
+        own = min((cg.distance(mid), cn) for cn, cg in zip(names, geoms))[1]
+        by_owner.setdefault(own, []).append(g)
+    out = []
+    for own, plist in by_owner.items():
+        nb = unary_union([cg.buffer(max_gap_m) for cn, cg in zip(names, geoms)
+                          if cn != own])
+        for g in plist:
+            sub = g.intersection(nb)
+            subs = sub.geoms if hasattr(sub, "geoms") else [sub]
+            out.extend(p for p in subs
+                       if p.geom_type == "LineString" and p.length > 0.01)
+    return out
+
+
 def compute_county_boundary(counties):
     """本島（非澎湖金馬）的「海岸線」與「縣市界內陸段」幾何（正式圖與測試圖共用）。
 
@@ -1565,6 +1603,18 @@ def compute_county_boundary(counties):
       屏東／臺北等地縣界大量缺段）。改用外環後（真海岸線 1792 km），
       縣市界全長 3524 km 一段不缺；細縫兩側的縣界各自成像，
       6px 線在細縫（遠窄於 6px）兩側自然疊合成一條連續粗線。
+    **2026-12-05 三次修正（沿河／河口縣界被當海岸線整段刪掉）**：
+      前兩次修正只處理「聯集內環」的細縫，但**河口**的細縫會接到外海 →
+      在聯集裡變成外環的一部分（外環鑽進河口、沿岸上溯、再沿岸折回），
+      於是兩岸各自的縣界線距「海岸」都是 0m → 被 `difference(coast.buffer(6m))`
+      整段扣掉，圖上只剩 1px 村里界 → 該段縣市界明顯比別處細（使用者回報
+      「臺中／彰化交界靠海一帶邊界線不像其他地方粗」）。
+      實測受害段：大肚溪口（臺中／彰化）自河口往內陸約 6.1+7.6 km（兩岸各一條）、
+      濁水溪口（彰化／雲林）約 1.5 km。
+      修法：把被緩衝扣掉的段再逐點比對 —— 若距**其他縣市** < `SLIT_REATTACH_M`
+      （10m，遠小於圖上 6px≈180m 的線寬）→ 它是跨縣市細縫／河道縣界，屬縣市界，
+      加回 segs（兩岸細縫寬 0~2m，各畫 6px 後疊合成同一條粗線）；
+      真正的海岸線對側是海，10m 內不會有別的縣市 → 不會被誤加。
     回傳 (thick_cty, coast, segs)；segs 為接合後的 LineString 清單。
     """
     thick_cty = counties[~counties["OLD_COUNTY"].isin(THIN_COUNTIES)]
@@ -1575,9 +1625,16 @@ def compute_county_boundary(counties):
     coast = unary_union([p.exterior for p in parts])   # 只取外環＝真海岸線
     allb = unary_union([unary_union(sub.geometry).buffer(0).boundary
                         for _c, sub in thick_cty.groupby("OLD_COUNTY")])
-    rem = allb.difference(coast.buffer(6.0))
+    coast_buf = coast.buffer(6.0)
+    rem = allb.difference(coast_buf)
     pieces = [g for g in (rem.geoms if hasattr(rem, "geoms") else [rem])
               if g.geom_type == "LineString" and g.length > 0.0]
+    # 2026-12-05：把「跨縣市細縫被誤當海岸線」而扣掉的段加回（見 docstring）
+    slit = reattach_shared_slits(thick_cty, allb.intersection(coast_buf))
+    if slit:
+        print(f"    縣市界加回：跨縣市細縫（沿河／河口）{len(slit)} 段、"
+              f"{sum(g.length for g in slit) / 1000:.1f} km")
+        pieces.extend(slit)
     if not pieces:
         return thick_cty, coast, []
     merged = linemerge(pieces)

@@ -38,6 +38,10 @@ Draw_CountyMayor_2022.py 的做法：
       清泉崗 66000120S02、岡山 64000190S01 按 VILLCODE 併回清水區／岡山區、
       當一般村里處理，不隨其他無村里名圖斑一起剔除；中選會不對軍事用地開票
       → 圖上仍留白，但界線回歸正常的村里畫法。
+    * 台中港區兩筆（見 HARBOR_INHERIT_VILL）2026-12-05 改為「畫出來」：補上
+      「空間最近村里」當代理村里名 → 走正常匹配拿該村里的政黨與得票率 →
+      港區圖斑畫出界線並填成與所屬村里完全相同的顏色；仍 dissolve 回梧棲區／
+      龍井區，不增加鄉鎮數。 Derived：梧棲港→草湳里、龍井港→麗水里。
     * 未列入 DROP_NAN_COUNTIES 的縣市（河川地、島礁等）照舊當白區畫。
 
 輸出（每縣市一張純地圖，不畫標題圖例）：
@@ -121,6 +125,20 @@ DROP_NAN_COUNTIES = ["基隆市", "臺中市", "雲林縣", "高雄市"]
 MILITARY_VILLAGE_REATTACH = {
     "66000120S02": ("臺中市", "清水區", "清泉崗軍事基地"),
     "64000190S01": ("高雄市", "岡山區", "軍事用地"),
+}
+
+# 台中港區「畫出來＋顏色繼承所屬村里」（2026-12-05 使用者要求）：
+#   這兩筆「未編定村里」圖斑不在中選會開票 → 本身無得票資料可匹配；
+#   做法是補一個「空間最近村里」當代理村里名，讓既有 fuzzy_lookup 命中該村里
+#   的得票列 → 填色與該村里完全相同；界線照村里畫法畫出（不再整筆剔除）。
+#   鍵＝SHP VILLCODE；值＝(縣市, 鄉鎮, 代理村里名)。
+#   代理村里取「同鄉鎮內幾何距離最近、有村里名」的圖斑（見 prepare_county_base）：
+#     66000140S01 梧棲港區 → 草湳里（最近約 454m）
+#     66000250S01 龍井港區 → 麗水里（最近約 0.1m）
+#   兩者 dissolve 後仍屬原鄉鎮，不增加村里／鄉鎮數。
+HARBOR_INHERIT_VILL = {
+    "66000140S01": ("臺中市", "梧棲區", "草湳里"),
+    "66000250S01": ("臺中市", "龍井區", "麗水里"),
 }
 
 # ---- 罕見字對齊（nat 共用模組會把「欍」併到「春」，此處先改寫為「瓊」以免
@@ -293,11 +311,15 @@ def prepare_county_base(sub, county):
 
     ① 軍事用地先按 VILLCODE「改當一般村里」（本專案特殊設計）：補上村里名、
        掛回實際鄉鎮，使其不被剔除、界線照正常村里畫（中選會不開票 → 仍留白）。
-    ② DROP_NAN_COUNTIES 內的縣市：其餘「無村里名」圖斑（港區水域、機場、軍港、
+    ② 台中港區兩筆按 HARBOR_INHERIT_VILL：補「空間最近村里」當代理村里名
+       （同鄉鎮內幾何距離最近、有村里名者；距離取最近圖斑），使其不被剔除、
+       界線照村里畫法畫出；匹配的得票資料即該村里 → 填色與所屬村里完全相同。
+    ③ DROP_NAN_COUNTIES 內的縣市：其餘「無村里名」圖斑（港區水域、機場、軍港、
        海埔新生地）整筆剔除 → 不進線稿、不進填色、不算進縣市外框。
 
     回傳 (gdf, prep)；prep = {"dropped": [(鄉鎮, VILLCODE, km²)…],
-                              "mil": [(VILLCODE, 縣市, 鄉鎮, 村里名, km²)…]}
+                              "mil": [(VILLCODE, 縣市, 鄉鎮, 村里名, km²)…],
+                              "harbor": [(VILLCODE, 縣市, 鄉鎮, 代理村里, 距離m, km²)…]}
     供 console 與稽核報告列示。
     """
     gdf = sub.copy()
@@ -313,20 +335,51 @@ def prepare_county_base(sub, county):
         gdf.loc[m, "VILLNAME"] = vn
         mil.append((code, ct, tw, vn, float(gdf.loc[m].geometry.area.sum()) / 1e6))
 
+    # ---- 台中港區：補代理村里名（空間最近），畫出來並繼承該村里顏色 ----
+    harbor = []
+    named_mask = ~gdf["VILLNAME"].fillna("").astype(str).str.strip().isin(
+        ["", "nan", "None"])
+    for code, (ct, tw, fallback_vn) in HARBOR_INHERIT_VILL.items():
+        m = gdf["VILLCODE"] == code
+        if not m.any():
+            continue
+        harbor_geom = gdf.loc[m, "geometry"].iloc[0]
+        # 候選：同縣市、同鄉鎮、有村里名、非軍事用地、非其他港區圖斑
+        cand = gdf[named_mask
+                   & (gdf["COUNTYNAME"] == ct)
+                   & (gdf["TOWNNAME"] == tw)
+                   & (~gdf["VILLCODE"].isin(MILITARY_VILLAGE_REATTACH))
+                   & (~gdf["VILLCODE"].isin(HARBOR_INHERIT_VILL))]
+        if cand.empty:
+            # 降級：同鄉鎮找不到有村里名圖斑 → 用設定檔的預設代理村里
+            proxy_vn, dist_m = fallback_vn, float("nan")
+        else:
+            dist = cand.geometry.distance(harbor_geom)
+            j = dist.idxmin()
+            proxy_vn = str(cand.loc[j, "VILLNAME"]).strip()
+            dist_m = float(dist.loc[j])
+        gdf.loc[m, "COUNTYNAME"] = ct
+        gdf.loc[m, "TOWNNAME"] = tw
+        gdf.loc[m, "VILLNAME"] = proxy_vn
+        harbor.append((code, ct, tw, proxy_vn, dist_m,
+                       float(gdf.loc[m].geometry.area.sum()) / 1e6))
+
     dropped = []
     drop_names = {nat.normalize_text(c) for c in DROP_NAN_COUNTIES}
     if nat.normalize_text(county) in drop_names:
         vv = gdf["VILLNAME"].fillna("").astype(str).str.strip()
         nameless = vv.isin(["", "nan", "None"])
         keep_mil = gdf["VILLCODE"].isin(MILITARY_VILLAGE_REATTACH)
-        m_drop = nameless & ~keep_mil
+        keep_harbor = gdf["VILLCODE"].isin(HARBOR_INHERIT_VILL)
+        m_drop = nameless & ~keep_mil & ~keep_harbor
         if m_drop.any():
             for _, r in gdf[m_drop].iterrows():
                 dropped.append((str(r["TOWNNAME"]).strip(), str(r["VILLCODE"]),
                                 float(r.geometry.area) / 1e6))
             gdf = gdf[~m_drop].copy()
 
-    return gdf.reset_index(drop=True), {"dropped": dropped, "mil": mil}
+    return gdf.reset_index(drop=True), {"dropped": dropped, "mil": mil,
+                                        "harbor": harbor}
 
 
 # ===================== 單一縣市繪製（沿用 2024 村里圖流程） =====================
@@ -334,7 +387,7 @@ def render_county(county, gdf_all, vote_dict, vote_by_town,
                   out_png, report_lines, prep=None):
     t0 = time.time()
     print(f"\n---- {county} ----")
-    prep = prep or {"dropped": [], "mil": []}
+    prep = prep or {"dropped": [], "mil": [], "harbor": []}
 
     # ---------- 匹配 + 填色 ----------
     gdf = gdf_all.copy()
@@ -407,6 +460,11 @@ def render_county(county, gdf_all, vote_dict, vote_by_town,
     none_df = gdf[(gdf["match_type"] == "none") & ~is_mil]
     print(f"  圖斑 {len(gdf)}｜精確 {exact_cnt}｜模糊 {fuzzy_cnt}｜無資料 {len(none_df)}"
           + (f"｜軍事用地留白 {len(mil_nodata)}" if len(mil_nodata) else ""))
+    if prep.get("harbor"):
+        print(f"    港區圖斑畫出並繼承村里色 {len(prep['harbor'])} 筆：")
+        for code, ct, tw, vn, dist_m, km2 in prep["harbor"]:
+            _d = f"{dist_m:.0f}m" if np.isfinite(dist_m) else "預設"
+            print(f"      {tw}｜{code}｜{km2:.3f} km² → 代理村里 {vn}（最近 {_d}）")
     if prep["dropped"]:
         print(f"    無村里名圖斑剔除 {len(prep['dropped'])} 筆"
               f"（{sum(d[2] for d in prep['dropped']):.2f} km²，港區／機場／軍港／海埔地）")
@@ -431,6 +489,15 @@ def render_county(county, gdf_all, vote_dict, vote_by_town,
             if vn.lower() in ("", "nan", "none"):
                 vn = "（無村里名圖斑）"
             report_lines.append(f"  - {r['TOWNNAME']}｜{vn}")
+    if prep.get("harbor"):
+        report_lines.append(
+            f"- 港區圖斑畫出並繼承村里色 {len(prep['harbor'])} 筆"
+            f"（補空間最近村里當代理村里名 → 匹配該村里得票 → 填色與所屬村里相同；"
+            f"界線照村里畫法，仍 dissolve 回原鄉鎮）：")
+        for code, ct, tw, vn, dist_m, km2 in sorted(prep["harbor"], key=lambda z: -z[5]):
+            _d = f"最近 {dist_m:.1f}m" if np.isfinite(dist_m) else "距離未知（用預設）"
+            report_lines.append(
+                f"  - {tw}｜{code}｜{km2:.3f} km² → 代理村里 {vn}（{_d}）")
     if prep["dropped"]:
         report_lines.append(
             f"- 無村里名圖斑剔除 {len(prep['dropped'])} 筆、"
@@ -582,8 +649,12 @@ def render_county(county, gdf_all, vote_dict, vote_by_town,
     townships = gdf.dissolve(by=["COUNTYNAME", "TOWNNAME"]).reset_index()
     townships = n4.remove_ring_slits(townships)
     townships = n4.clean_tiny_holes(townships)
+    # 台中海岩線：5px → 3px（2026-12-05）。沿海五區（梧棲/龍井/清水/大安/大甲）
+    # 的海岸線原本 5px，比區界 3px、村界 1px 明顯粗，被反映「有些區邊界線特別粗」。
+    # 僅對臺中市調為 3px，與區界一致；其他縣市維持 5px 不變。
+    _outer_px = 3 if nat.normalize_text(county) == "臺中市" else LINE_OUTER_PX
     town_layer = n4.render_line_layer(townships, w_px, h_px, minx, maxx, miny, maxy,
-                                      LINE_TOWNSHIP_PX, LINE_OUTER_PX, DPI, THRESHOLD_VAL)
+                                      LINE_TOWNSHIP_PX, _outer_px, DPI, THRESHOLD_VAL)
 
     # ---------- ① 村里界 1px ----------
     villages = gdf[gdf["VILLNAME"].notna()]

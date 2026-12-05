@@ -31,10 +31,11 @@
 2c. **候選人政黨覆寫**（2026-11-30 補，同 `Draw_2026_Village_VoteRate_Map.py`）：
    彙總表把候選人政黨一律記為「無黨籍及未經政黨推薦」，實際政黨另有歸屬者在
    `CAND_PARTY_OVERRIDE` 指定 —— 花蓮縣 魏嘉賢 → 無黨團結聯盟（紫色系
-   `NPSU_RAMP` 12 階），同時套用於領先者（底色）與次高者（斜紋）。
-   否則魏嘉賢（16 個村里）與張峻（72 個村里）同屬一種灰，圖上無法區分，
-   也與花蓮縣分圖版不一致。色階以 `cm.RAMPS.setdefault`／`cm.PARTY_SCHEME.setdefault`
-   在**行程內**註冊，不改 Draw_2026_County_VoteRate_Map.py 原檔。
+   `NPSU_RAMP` 12 階）、花蓮縣 張峻 → 民主進步黨（綠色系），同時套用於
+   領先者（底色）與次高者（斜紋）。否則魏嘉賢（16 個村里）與張峻
+   （72 個村里）同屬一種灰，圖上無法區分。無黨團結聯盟色階以
+   `cm.RAMPS.setdefault`／`cm.PARTY_SCHEME.setdefault` 在**行程內**註冊，
+   不改 Draw_2026_County_VoteRate_Map.py 原檔。
 3. 政黨與色階＝2026 九合一專用配色（同 Draw_2026_County_VoteRate_Map.py
    的 RAMPS／LEVELS／assign_schemes）：領先者政黨 → 色系、領先得票率 →
    深淺（35% 起每 5% 一階）、無資料 → 純白。透過 monkey-patch
@@ -116,13 +117,14 @@ PARTY_ALIAS = {
 # ---- 候選人政黨覆寫（同 Draw_2026_Village_VoteRate_Map.py）----
 #   村里的彙總表把候選人政黨一律寫成「無黨籍及未經政黨推薦」，但實際政黨另有
 #   歸屬者在此指定：
-#   花蓮縣 魏嘉賢 → 無黨團結聯盟（紫色系）。花蓮 178 個村里中魏嘉賢領先 16 個
-#   （全在花蓮市：主學/主工/主睦/國安/國強/國裕/國防/民享/民勤/民孝/民心/民政/
-#   民族/民有/民權/民立）、張峻（無黨籍）領先 72 個；不改的話兩人同屬一種灰，
-#   圖上完全無法區分，也與花蓮縣分圖版（map/village/…_花蓮縣.png）不一致。
+#   花蓮縣 魏嘉賢 → 無黨團結聯盟（紫色系）、花蓮縣 張峻 → 民主進步黨（綠色系）。
+#   花蓮 178 個村里中魏嘉賢領先 16 個（全在花蓮市：主學/主工/主睦/國安/國強/
+#   國裕/國防/民享/民勤/民孝/民心/民政/民族/民有/民權/民立）、張峻領先 72 個；
+#   不改的話兩人同屬一種灰，圖上完全無法區分。
 #   鍵＝(縣市（正規化後）, 候選人姓名)；只影響該候選人所屬政黨的配色。
 CAND_PARTY_OVERRIDE = {
     ("花蓮縣", "魏嘉賢"): "無黨團結聯盟",
+    ("花蓮縣", "張峻"): "民主進步黨",   # 張峻（無黨籍）→ 民進黨綠色系
 }
 
 # 無黨團結聯盟 色階（結構同 cm.RAMPS：35% 起每 5% 一階，共 12 階；紫色系）
@@ -160,6 +162,14 @@ _BRACKET_RE = re.compile(r"[\[\]［］]")
 MILITARY_VILLAGE_REATTACH = {
     "66000120S02": ("臺中市", "清水區", "清泉崗軍事基地"),
     "64000190S01": ("高雄市", "岡山區", "軍事用地"),
+}
+
+# 台中港港區圖斑「列為村里」：VILLNAME 為空會被 drop_nan_village_parts 剔除留白，
+# 按 VILLCODE 併回並套用指定村里名 → 依該村里得票率填色（不留白）。
+# 龍井港歸龍井區麗水里、梧棲港歸梧棲區草湳里（兩村里得票資料皆存在）。
+HARBOR_VILLAGE_REATTACH = {
+    "66000250S01": ("臺中市", "龍井區", "麗水里"),
+    "66000140S01": ("臺中市", "梧棲區", "草湳里"),
 }
 
 
@@ -268,7 +278,7 @@ def load_village_votes_2026():
                 tie = abs(v1 - v2) < TIE_EPS
                 if tie:
                     p2_parties.add(p2)
-        # 領先者政黨覆寫（花蓮 魏嘉賢 → 無黨團結聯盟）：底色改走該黨色階
+        # 領先者政黨覆寫（花蓮 魏嘉賢→無黨團結聯盟、張峻→民主進步黨）：底色改走該黨色階
         party = _party_of(county, lead, party)
         rows.append((county, town, vill_raw, party, rate, tie, p2, n2, v1, v2, lead))
 
@@ -312,15 +322,13 @@ def make_party_stops(parties):
 
 
 # ---------------------- ② 底圖（115 年 NLSC 村里界） ----------------------
-def reattach_military_villages(gdf):
-    """把兩塊「未編定村里」軍事用地圖斑按 VILLCODE 併回底圖（改當一般村里）。
+def _reattach_named_parts(gdf, mapping, tag):
+    """把 VILLNAME 為空的特定 VILLCODE 圖斑按對照表補上「縣市／鄉鎮／村里」
+    並併回底圖，使其不再被 drop_nan_village_parts 當無村里名剔除。
 
-    同 LegislationYuan 版：SHP 把清泉崗機場（66000120S02）與岡山軍事用地
-    （64000190S01）編成 VILLNAME 為空的「未編定村里」，`_read_shp_base` 的
-    drop_nan_village_parts 會把它們當港區碎塊剔除 → 圖上出現整圈被界線圍住的
-    白色缺口。按 VILLCODE 併回實際所在的 清水區／岡山區，中選會不對軍事用地
-    開票 → 仍留白，但界線回歸正常的村里畫法。115 年 NLSC 找不到該 codes 時
-    安靜略過（不改任何渲染邏輯）。
+    mapping: {VILLCODE: (COUNTYNAME, TOWNNAME, VILLNAME)}
+    tag:     印訊息用的類別標籤（如「軍事用地」「台中港港區」）
+    找不到 codes 時安靜略過（不影響渲染邏輯）。
     """
     raw, err = None, None
     for enc in ("utf-8", "cp950"):
@@ -332,31 +340,43 @@ def reattach_military_villages(gdf):
     if raw is None:
         raise err
     if "VILLCODE" not in raw.columns:
-        print("  軍事用地併回：SHP 無 VILLCODE 欄 → 略過")
+        print(f"  {tag}併回：SHP 無 VILLCODE 欄 → 略過")
         return gdf
-    raw = raw[raw["VILLCODE"].astype(str).isin(MILITARY_VILLAGE_REATTACH)].copy()
+    raw = raw[raw["VILLCODE"].astype(str).isin(mapping)].copy()
     if raw.crs is None:
         raw = raw.set_crs("EPSG:4326")
     raw = raw.to_crs(TARGET_CRS)
     raw["geometry"] = raw.geometry.buffer(0)
     raw = raw[~raw.geometry.isna() & ~raw.geometry.is_empty]
     if not len(raw):
-        print("  軍事用地併回：115 年 SHP 中找不到 "
-              f"{sorted(MILITARY_VILLAGE_REATTACH)}，無需併回")
+        print(f"  {tag}併回：115 年 SHP 中找不到 "
+              f"{sorted(mapping)}，無需併回")
         return gdf
     raw["COUNTYNAME"] = raw["VILLCODE"].astype(str).map(
-        lambda v: MILITARY_VILLAGE_REATTACH[v][0])
+        lambda v: mapping[v][0])
     raw["TOWNNAME"] = raw["VILLCODE"].astype(str).map(
-        lambda v: MILITARY_VILLAGE_REATTACH[v][1])
+        lambda v: mapping[v][1])
     raw["VILLNAME"] = raw["VILLCODE"].astype(str).map(
-        lambda v: MILITARY_VILLAGE_REATTACH[v][2])
-    print(f"  軍事用地併回：{len(raw)} 塊「未編定村里」改當一般村里 → "
+        lambda v: mapping[v][2])
+    print(f"  {tag}併回：{len(raw)} 塊 → "
           + "、".join(f"{r['COUNTYNAME']}{r['TOWNNAME']}{r['VILLNAME']}"
                       f"（{r.geometry.area / 1e6:.2f} km²）"
                       for _, r in raw.iterrows()))
     cols = ["COUNTYNAME", "TOWNNAME", "VILLNAME", "geometry"]
     out = pd.concat([gdf[cols], raw[cols]], ignore_index=True)
     return gpd.GeoDataFrame(out, geometry="geometry", crs=gdf.crs)
+
+
+def reattach_military_villages(gdf):
+    """把兩塊「未編定村里」軍事用地圖斑按 VILLCODE 併回底圖（改當一般村里）。
+    中選會不對軍事用地開票 → 仍留白，但界線回歸正常的村里畫法。"""
+    return _reattach_named_parts(gdf, MILITARY_VILLAGE_REATTACH, "軍事用地")
+
+
+def reattach_harbor_villages(gdf):
+    """把台中港兩塊港區圖斑（VILLNAME 空）按 VILLCODE 列為指定村里併回底圖，
+    使其依該村里得票率填色，不再因「無村里名」被剔除留白。"""
+    return _reattach_named_parts(gdf, HARBOR_VILLAGE_REATTACH, "台中港港區")
 
 
 def strip_far_parts_by_part(gdf, max_km=None):
@@ -417,6 +437,7 @@ def load_base_115(test_only=False):
     只留澎湖金門連江）。"""
     gdf = base._read_shp_base(SHP_PATH)
     gdf = reattach_military_villages(gdf)
+    gdf = reattach_harbor_villages(gdf)
     # MOI 罕見字標記：剝除村名中的字面方括號（灰[瑤]里 → 灰瑤里），與資料側對位
     _br = gdf["VILLNAME"].astype(str).str.contains(_BRACKET_RE, regex=True)
     if int(_br.sum()):
@@ -746,7 +767,7 @@ def fix_missing_md_header(md_path):
         "同 Draw_2026_County_VoteRate_Map.py）；無資料 → 留白",
         "- 平票（第 1、2 名得票數完全相等）→ 底色仍為領先者，另疊 45° 斜線紋"
         "＝次高者政黨色；同黨或對比不足 → 灰階斜紋（清單見文末）",
-        "- 政黨覆寫：花蓮縣 魏嘉賢 → 無黨團結聯盟（紫色系）；其餘候選人政黨照彙總表",
+        "- 政黨覆寫：花蓮縣 魏嘉賢 → 無黨團結聯盟（紫色系）、張峻 → 民主進步黨（綠色系）；其餘候選人政黨照彙總表",
         "",
     ]
     with open(md_path, "w", encoding="utf-8") as f:

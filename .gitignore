@@ -73,6 +73,10 @@ _tmp*.txt
 /Mayors/2022NineInOne/Video2022/dist/
 /Mayors/2022NineInOne/Video2022/assets/
 
+# 2026 九合一看板建置產物（與 2022 同構；先前漏列，導致 478 個產物誤入庫）
+/Mayors/2026NineInOne/board/dist/
+/Mayors/2026NineInOne/Video2026/dist/
+
 # 影片配樂（大體積，本機保留，不入庫）
 /Video/*.mp3
 
@@ -80,3 +84,11 @@ _tmp*.txt
 /LegislationYuan/1992-2024/video/dist/_tmp
 /LegislationYuan/1992-2024/video/dist/_tmp*
 /LegislationYuan/1992-2024/video/dist/_asset_*
+
+# 已隔離的過程檔案與舊版副本（本機保留，不入庫；詳見 invalid/README.md）
+/invalid/
+# 過程工作區與中間產物
+/gis_work/
+/work/
+* - 副本*
+*.bak_2026120*
