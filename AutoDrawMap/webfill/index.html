@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>选举地图填色 · 纯前端</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./css/map.css">
+</head>
+<body>
+
+<!-- ===== 顶部栏 ===== -->
+<header id="topbar">
+  <div class="seg" role="group" aria-label="选取层级">
+    <button class="seg-btn active" id="scopeCounty" type="button">县市</button>
+    <button class="seg-btn" id="scopeTown" type="button">乡镇</button>
+  </div>
+  <label class="chkLabel" title="显示地名"><input type="checkbox" id="chkLabels" checked> 地名</label>
+</header>
+
+<!-- ===== 三栏工作台 ===== -->
+<div id="app">
+
+  <!-- 左栏：填色控制 -->
+  <aside class="col col-left">
+    <section class="ui-card matrix-card">
+      <div class="card-top"><span class="eyebrow">01 · 色阶对照表</span><span class="pill-soft" id="partyBadge">國民黨</span></div>
+      <div class="matrix-wrap" id="matrixWrap"></div>
+      <div class="swatch-row">
+        <span class="swatch" id="rateSwatch"></span>
+        <span class="swatch-hex" id="rateHex">#00C0F4</span>
+        <span class="pill-soft" id="rateBadge">50%</span>
+      </div>
+    </section>
+
+    <section class="ui-card">
+      <div class="card-top"><span class="eyebrow">02 · 批次</span></div>
+      <label class="check-line"><input type="checkbox" id="chkSelectMode"> 多重选取</label>
+      <div class="quick-btns">
+        <button class="chip-btn" id="btnAllSame" type="button">全域套用</button>
+        <button class="chip-btn" id="btnApplySel" type="button" disabled>填入已选 <span id="selCount">0</span></button>
+        <button class="chip-btn" id="btnClearSel" type="button" disabled>清除选择</button>
+      </div>
+    </section>
+  </aside>
+
+  <!-- 中栏：地图 -->
+  <main class="col col-center">
+    <section class="ui-card map-card">
+      <div class="map-card-head">
+        <span class="pill-soft" id="fillBadge">已填 0 区</span>
+      </div>
+      <div class="map-toolbar">
+        <label class="top-field">
+          <select id="focusCounty" title="乡镇层级时聚焦单一县市"><option value="">全台</option></select>
+        </label>
+        <div class="spacer"></div>
+        <div class="top-actions">
+          <button class="btn sm" id="btnUndo" type="button" title="撤销上一步 (Ctrl+Z)">↶ 撤销</button>
+          <button class="btn sm" id="btnRedo" type="button" title="重做下一步 (Ctrl+Y)" disabled>↷ 重做</button>
+          <button class="btn sm" id="btnClear" type="button" title="清空所有填色">清空</button>
+        </div>
+      </div>
+      <div class="map-stage" id="mapArea" data-scope="county">
+        <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="mapLoading">正在载入地图…</div>
+        <div id="mapError" class="hidden"></div>
+        <div id="tip"></div>
+        <div id="zoomCtl">
+          <button id="zin" type="button" title="放大">＋</button>
+          <button id="zout" type="button" title="缩小">－</button>
+          <button id="zreset" type="button" title="复位">⌂</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 右栏：区域清单 / 输出 -->
+  <aside class="col col-right">
+    <section class="ui-card">
+      <div class="card-top"><span class="eyebrow">03 · 已填色</span><span class="pill-soft" id="listBadge">0 笔</span></div>
+      <div class="list-tools">
+        <input type="text" id="listSearch" placeholder="筛选名称…" autocomplete="off">
+        <button class="mini-link" id="btnClearAll" type="button">全部清除</button>
+      </div>
+      <div id="fillList" class="fill-list"><div class="hint">尚无填色，点击地图开始。</div></div>
+    </section>
+
+    <section class="ui-card action-card">
+      <div class="card-top"><span class="eyebrow">04 · 输出</span><span class="pill-soft">下载</span></div>
+      <label class="field"><span>档名</span><input type="text" id="outName" value="选举地图填色"></label>
+      <label class="field scale-field"><span>导出比例尺（长边像素，最高 5500）</span>
+        <span class="scale-row">
+          <input type="range" id="exportScale" min="600" max="5500" step="50" value="5500">
+          <output id="exportScaleVal">5500 px</output>
+        </span>
+      </label>
+      <div class="out-btns">
+        <button class="btn primary sm" id="btnPng" type="button">→ PNG</button>
+        <button class="btn sm" id="btnSvg" type="button">→ SVG</button>
+        <button class="btn sm" id="btnJson" type="button">→ JSON</button>
+      </div>
+      <details class="json-details">
+        <summary>配置 JSON 预览</summary>
+        <pre id="jsonPreview"></pre>
+      </details>
+    </section>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- 静态地图数据（<script> 内嵌，file:// 双击即可用，无需服务器） -->
+<script src="./data/mapdata.js"></script>
+<script src="./js/colors.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>

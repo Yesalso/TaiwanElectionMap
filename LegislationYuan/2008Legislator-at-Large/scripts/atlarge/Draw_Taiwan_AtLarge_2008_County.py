@@ -9,16 +9,18 @@
     鄉鎮版  `Draw_Taiwan_AtLarge_2008_Township.py` 填色＝鄉鎮市區（368 個），畫鄉鎮界 2px
     **縣市版（本檔）**                              填色＝縣市（**25 個**），不畫鄉鎮界、不畫村里界
 
-底圖（與鄉鎮版完全相同，一套到底、無拼接縫）：
-    `VILLAGE_MOI_1070205.shp`（民國 106 年村里界）
-        → 逐鄉鎮市區 dissolve → 再逐 **2008 縣市** dissolve → 25 個縣市
+底圖（2026-12-10 使用者指定：與 2012 縣市版完全相同）：
+    全臺 → `SHP&JSON/coast111_115/out/VILLAGE_MOI_1111118_coast2026.shp`
+    （111 年村里界＋2026 海岸線，單一 SHP）
+        → 逐村里 dissolve → 再逐 **2008 縣市** dissolve → 25 個縣市
         （縣市界依 2008 年行政區還原：臺中市／臺中縣、臺南市／臺南縣、
           高雄市／高雄縣 以鄉鎮市區切分，臺北縣＝2010 前的新北市）
-    未編定村里：沿用鄉鎮版的 `UNASSIGNED_REATTACH`，只併回使用者指定的兩塊
-        （66000120S02 臺中市→梧棲區、64000190S01 高雄市→岡山區），缺口補滿；
-        其餘未編定圖斑照舊剔除（`town.reattach_unassigned_villages`）。
+    `drop_nan_village_parts` 先剔除無村里名港區碎塊，再由
+    `town.reattach_unassigned_villages` 併回四塊（清水／岡山／梧棲／龍井）；
+    跨縣市重疊以 `base.resolve_cross_county_overlaps` 仲裁，
     離島碎塊：`town.strip_far_parts_by_part`（逐部件剔除距本島 >100 km 的
         東沙／南沙／釣魚台碎塊，頭城鎮大溪里的近岸陸地不受牽連）。
+    與 2012 縣市版同一套函式與參數，金馬、澎湖、龜山島、臺中港幾何完全一致。
 
 得票：`Data/2008不分区`（中選會原始 xls）
     **逐村（里）得票數 → 直接累加到縣市**：
@@ -81,6 +83,12 @@ import Draw_Taiwan_AtLarge_2008_Township as town
 OUT_PNG = os.path.join(
     base.OUT_DIR, "全臺灣2008年立法委員不分區選舉_政黨票得票率地圖_縣市版.png")
 AUDIT_MD = os.path.join(base.OUT_DIR, "全臺灣2008_縣市版_稽核.md")
+
+# 縣市版統一底圖（2026-12-10 使用者指定：與 2012 縣市版同一張 coast2026 SHP）
+COUNTY_BASE_SHP = (
+    r"D:\Windows\TaiwanElection\SHP&JSON\coast111_115\out"
+    r"\VILLAGE_MOI_1111118_coast2026.shp"
+)
 
 # 畫布（鄉鎮版 5000 × 6250 的六成）→ 實際輸出約 2720 × 3750（175 m/px）
 MAX_W_PX = 3000
@@ -211,7 +219,7 @@ def write_audit_md(counties, miss, orphan, town_set, county_tot, md_path):
     L = ["# 全臺灣 2008 立法委員不分區（政黨票）得票率地圖 — **縣市版**稽核", ""]
     L += [f"- 產生時間：{time.strftime('%Y-%m-%d %H:%M:%S')}",
           "- 填色單位：**縣市（2008 年行政區）**，全圖只有 25 塊顏色",
-          "- 底圖：**民國106年（1070205）村里界 SHP** → 逐村里 dissolve 到鄉鎮市區"
+          f"- 底圖：**{os.path.basename(COUNTY_BASE_SHP)} 村里界 SHP** → 逐村里 dissolve 到鄉鎮市區"
           f" → 再 dissolve 到縣市 → 本圖 {len(counties)} 個縣市",
           "- 得票資料：`Data/2008不分区`（中選會原始 xls）→ 逐村（里）**直接累加**到縣市"
           f" → 資料側 {len(county_tot)} 個縣市",
@@ -290,11 +298,12 @@ def main():
           f"聚合為 {len(county_tot)} 個縣市（資料側）；{len(base.PARTIES)} 個政黨；"
           f"有效票合計 {_v:,}")
 
-    # ---- ② 底圖：民國106年（1070205）村里界 SHP，全臺一套 ----
-    gdf = base.load_shp_base()
-    gdf = town.reattach_unassigned_villages(gdf)
+    # ---- ② 底圖：統一一張 coast2026 SHP，全臺一套（同 2012 縣市版） ----
+    gdf = base.load_shp_base(COUNTY_BASE_SHP,
+                             label=os.path.basename(COUNTY_BASE_SHP))
+    gdf = town.reattach_unassigned_villages(gdf, path=COUNTY_BASE_SHP)
     gdf = base.add_old_county(gdf)
-    print(f"  底圖（106 年 SHP）村里圖斑：{len(gdf)}；"
+    print(f"  底圖（{os.path.basename(COUNTY_BASE_SHP)}）村里圖斑：{len(gdf)}；"
           f"2008 縣市：{gdf['OLD_COUNTY'].nunique()}")
     gdf = base.resolve_cross_county_overlaps(gdf)
     gdf = town.strip_far_parts_by_part(gdf)

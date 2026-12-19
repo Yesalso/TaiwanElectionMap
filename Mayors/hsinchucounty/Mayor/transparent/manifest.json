@@ -1,0 +1,254 @@
+{
+ "1.朱盛淇.png": {
+  "tol": 8,
+  "pw_tol": 0,
+  "bg": [
+   255,
+   255,
+   255
+  ],
+  "bg_pct": 43.35,
+  "bg_area_min": 4087,
+  "collar_kept": [],
+  "collar_band_px": 0,
+  "mode": "white-key",
+  "name": "1.朱盛淇.png",
+  "size": [
+   250,
+   306
+  ],
+  "decontam": 2,
+  "reach": 3
+ },
+ "10.邱鏡淳.png": {
+  "tol": 8,
+  "pw_tol": 0,
+  "bg": [
+   255,
+   255,
+   255
+  ],
+  "bg_pct": 33.85,
+  "bg_area_min": 2000,
+  "collar_kept": [],
+  "collar_band_px": 0,
+  "mode": "white-key",
+  "name": "10.邱鏡淳.png",
+  "size": [
+   153,
+   226
+  ],
+  "decontam": 2,
+  "reach": 3
+ },
+ "11.楊文科.png": {
+  "tol": 8,
+  "pw_tol": 0,
+  "bg": [
+   255,
+   255,
+   255
+  ],
+  "bg_pct": 29.11,
+  "bg_area_min": 37152,
+  "collar_kept": [],
+  "collar_band_px": 0,
+  "mode": "white-key",
+  "name": "11.楊文科.png",
+  "size": [
+   688,
+   1002
+  ],
+  "decontam": 2,
+  "reach": 3
+ },
+ "12.鄭朝方.png": {
+  "tol": 8,
+  "pw_tol": 0,
+  "bg": [
+   255,
+   255,
+   255
+  ],
+  "bg_pct": 34.13,
+  "bg_area_min": 4904,
+  "collar_kept": [],
+  "collar_band_px": 0,
+  "mode": "white-key",
+  "name": "12.鄭朝方.png",
+  "size": [
+   244,
+   374
+  ],
+  "decontam": 2,
+  "reach": 3
+ },
+ "2.鄒滌之.png": {
+  "tol": 8,
+  "pw_tol": 0,
+  "bg": [
+   255,
+   255,
+   255
+  ],
+  "bg_pct": 28.61,
+  "bg_area_min": 15220,
+  "collar_kept": [],
+  "collar_band_px": 0,
+  "mode": "white-key",
+  "name": "2.鄒滌之.png",
+  "size": [
+   438,
+   665
+  ],
+  "decontam": 2,
+  "reach": 3
+ },
+ "3.彭瑞鷺.png": {
+  "tol": 8,
+  "pw_tol": 0,
+  "bg": [
+   255,
+   255,
+   255
+  ],
+  "bg_pct": 35.02,
+  "bg_area_min": 3381,
+  "collar_kept": [],
+  "collar_band_px": 0,
+  "mode": "white-key",
+  "name": "3.彭瑞鷺.png",
+  "size": [
+   214,
+   298
+  ],
+  "decontam": 2,
+  "reach": 3
+ },
+ "4.劉榭燻.png": {
+  "tol": 8,
+  "pw_tol": 2,
+  "bg": [
+   254,
+   254,
+   254
+  ],
+  "bg_pct": 33.46,
+  "bg_area_min": 11599,
+  "collar_kept": [],
+  "collar_band_px": 0,
+  "mode": "white-key",
+  "name": "4.劉榭燻.png",
+  "size": [
+   370,
+   595
+  ],
+  "decontam": 2,
+  "reach": 3
+ },
+ "5.林保仁.png": {
+  "tol": 8,
+  "pw_tol": 0,
+  "bg": [
+   255,
+   255,
+   255
+  ],
+  "bg_pct": 35.97,
+  "bg_area_min": 10995,
+  "collar_kept": [],
+  "collar_band_px": 0,
+  "mode": "white-key",
+  "name": "5.林保仁.png",
+  "size": [
+   408,
+   523
+  ],
+  "decontam": 2,
+  "reach": 3
+ },
+ "6.陳進興.png": {
+  "tol": 8,
+  "pw_tol": 0,
+  "bg": [
+   255,
+   255,
+   255
+  ],
+  "bg_pct": 23.65,
+  "bg_area_min": 20186,
+  "collar_kept": [],
+  "collar_band_px": 0,
+  "mode": "white-key",
+  "name": "6.陳進興.png",
+  "size": [
+   525,
+   752
+  ],
+  "decontam": 2,
+  "reach": 3
+ },
+ "7.范振宗.png": {
+  "tol": 8,
+  "pw_tol": 0,
+  "bg": [
+   255,
+   255,
+   255
+  ],
+  "bg_pct": 25.63,
+  "bg_area_min": 24027,
+  "collar_kept": [],
+  "collar_band_px": 0,
+  "mode": "white-key",
+  "name": "7.范振宗.png",
+  "size": [
+   553,
+   856
+  ],
+  "decontam": 2,
+  "reach": 3
+ },
+ "8.林光華.png": {
+  "tol": 8,
+  "pw_tol": 0,
+  "bg": [
+   255,
+   255,
+   255
+  ],
+  "bg_pct": 29.74,
+  "bg_area_min": 2000,
+  "collar_kept": [],
+  "collar_band_px": 0,
+  "mode": "white-key",
+  "name": "8.林光華.png",
+  "size": [
+   138,
+   192
+  ],
+  "decontam": 2,
+  "reach": 3
+ },
+ "9.鄭永金.png": {
+  "tol": 8,
+  "pw_tol": 0,
+  "bg": [
+   255,
+   255,
+   255
+  ],
+  "bg_pct": 28.52,
+  "bg_area_min": 6365,
+  "collar_kept": [],
+  "collar_band_px": 0,
+  "mode": "white-key",
+  "name": "9.鄭永金.png",
+  "size": [
+   290,
+   411
+  ],
+  "decontam": 2,
+  "reach": 3
+ }
+}

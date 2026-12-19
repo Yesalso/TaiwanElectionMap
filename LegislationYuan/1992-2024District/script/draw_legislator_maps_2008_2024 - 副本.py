@@ -18,6 +18,9 @@
 
 得票資料：本目錄 data/{year}立法委員_政黨鄉鎮得票.xlsx（鄉鎮市區級別）
 政黨欄位從表頭動態偵測（欄名以「得票率」結尾）。
+2008 例外：無黨籍有多位候選人時，改由原始 candidate-level xls 取「各鄉鎮
+得票最高的無黨籍候選人」與其他政黨比較，不使用 xlsx 的聚合欄
+（見 district_2008_votes.py）。
 
 色階檔位（本屆五屆固定）：
     基準固定 35%，每 5 個百分點一檔（35/40/…/85），末檔為「85%以上」；
@@ -44,14 +47,28 @@ import sys
 import time
 from collections import OrderedDict
 
+from district_2008_votes import INDEP_LABEL, parse_raw, winner_name
+
 import numpy as np
 import pandas as pd
 from PIL import Image, ImageDraw
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-COUNTY_DIR = os.path.join(os.path.dirname(os.path.dirname(BASE_DIR)), "County")
-DATA_DIR = os.path.join(BASE_DIR, "data")
-OUT_DIR = os.path.join(BASE_DIR, "map")
+# 向上搜尋真正含對照表的 County 目錄（本腳本位于 LegislationYuan/1992-2024District/script）
+def _locate_county_dir(start):
+    d = start
+    for _ in range(4):
+        cand = os.path.join(d, "County")
+        if os.path.isfile(os.path.join(cand, "Name_Color_Correspondence.xlsx")):
+            return cand
+        d = os.path.dirname(d)
+    raise RuntimeError("找不到 County/Name_Color_Correspondence.xlsx")
+
+
+COUNTY_DIR = _locate_county_dir(BASE_DIR)
+PROJECT_DIR = os.path.dirname(BASE_DIR)
+DATA_DIR = os.path.join(PROJECT_DIR, "data")
+OUT_DIR = os.path.join(PROJECT_DIR, "map")
 
 CORR_XLSX = os.path.join(COUNTY_DIR, "Name_Color_Correspondence.xlsx")
 # 底圖依屆別選用：2008 用 25 縣市時期版（Colorful3），其餘用現行版（Colorful2）
@@ -393,6 +410,38 @@ def draw_year(year, session_label, date_line, towns):
         return False
 
     data, cand_names, unmatched = parse_votes_year(xlsx_path)
+
+    # ------------- 2008：無黨籍取「區內第 1 名」候選人 -------------
+    # xlsx 的無黨籍欄是舊抓取器留下的單一候選人票數（且分母偏低）；同一鄉鎮
+    # 有多位無黨籍候選人時，必須拿得票最高的那位與其他政黨候選人比較，
+    # 不能用合計或殘留的任意一位。故改由 2008 原始 candidate-level xls 重算。
+    if year == 2008:
+        raw = parse_raw(OLD_COUNTY_MAP, VARIANT_CHAR_MAP, VARIANT_WORD_MAP,
+                        TOWN_MERGE, SPECIAL_TOWN)
+        if raw is None:
+            print("  ※ 找不到 2008 原始候選人 xls，無黨籍沿用 xlsx（未取最高票候選人）")
+        else:
+            raw_data, raw_labels, indep_top, multi_cnt = raw
+            changed = []
+            for key in sorted(set(data) | set(raw_data)):
+                old_win = winner_name(data.get(key, {}), cand_names)
+                new_win = winner_name(raw_data.get(key, {}), raw_labels)
+                if old_win != new_win:
+                    changed.append((key, data.get(key, {}).get(INDEP_LABEL),
+                                    raw_data.get(key, {}).get(INDEP_LABEL),
+                                    indep_top.get(key)))
+            print(f"  2008 無黨籍修正    : {multi_cnt} 個鄉鎮有多位無黨籍候選人，"
+                  f"改取各鄉鎮最高票者與政黨比較；領先改變 {len(changed)} 個")
+            for key, old_rate, new_rate, top in changed[:12]:
+                old_s = f"{old_rate:.1f}%" if isinstance(old_rate, (int, float)) else "-"
+                new_s = f"{new_rate:.1f}%" if isinstance(new_rate, (int, float)) else "-"
+                who = f"（無黨籍第1：{top[0]} {top[1]}票）" if top else ""
+                print(f"      {key[0]}{key[1]}: 無黨籍 {old_s} → {new_s} {who}")
+            if len(changed) > 12:
+                print(f"      …其餘 {len(changed) - 12} 個略")
+            data, cand_names = raw_data, raw_labels
+            unmatched = []       # 原始資料已完整重算，舊 xlsx 的未對應清單不再適用
+
     print(f"  選舉資料           : {len(data)} 個鄉鎮市區（政黨 {len(cand_names)} 個）")
     if unmatched:
         print(f"  ※ 縣市未對應列 {len(unmatched)} 筆：{unmatched[:10]}")

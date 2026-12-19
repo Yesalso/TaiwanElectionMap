@@ -7,12 +7,15 @@
 由 2012 版 `Draw_Taiwan_AtLarge_2012_Township.py` 移植（管線、版面、自檢全部重用），
 逐年循環（同村里版 `Draw_Taiwan_AtLarge_2016_2020_2024.py` 只做「換屆差異」）：
 
-1. 底圖＝逐年官方村里界歷史圖資 SHP（2016→民國106年 1070205、
-   2020→108年 1081121、2024→111年 1111118）；「未編定村里」兩塊指定圖斑
-   （臺中 清水區 66000120S02、高雄 岡山區 64000190S01）併回底圖後逐鄉鎮 dissolve；
+1. 底圖統一採用 `SHP&JSON/coast111_115/out/VILLAGE_MOI_1111118_coast2026.shp`
+   （2026-12-09 使用者指定：從 SHP&JSON 三份 coast2026 SHP 中挑一份重跑；
+   填色單位為鄉鎮市區，村里界版本不影響鄉鎮聚合結果；-years 參數仍取
+   yrs.YEAR_SHP 的年份）；「未編定村里」指定圖斑
+   （臺中 清水區 66000120S02、臺中 梧棲區 66000140S01、臺中 龍井區 66000250S01、
+   高雄 岡山區 64000190S01）併回底圖後逐鄉鎮 dissolve；
    離島碎塊清理改**逐部件**剔除（106 年 SHP 頭城鎮大溪里含釣魚台 100 塊島礁，
    整列剔除會把沿岸陸地陪葬）。
-2. 得票資料＝`data/不分区2016`、`data/不分区2020`、`data/不分区2024`
+2. 得票資料＝`data/不分区2016`、`data/不分区2020`、`data/不分区24`
    （中選會原始表，解析器重用 yrs 模組）逐村（里）累加到鄉鎮市區；
    得票率＝「先加總再算率」。2016 起資料側縣市名與底圖同名 → DATA_COUNTY_OF 恆等。
 3. 政黨與色階逐年動態建立（重用 yrs 模組的 monkey-patch 慣例）。
@@ -58,7 +61,15 @@ MAX_W_PX = 5000
 MAX_H_PX = 6250
 METERS_PER_PIXEL = base.METERS_PER_PIXEL
 
-# 2016 起資料側縣市名與底圖（逐年 SHP）同名 → 對照表恆等
+# 鄉鎮市區版統一底圖（2026-12-09 使用者指定：SHP&JSON 內任選一張）。
+# 選 111 年 coast2026 版：與縣市版一致；鄉鎮界不受村里合併影響，
+# 三屆共用同一底圖可避免 106/108/111 村里版差異造成海岸線不一致。
+TOWN_BASE_SHP = (
+    r"D:\Windows\TaiwanElection\SHP&JSON\coast111_115\out"
+    r"\VILLAGE_MOI_1111118_coast2026.shp"
+)
+
+# 2016 起資料側縣市名與底圖同名 → 對照表恆等
 DATA_COUNTY_OF = {}
 
 
@@ -120,7 +131,8 @@ def build_town_audit_lines(year, towns, miss, orphan, town_tot):
     無資料／孤兒鄉鎮、各縣市領先統計。"""
     has = towns["win_party"].astype(str) != ""
     L = [f"- 產生時間：{time.strftime('%Y-%m-%d %H:%M:%S')}",
-         f"- 底圖：**{os.path.basename(yrs.YEAR_SHP[year])} 村里界 SHP**"
+         f"- 底圖：**{os.path.basename(TOWN_BASE_SHP)} 村里界 SHP**"
+         "（村里界＋2026 海岸線，SHP&JSON/coast111_115/out）"
          f" 逐鄉鎮市區 dissolve → 本圖 {len(towns)} 個鄉鎮市區",
          f"- 得票資料：`{yrs.YEAR_DATA_GLOB[year]}`（中選會原始表）"
          f"→ 逐村（里）累加到鄉鎮市區 → 資料側 {len(town_tot)} 個鄉鎮市區",
@@ -160,7 +172,7 @@ def run_year(year, test_only=False):
 
     print("=" * 66)
     print(f"  全臺灣 {year} 立法委員不分區（政黨票）鄉鎮市區得票率地圖"
-          f"　【底圖＝{os.path.basename(yrs.YEAR_SHP[year])} 村里界 SHP】"
+          f"　【底圖＝{os.path.basename(TOWN_BASE_SHP)} 村里界 SHP】"
           + ("　【測試模式：只畫澎湖／金門／連江】" if test_only else ""))
     print("=" * 66)
 
@@ -177,11 +189,11 @@ def run_year(year, test_only=False):
           f"聚合為 {len(town_tot)} 個鄉鎮市區（資料側）；{len(parties)} 個政黨："
           + "、".join(parties))
 
-    # ---- ② 底圖：逐年村里界 SHP，全臺一套 ----
-    gdf = base._read_shp_base(yrs.YEAR_SHP[year])
-    gdf = t12.reattach_unassigned_villages(gdf, path=yrs.YEAR_SHP[year])
+    # ---- ② 底圖：統一一張 coast2026 SHP，全臺一套 ----
+    gdf = base._read_shp_base(TOWN_BASE_SHP)
+    gdf = t12.reattach_unassigned_villages(gdf, path=TOWN_BASE_SHP)
     gdf = base.add_old_county(gdf)
-    print(f"  底圖（{os.path.basename(yrs.YEAR_SHP[year])}）村里圖斑：{len(gdf)}；"
+    print(f"  底圖（{os.path.basename(TOWN_BASE_SHP)}）村里圖斑：{len(gdf)}；"
           f"縣市：{gdf['OLD_COUNTY'].nunique()}")
     if test_only:
         print("  跨縣市重疊清理：測試模式略過（離島三縣市互不相鄰）")

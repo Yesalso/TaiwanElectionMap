@@ -31,11 +31,14 @@
           清水 槺榔里→「�榔里」、大肚 蔗部村→「蔗�村」。
         以「同鄉鎮、同長度、非 U+FFFD 字元全等」的萬用字元比對還原。
 
-村里界圖資：108 年版（2019/11/21）VILLAGE_MOI_1081121.shp（.dbf 為 UTF-8）。
+村里界圖資：`D:/Windows/TaiwanElection/Base_JSON/有效/twvillage2012.json`（修復後 2012 村里界，8,051 筆）。
     圖資「臺中市」為 2010 合併後之「大臺中市」（29 區），本圖僅取舊臺中縣 21 鄉鎮市區。
 
-繪圖邏輯：完全沿用 Draw_KaohsiungCounty_Legislator_2008.py 的「線稿兩層 + 洪水填充」做法：
+臺中港海域圖斑（圖資 TOWNNAME=梧棲區(海)、VILLNAME=台中港）：
+    依 2008 年行政歸屬改掛回「梧棲鎮草湳里」（2010 合併後梧棲區草湳里），
+    走正常村里比對、沿用草湳里得票率填色，不再因 TARGET_TOWNS 篩選而留白。
 
+繪圖邏輯：完全沿用 Draw_KaohsiungCounty_Legislator_2008.py 的「線稿兩層 + 洪水填充」做法：
   ① 線稿（兩層畫法）
      - 村里界 1px：PIL Bresenham 逐段 1px 直繪 → skimage.morphology.thin 取中心線
      - 區界 3px + 縣市界/海岸線 5px：matplotlib(Agg, DPI=100) 繪區面與區界，
@@ -77,6 +80,7 @@ import os
 import sys
 import math
 import warnings
+import json
 from io import BytesIO
 
 import numpy as np
@@ -84,7 +88,7 @@ import pandas as pd
 import geopandas as gpd
 import xlrd
 from shapely.ops import unary_union
-from shapely.geometry import Polygon, MultiPolygon
+from shapely.geometry import Polygon, MultiPolygon, shape
 from PIL import Image, ImageDraw
 from skimage.morphology import thin
 from scipy import ndimage
@@ -99,19 +103,18 @@ warnings.filterwarnings("ignore")
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
-# 共用模組（洪水填充 / 自檢 / 文字正規化）：2024Precident/scripts/20
-_NAT_DIR = r"D:\Windows\TaiwanElection\Precident\2024Precident\scripts\20"
+# 共用模組（洪水填充 / 自檢 / 文字正規化）：2024Precident/scripts
+_NAT_DIR = r"D:\Windows\TaiwanElection\Precident\2024Precident\scripts"
 if _NAT_DIR not in sys.path:
     sys.path.insert(0, _NAT_DIR)
-import Draw_National_President_2024 as nat
+import President2024_Common as nat
 
 # ===================== 配置 =====================
 # 2008 臺中縣立委選舉資料（5 選區）
 VOTE_XLS = r"D:\Windows\TaiwanElection\LegislationYuan\2008Legislator-at-Large\Data\区域\p07_T1_306.xls"
 
-# 108 年版村里界（UTF-8 編碼）
-shp_path = r"D:\Windows\Documents\村里界歷史圖資_111\108\VILLAGE_MOI_1081121.shp"
-encoding = "UTF-8"
+# 2012 村里界（修復後有效版）—— 唯一底圖來源
+BASE_JSON = r"D:\Windows\TaiwanElection\Base_JSON\有效\twvillage2012.json"
 TARGET_CRS = "EPSG:3826"
 
 OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(SCRIPT_DIR)), "maps")
@@ -126,6 +129,20 @@ TARGET_TOWNS = ["大甲區", "大安區", "外埔區", "清水區", "梧棲區",
                 "太平區",                                              # 第3選區（大里其餘 25 里）
                 "豐原區", "石岡區", "新社區", "東勢區", "和平區",          # 第4選區
                 "后里區", "神岡區", "大雅區", "潭子區"]                  # 第5選區
+
+# 臺中港海域圖斑改掛 2008 年所屬村里：
+#   圖資 twvillage2012.json 把它標成 TOWNNAME=梧棲區(海)、VILLNAME=台中港，
+#   TOWNNAME 不含在 TARGET_TOWNS 內，照原邏輯會被整筆排除 → 港區留白。
+#   2008 年該港區行政上屬「梧棲鎮草湳里」（2010 合併後梧棲區草湳里），
+#   故改掛回草湳里，走正常村里比對並沿用其 2008 年得票率填色。
+#   （與全臺 2008 不分區村里版「臺中港海域視同梧棲區草湳里」同一規則。）
+TAICHUNG_PORT_REATTACH = {
+    "county": "臺中市",
+    "town_old": "梧棲區(海)",
+    "vill_old": "台中港",
+    "town_new": "梧棲區",
+    "vill_new": "草湳里",
+}
 
 # 村里名異體字統一（兩側都套用；臺/台最常見）
 VILL_VARIANT_MAP = str.maketrans({"臺": "台", "峯": "峰", "舘": "館", "脚": "腳"})
@@ -246,6 +263,24 @@ SAVE_LAYER = False
 os.makedirs(OUT_DIR, exist_ok=True)
 
 
+def load_village_geojson(path):
+    """用 json 模組讀取村里界 GeoJSON，避開 pyogrio 對中文資料夾路徑的失敗。"""
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    rows, geoms = [], []
+    for ft in data.get("features", []):
+        props = dict(ft.get("properties") or {})
+        geom = shape(ft["geometry"]) if ft.get("geometry") else None
+        if geom is None or geom.is_empty:
+            continue
+        rows.append(props)
+        geoms.append(geom)
+    gdf = gpd.GeoDataFrame(rows, geometry=geoms, crs="EPSG:4326")
+    return gdf.rename(columns={
+        "county": "COUNTYNAME", "town": "TOWNNAME", "village": "VILLNAME",
+    })
+
+
 # ===================== 讀取 2008 立委選舉 xls =====================
 def _num(v):
     try:
@@ -325,8 +360,10 @@ def main():
     vote_by_vill = load_legislator_vote_data(VOTE_XLS)
     print(f"  立委選舉村里記錄 : {len(vote_by_vill)} 筆")
 
-    # ---- 讀 SHP ----
-    gdf_all = gpd.read_file(shp_path, encoding=encoding)
+    # ---- 讀 2012 村里界 JSON（有效版） ----
+    gdf_all = load_village_geojson(BASE_JSON)
+    gdf_all["VILLNAME"] = gdf_all["VILLNAME"].replace(
+        {"NULL": "", "nan": "", "None": ""})
     if gdf_all.crs is None:
         gdf_all.crs = "EPSG:4326"
     gdf_all = gdf_all.to_crs(TARGET_CRS)
@@ -336,11 +373,24 @@ def main():
     gdf_all["COUNTYNAME"] = gdf_all["COUNTYNAME"].astype(str).str.strip()
     gdf_all["TOWNNAME"] = gdf_all["TOWNNAME"].astype(str).str.strip()
     gdf_all = gdf_all[gdf_all["COUNTYNAME"].isin(TARGET_COUNTIES)].copy()
+
+    # 臺中港海域圖斑改掛 2008 年所屬村里（梧棲鎮草湳里），避免被 TOWNNAME 篩掉
+    _pr = TAICHUNG_PORT_REATTACH
+    _port = (gdf_all["COUNTYNAME"].astype(str).str.strip().eq(_pr["county"])
+             & gdf_all["TOWNNAME"].eq(_pr["town_old"])
+             & gdf_all["VILLNAME"].astype(str).str.strip().eq(_pr["vill_old"]))
+    _n_port = int(_port.sum())
+    if _n_port:
+        gdf_all.loc[_port, "TOWNNAME"] = _pr["town_new"]
+        gdf_all.loc[_port, "VILLNAME"] = _pr["vill_new"]
+        print(f"  臺中港海域視同 {_pr['town_new']}{_pr['vill_new']}：{_n_port} 筆"
+              f"（{_pr['county']}／{_pr['town_old']} → {_pr['town_new']}{_pr['vill_new']}）")
+
     gdf_all = gdf_all[gdf_all["TOWNNAME"].isin(TARGET_TOWNS)].copy()
     gdf_all["geometry"] = gdf_all.geometry.buffer(0)
     gdf_all = gdf_all[~gdf_all.geometry.isna() & ~gdf_all.geometry.is_empty].copy()
     gdf_all = gdf_all.reset_index(drop=True)
-    print(f"  SHP 舊臺中縣 21 鄉鎮市區要素 : {len(gdf_all)}")
+    print(f"  JSON 舊臺中縣 21 鄉鎮市區要素 : {len(gdf_all)}")
 
     # 無村里名圖斑整筆不畫
     if DROP_NAN_COUNTIES:

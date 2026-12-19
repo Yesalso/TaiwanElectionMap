@@ -4,18 +4,15 @@
 2008 第七屆立法委員全國不分區及僑居國外國民選舉
 **鄉鎮市區版** —— 填色單位＝鄉（鎮、市、區），全圖不畫村里界
 
-底圖（2026-11-03 使用者指定：以**民國 106 年（2017）地圖**為基礎）：
-    全臺 22 縣市 → `VILLAGE_MOI_1070205.shp`（民國106年村里界，檔名 1070205）
-        —— 即主圖（村里版）金門／連江的拼接來源，本版整張圖都改用它：
-        逐鄉鎮市區 dissolve（`load_shp_base` 保留無村里名礁石圖斑以撐面積），
-        368 個鄉鎮市區一次到位（**含烏坵鄉**、龜山島也在 106 年圖資內，無需任何補漏）。
-        （村里版底圖＝2012 json＋嘉義市 pre2010＋金馬 106 SHP 拼接；鄉鎮版不需
-          村里細分線，直接以 106 年 SHP 一套到底，底圖來源單一、無拼接縫。）
-        **未編定村里**：106 年 SHP 高雄市 9 塊／臺中市 5 塊 NOTE＝「未編定村里」
-        的無名圖斑（機場、港區…）原被 drop_nan_village_parts 剔除 → 圖上白缺。
-        2026-11-03 使用者指定**只併回兩塊**：66000120S02（臺中市，原掛清水區）
-        → 歸 **梧棲區**；64000190S01（岡山區）→ 維持 **岡山區**；
-        其餘未編定圖斑照舊剔除（reattach_unassigned_villages）。
+底圖（2026-12-10 使用者指定：與 2012 鄉鎮市區版完全相同）：
+    全臺 → `SHP&JSON/coast111_115/out/VILLAGE_MOI_1111118_coast2026.shp`
+    （111 年村里界＋2026 海岸線，單一 SHP；`base.load_shp_base()` 讀入後
+    逐鄉鎮市區 dissolve）。
+    `drop_nan_village_parts` 先剔除無村里名港區碎塊，再由
+    `reattach_unassigned_villages` 併回使用者指定的四塊（清水／岡山／梧棲／龍井），
+    跨縣市重疊以 `resolve_cross_county_overlaps` 仲裁、離島碎塊逐部件剔除，
+    均與 2012 版同一函式、同一參數。金門／連江、澎湖、龜山島與臺中港港區
+    因此都與 2012 鄉鎮市區版同一套幾何。
 得票：`Data/2008不分区`（中選會原始 xls）**逐村（里）累加到鄉鎮市區**：
         鄉鎮得票率＝轄內各村得票數逐黨合計 ÷ 該鄉鎮有效票數合計 × 100，
         取領先政黨依得票率選色階深淺（色階來源 `LegislationYuan/color.txt`，同村里版）。
@@ -76,6 +73,12 @@ OUT_PNG = os.path.join(base.OUT_DIR,
 TEST_OUT_PNG = os.path.join(base.OUT_DIR,
                             "全臺灣2008_離島測試_澎湖金門馬祖_鄉鎮市區版.png")
 AUDIT_MD = os.path.join(base.OUT_DIR, "全臺灣2008_鄉鎮市區版_稽核.md")
+
+# 鄉鎮市區版統一底圖（2026-12-10 使用者指定：與 2012 鄉鎮市區版同一張 coast2026 SHP）
+TOWN_BASE_SHP = (
+    r"D:\Windows\TaiwanElection\SHP&JSON\coast111_115\out"
+    r"\VILLAGE_MOI_1111118_coast2026.shp"
+)
 
 # 畫布減半（村里版 10000 × 12500 → 鄉鎮版 5000 × 6250）
 MAX_W_PX = 5000
@@ -150,7 +153,7 @@ def write_audit_md(towns, miss, orphan, town_tot, md_path):
     has = towns["win_party"].astype(str) != ""
     L = ["# 全臺灣 2008 立法委員不分區（政黨票）得票率地圖 — 鄉鎮市區版稽核", ""]
     L += [f"- 產生時間：{time.strftime('%Y-%m-%d %H:%M:%S')}",
-          "- 底圖：**民國106年（1070205）村里界 SHP** 逐鄉鎮市區 dissolve"
+          f"- 底圖：**{os.path.basename(TOWN_BASE_SHP)} 村里界 SHP** 逐鄉鎮市區 dissolve"
           f" → 本圖 {len(towns)} 個鄉鎮市區",
           "- 得票資料：`Data/2008不分区`（中選會原始 xls）→ 逐村（里）累加到"
           f"鄉鎮市區 → 資料側 {len(town_tot)} 個鄉鎮市區",
@@ -184,28 +187,36 @@ def write_audit_md(towns, miss, orphan, town_tot, md_path):
     print(f"  鄉鎮市區版稽核報告：{md_path}")
 
 
-# 「未編定村里」圖斑只處理使用者指定的兩塊（2026-11-03），其餘維持剔除：
-#   66000120S02  臺中市（原掛 清水區）  → **梧棲區**
-#   64000190S01  高雄市（原掛 岡山區）  → **岡山區**（原屬不變，僅併回）
+# 「未編定村里」圖斑只處理使用者指定的四塊（與 2012 鄉鎮市區版相同），其餘維持剔除：
+#   66000120S02  臺中市（原掛 清水區）  → **清水區**
+#   64000190S01  高雄市（原掛 岡山區）  → **岡山區**
+#   66000140S01  臺中市（原掛 梧棲區）  → **梧棲區**（離岸港區）
+#   66000250S01  臺中市（原掛 龍井區）  → **龍井區**（港區南端）
 UNASSIGNED_REATTACH = {
-    "66000120S02": ("臺中市", "梧棲區"),
+    "66000120S02": ("臺中市", "清水區"),
     "64000190S01": ("高雄市", "岡山區"),
+    "66000140S01": ("臺中市", "梧棲區"),
+    "66000250S01": ("臺中市", "龍井區"),
 }
 
 
 def reattach_unassigned_villages(gdf, path=base.SHP_106):
     """把使用者指定的「未編定村里」圖斑（VILLCODE S 尾碼、無村里名）併回底圖。
 
-    106 年 SHP（1070205）中 高雄市 9 塊、臺中市 5 塊 VILLNAME 為空、
-    NOTE＝「未編定村里」的圖斑（岡山機場、臺中港、高雄港區…），
+    統一底圖（coast2026／106／108／111 各年版 SHP）中 高雄市 9 塊、臺中市 5 塊
+    VILLNAME 為空、NOTE＝「未編定村里」的圖斑（岡山機場、臺中港、高雄港區…），
     `base.load_shp_base()` 內 `drop_nan_village_parts` 會把它們當港區碎塊
-    全數剔除 → 圖上出現白色缺口。**僅併回下列兩塊**（2026-11-03 使用者指定）：
+    全數剔除 → 圖上出現白色缺口。**僅併回下列四塊**（與 2012 版相同）：
 
-        66000120S02  臺中市，原掛 清水區（7.13 km²）→ 改歸 **梧棲區**
+        66000120S02  臺中市，原掛 清水區（7.13 km²）→ 維持 **清水區**
         64000190S01  高雄市，原掛 岡山區（3.13 km²）→ 維持 **岡山區**
+        66000140S01  臺中市，原掛 梧棲區（3.19 km²）→ 維持 **梧棲區**
+        66000250S01  臺中市，原掛 龍井區（0.17 km²）→ 維持 **龍井區**
 
-    其餘未編定圖斑照舊剔除、不予處理。併回後隨 dissolve 併入該鄉鎮市區，
-    得票沿用該鄉鎮資料，缺口補滿。
+    前兩塊與所屬鄉鎮本體相接，併回後 dissolve 併入該鄉鎮市區，與本體之間
+    不留任何界線；後兩塊＝臺中港港區（分屬梧棲區／龍井區），其中梧棲港區
+    為離岸部件、與龍井港區相接，dissolve 後各歸各區，鄉鎮界照常畫出。
+    得票沿用該鄉鎮資料，缺口補滿。其餘未編定圖斑照舊剔除、不予處理。
     """
     raw = None
     for enc in ("utf-8", "cp950"):
@@ -285,7 +296,7 @@ def main():
     test_only = base._test_only(sys.argv)
     print("=" * 66)
     print("  全臺灣 2008 立法委員不分區（政黨票）鄉鎮市區得票率地圖"
-          "　【底圖＝民國106年村里界 SHP】"
+          f"　【底圖＝{os.path.basename(TOWN_BASE_SHP)} 村里界 SHP】"
           + ("　【測試模式：只畫澎湖／金門／連江】" if test_only else ""))
     print("=" * 66)
 
@@ -295,11 +306,12 @@ def main():
     print(f"  得票資料：{n_total} 列（投票所層級）→ {len(by_key)} 個村里 → "
           f"聚合為 {len(town_tot)} 個鄉鎮市區（資料側）；{len(base.PARTIES)} 個政黨")
 
-    # ---- ② 底圖：民國106年（1070205）村里界 SHP，全臺一套 ----
-    gdf = base.load_shp_base()
-    gdf = reattach_unassigned_villages(gdf)
+    # ---- ② 底圖：統一一張 coast2026 SHP，全臺一套（同 2012 鄉鎮市區版） ----
+    gdf = base.load_shp_base(TOWN_BASE_SHP,
+                             label=os.path.basename(TOWN_BASE_SHP))
+    gdf = reattach_unassigned_villages(gdf, path=TOWN_BASE_SHP)
     gdf = base.add_old_county(gdf)
-    print(f"  底圖（106 年 SHP）村里圖斑：{len(gdf)}；"
+    print(f"  底圖（{os.path.basename(TOWN_BASE_SHP)}）村里圖斑：{len(gdf)}；"
           f"2008 縣市：{gdf['OLD_COUNTY'].nunique()}")
     if test_only:
         print("  跨縣市重疊清理：測試模式略過（離島三縣市互不相鄰）")

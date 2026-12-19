@@ -226,6 +226,7 @@ python src\tools\make_video.py
 
 - 開票資料：中央選舉委員會公開選舉結果，透過政治大學選舉研究中心存檔（`vote.nccu.edu.tw/cec/`）逐頁取得；立委部分屆次直接使用中選會投開票所原始檔（`.xls`／`.xlsx`）。
 - 邊界圖資：內政部地政司「村里界歷史圖資」（民國 106、108、111 年版）。
+- 海岸線參考圖資：OpenStreetMap `natural=coastline`（2026-12-11 下載），GeoJSON／SHP 與授權說明見 [`SHP&JSON/coastline/README.md`](SHP&JSON/coastline/README.md)。
 - 投票率、選舉人數等行政數據：維基百科與中選會公告，僅作看板頁眉資料。
 - 本倉庫的地圖、圖表、看板與影片為專案原創產出；原始資料與圖資的授權依各主管機關規定。引用成品時請註明「資料來源：中選會」與本專案。
 - 本倉庫目前未附 `LICENSE` 檔。

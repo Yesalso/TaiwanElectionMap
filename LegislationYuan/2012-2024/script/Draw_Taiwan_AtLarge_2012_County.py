@@ -5,7 +5,9 @@
 **縣市版** —— 填色單位＝縣市（2012 年行政區，共 **22 個縣市**），全圖只有 22 塊顏色
 
 由 2008 版 `Draw_Taiwan_AtLarge_2008_County.py` 移植（管線、版面、自檢全部重用），
-只改參數：底圖＝民國 106 年（1070205）村里界 SHP 全臺一套；得票資料＝
+2026-12-09 再依 2016-2024 縣市版統一底圖：改用
+`SHP&JSON/coast111_115/out/VILLAGE_MOI_1111118_coast2026.shp` 全臺一套
+（不再使用民國 106 年 SHP；縣市名仍對齊 2012 資料，桃園市→桃園縣）；得票資料＝
 `data/2012不分区`（11 個政黨）逐村（里）直接累加到縣市；2012 已為五都合併後
 22 縣市，資料側與底圖縣市同名 → old_county_of 恆等（2008 版五都切分已移除）。
 
@@ -34,6 +36,13 @@ import Draw_Taiwan_AtLarge_2012_Township as town
 OUT_PNG = os.path.join(
     base.OUT_DIR, "全臺灣2012年立法委員不分區選舉_政黨票得票率地圖_縣市版.png")
 AUDIT_MD = os.path.join(base.OUT_DIR, "全臺灣2012_縣市版_稽核.md")
+
+# 縣市版統一底圖（2026-12-09 使用者指定：採用 2016-2024 版同一張 coast2026 SHP）。
+# 縣市輪廓不受村里合併影響；與鄉鎮／村里版共用同一張可讓海岸線一致。
+COUNTY_BASE_SHP = (
+    r"D:\Windows\TaiwanElection\SHP&JSON\coast111_115\out"
+    r"\VILLAGE_MOI_1111118_coast2026.shp"
+)
 
 # 畫布（鄉鎮版 5000 × 6250 的六成）→ 實際輸出約 2720 × 3750（175 m/px）
 MAX_W_PX = 3000
@@ -157,7 +166,9 @@ def write_audit_md(counties, miss, orphan, town_set, county_tot, md_path):
     L = ["# 全臺灣 2012 立法委員不分區（政黨票）得票率地圖 — **縣市版**稽核", ""]
     L += [f"- 產生時間：{time.strftime('%Y-%m-%d %H:%M:%S')}",
           "- 填色單位：**縣市（2012 年行政區）**，全圖只有 22 塊顏色",
-          "- 底圖：**民國106年（1070205）村里界 SHP** → 逐村里 dissolve 到鄉鎮市區"
+          f"- 底圖：**{os.path.basename(COUNTY_BASE_SHP)} 村里界 SHP**"
+          "（村里界＋2026 海岸線，SHP&JSON/coast111_115/out）"
+          " → 逐村里 dissolve 到鄉鎮市區"
           f" → 再 dissolve 到縣市 → 本圖 {len(counties)} 個縣市",
           "- 得票資料：`data/2012不分区`（中選會原始 xls）→ 逐村（里）**直接累加**到縣市"
           f" → 資料側 {len(county_tot)} 個縣市",
@@ -236,11 +247,12 @@ def main():
           f"聚合為 {len(county_tot)} 個縣市（資料側）；{len(base.PARTIES)} 個政黨；"
           f"有效票合計 {_v:,}")
 
-    # ---- ② 底圖：民國106年（1070205）村里界 SHP，全臺一套 ----
-    gdf = base.load_shp_base()
-    gdf = town.reattach_unassigned_villages(gdf)
+    # ---- ② 底圖：統一一張 coast2026 SHP，全臺一套（同 2016-2024 版） ----
+    gdf = base.load_shp_base(COUNTY_BASE_SHP,
+                             label=os.path.basename(COUNTY_BASE_SHP))
+    gdf = town.reattach_unassigned_villages(gdf, path=COUNTY_BASE_SHP)
     gdf = base.add_old_county(gdf)
-    print(f"  底圖（106 年 SHP）村里圖斑：{len(gdf)}；"
+    print(f"  底圖（{os.path.basename(COUNTY_BASE_SHP)}）村里圖斑：{len(gdf)}；"
           f"2012 縣市：{gdf['OLD_COUNTY'].nunique()}")
     gdf = base.resolve_cross_county_overlaps(gdf)
     gdf = town.strip_far_parts_by_part(gdf)

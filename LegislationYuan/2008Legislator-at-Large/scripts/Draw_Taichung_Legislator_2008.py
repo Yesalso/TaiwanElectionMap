@@ -28,7 +28,7 @@
         與有效票數**平均分配**給該兩個里（兩里同屬一選區，勝者與政黨不受影響，
         僅影響極少數里的顏色深淺）。
 
-村里界圖資：108 年版（2019/11/21）VILLAGE_MOI_1081121.shp（.dbf 為 UTF-8）。
+村里界圖資：`D:/Windows/TaiwanElection/Base_JSON/有效/twvillage2012.json`（修復後 2012 村里界，8,051 筆）。
     圖資「臺中市」為 2010 合併後之「大臺中市」（29 區），本圖僅取舊臺中市 8 區。
 
 繪圖邏輯：完全沿用 Draw_Kaohsiung_Legislator_2008.py 的「線稿兩層 + 洪水填充」做法：
@@ -72,6 +72,7 @@ import os
 import sys
 import math
 import warnings
+import json
 from io import BytesIO
 
 import numpy as np
@@ -79,7 +80,7 @@ import pandas as pd
 import geopandas as gpd
 import xlrd
 from shapely.ops import unary_union
-from shapely.geometry import Polygon, MultiPolygon
+from shapely.geometry import Polygon, MultiPolygon, shape
 from PIL import Image, ImageDraw
 from skimage.morphology import thin
 from scipy import ndimage
@@ -111,9 +112,8 @@ else:
 # 2008 臺中市（省轄市）立委選舉資料（3 選區）
 VOTE_XLS = r"D:\Windows\TaiwanElection\LegislationYuan\2008Legislator-at-Large\Data\区域\p07_T1_319.xls"
 
-# 108 年版村里界（UTF-8 編碼）
-shp_path = r"D:\Windows\Documents\村里界歷史圖資_111\108\VILLAGE_MOI_1081121.shp"
-encoding = "UTF-8"
+# 2012 村里界（修復後有效版）—— 唯一底圖來源
+BASE_JSON = r"D:\Windows\TaiwanElection\Base_JSON\有效\twvillage2012.json"
 TARGET_CRS = "EPSG:3826"
 
 OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(SCRIPT_DIR)), "maps")
@@ -217,6 +217,24 @@ SAVE_LAYER = False
 os.makedirs(OUT_DIR, exist_ok=True)
 
 
+def load_village_geojson(path):
+    """用 json 模組讀取村里界 GeoJSON，避開 pyogrio 對中文資料夾路徑的失敗。"""
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    rows, geoms = [], []
+    for ft in data.get("features", []):
+        props = dict(ft.get("properties") or {})
+        geom = shape(ft["geometry"]) if ft.get("geometry") else None
+        if geom is None or geom.is_empty:
+            continue
+        rows.append(props)
+        geoms.append(geom)
+    gdf = gpd.GeoDataFrame(rows, geometry=geoms, crs="EPSG:4326")
+    return gdf.rename(columns={
+        "county": "COUNTYNAME", "town": "TOWNNAME", "village": "VILLNAME",
+    })
+
+
 # ===================== 讀取 2008 立委選舉 xls =====================
 def _num(v):
     try:
@@ -296,8 +314,10 @@ def main():
     vote_by_vill = load_legislator_vote_data(VOTE_XLS)
     print(f"  立委選舉村里記錄 : {len(vote_by_vill)} 筆")
 
-    # ---- 讀 SHP ----
-    gdf_all = gpd.read_file(shp_path, encoding=encoding)
+    # ---- 讀 2012 村里界 JSON（有效版） ----
+    gdf_all = load_village_geojson(BASE_JSON)
+    gdf_all["VILLNAME"] = gdf_all["VILLNAME"].replace(
+        {"NULL": "", "nan": "", "None": ""})
     if gdf_all.crs is None:
         gdf_all.crs = "EPSG:4326"
     gdf_all = gdf_all.to_crs(TARGET_CRS)
@@ -311,7 +331,7 @@ def main():
     gdf_all["geometry"] = gdf_all.geometry.buffer(0)
     gdf_all = gdf_all[~gdf_all.geometry.isna() & ~gdf_all.geometry.is_empty].copy()
     gdf_all = gdf_all.reset_index(drop=True)
-    print(f"  SHP 舊臺中市 8 區要素 : {len(gdf_all)}")
+    print(f"  JSON 舊臺中市 8 區要素 : {len(gdf_all)}")
 
     # 無村里名圖斑整筆不畫
     if DROP_NAN_COUNTIES:

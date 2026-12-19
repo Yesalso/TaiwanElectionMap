@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoDrawMap · 台湾选举地图</title>
+<link rel="icon" href="data:,">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./css/map.css">
+</head>
+<body>
+
+<!-- ===== 顶部栏 ===== -->
+<header id="topbar">
+  <div class="brand"><span class="mark">AM</span><b>AutoDrawMap</b></div>
+
+  <div class="seg" role="group" aria-label="选取层级">
+    <button class="seg-btn active" id="scopeCounty" type="button">县市选择</button>
+    <button class="seg-btn" id="scopeTown" type="button">乡镇打印区域</button>
+  </div>
+
+  <label class="top-field">年代
+    <select id="era" title="年代预设">
+      <option value="custom">自订</option>
+      <option value="2008">2008</option>
+      <option value="2012">2012</option>
+      <option value="2016">2016</option>
+      <option value="2020">2020</option>
+      <option value="2024">2024</option>
+    </select>
+  </label>
+
+  <label class="top-field">底图
+    <select id="shpVersion" title="底图版本">
+      <option value="115" selected>115 年（2026）</option>
+      <option value="111">111 年（2024）</option>
+      <option value="108">108 年（2020）</option>
+      <option value="106">106 年（2016）</option>
+      <option value="2012json">2012 JSON</option>
+    </select>
+  </label>
+
+  <label class="chkLabel" title="显示地名"><input type="checkbox" id="chkLabels" checked> 地名</label>
+
+  <div class="spacer"></div>
+
+  <div id="searchWrap">
+    <input id="search" type="text" placeholder="搜索县市 / 乡镇…" autocomplete="off">
+    <div id="suggest"></div>
+  </div>
+</header>
+
+<!-- ===== 三栏工作台 ===== -->
+<div id="app">
+
+  <!-- 左栏：选区 -->
+  <aside class="col col-left">
+    <section class="ui-card region-card">
+      <div class="card-top"><span class="eyebrow">01 · 选区</span><span class="pill-soft" id="countyCountBadge">已选 1</span></div>
+      <h3>绘制范围</h3>
+      <div class="preset-row">
+        <button type="button" class="chip-btn" id="btnWholeTaiwan" title="全台 22 县市">全台</button>
+        <button type="button" class="chip-btn" id="btnNorthCounty">北北桃</button>
+        <button type="button" class="chip-btn" id="btnClearCounty">清空</button>
+      </div>
+      <div id="countyBox" class="county-grid"></div>
+      <div id="taiwanHint" class="hint"></div>
+      <div class="sub-block">
+        <div class="sub-head"><span>打印区域（乡镇）</span><button type="button" class="mini-link" id="btnClearTowns">恢复整县</button></div>
+        <div class="town-summary" id="townSummary"></div>
+        <div id="townSelectedBox" class="selected-list"></div>
+      </div>
+    </section>
+  </aside>
+
+  <!-- 中栏：地图 -->
+  <main class="col col-center">
+    <section class="ui-card map-card">
+      <div class="map-card-head">
+        <div>
+          <span class="eyebrow">交互地图</span>
+          <h3>台湾选举地图</h3>
+        </div>
+        <span class="pill-soft" id="hint">左键选中 · 右键取消</span>
+      </div>
+      <div class="map-stage" id="mapArea" data-scope="county">
+        <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="mapLoading">正在载入地图…</div>
+        <div id="mapError" class="hidden"></div>
+        <div id="tip"></div>
+        <div id="legend">
+          <span class="lg-item lg-county"><i class="sw" style="background:#7aa7e8"></i>已选县市</span>
+          <span class="lg-item lg-county"><i class="sw" style="background:#e3e8ef"></i>未选县市</span>
+          <span class="lg-item lg-town"><i class="sw" style="background:#93b4e4"></i>所选县市</span>
+          <span class="lg-item lg-town"><i class="sw" style="background:#1d4ed8"></i>已选乡镇</span>
+          <span class="lg-item lg-town"><i class="sw" style="background:#a8c0e0"></i>未选区域</span>
+        </div>
+        <div id="zoomCtl">
+          <button id="zin" type="button" title="放大">＋</button>
+          <button id="zout" type="button" title="缩小">－</button>
+          <button id="zreset" type="button" title="复位">⌂</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 右栏：数据 / 样式 / 输出 -->
+  <aside class="col col-right">
+    <div id="serverHint"></div>
+
+    <section class="ui-card">
+      <div class="card-top"><span class="eyebrow">02 · 数据</span><span class="pill-soft" id="dataStateBadge">空白底图</span></div>
+      <textarea id="dataPaths" rows="2" placeholder="每行一个路径；留空 = 空白底图"></textarea>
+      <div id="eraNote" class="era-note"></div>
+    </section>
+
+    <section class="ui-card">
+      <div class="card-top"><span class="eyebrow">03 · 样式</span><span class="pill-soft" id="lineChip">1 / 3 / 5 px</span></div>
+      <div class="field-2">
+        <label class="field"><span>比例尺（米/像素）</span><input type="number" id="scale" min="0.5" step="1" value="20"></label>
+        <label class="field"><span>地图级别</span>
+          <select id="level">
+            <option value="village">村里级</option>
+            <option value="township">乡镇级</option>
+            <option value="county">县市级</option>
+          </select>
+        </label>
+      </div>
+      <div class="line-grid">
+        <div class="line-box">
+          <label id="lblVillage"><input type="checkbox" id="chkVillage" checked> 村里界</label>
+          <select id="villageWidth" title="村里界线宽">
+            <option value="">默认 1px</option>
+            <option value="1">1px</option><option value="2">2px</option><option value="3">3px</option>
+            <option value="4">4px</option><option value="5">5px</option><option value="6">6px</option>
+          </select>
+        </div>
+        <div class="line-box">
+          <label id="lblTown"><input type="checkbox" id="chkTown" checked> 乡镇界</label>
+          <select id="townWidth" title="乡镇界线宽">
+            <option value="">默认 3px</option>
+            <option value="1">1px</option><option value="2">2px</option><option value="3">3px</option>
+            <option value="4">4px</option><option value="5">5px</option><option value="6">6px</option>
+          </select>
+        </div>
+        <div class="line-box">
+          <label><input type="checkbox" id="chkOuter" checked> 外轮廓</label>
+          <select id="outerWidth" title="县市外轮廓线宽">
+            <option value="">默认 5px</option>
+            <option value="1">1px</option><option value="2">2px</option><option value="3">3px</option>
+            <option value="4">4px</option><option value="5">5px</option><option value="6">6px</option>
+          </select>
+        </div>
+      </div>
+      <label class="check-line"><input type="checkbox" id="chkMergeCounties"> 合并所选县市</label>
+    </section>
+
+    <section class="ui-card action-card">
+      <div class="card-top"><span class="eyebrow">04 · 输出</span><span class="pill-soft">output/</span></div>
+      <label class="field"><span>名称（PNG 文件名）</span><input type="text" id="mapName" placeholder="例如：新北市地圖"></label>
+      <div class="out-path"><span id="outputHint"></span></div>
+      <div class="status" id="statusBadges"></div>
+      <div id="messages"></div>
+      <button class="btn primary block" id="btnGenerate" type="button">确认并生成地图</button>
+      <div class="foot-links">
+        <button class="link-btn" id="btnDownload" type="button">下载 JSON</button>
+        <button class="link-btn" id="btnCopy" type="button">复制 JSON</button>
+        <button class="link-btn" id="btnReset" type="button">重置</button>
+      </div>
+      <details class="json-details" id="jsonDetails">
+        <summary>配置 JSON</summary>
+        <pre id="jsonPreview"></pre>
+      </details>
+    </section>
+  </aside>
+</div>
+
+<!-- ===== 生成结果弹层 ===== -->
+<div id="resultModal" class="result-modal hidden">
+  <div class="result-card" role="dialog" aria-modal="true" aria-label="生成结果">
+    <div class="result-head">
+      <span class="ok-ico" id="resultIco">✓</span>
+      <b id="resultTitle">生成结果</b>
+      <span class="result-status" id="resultStatus"></span>
+      <button class="modal-close" id="btnCloseResult" type="button" title="关闭">×</button>
+    </div>
+    <div class="result-body">
+      <div class="result-preview">
+        <div id="resultLoading" class="result-loading hidden"><span class="spinner"></span><span>正在绘制地图…</span></div>
+        <img id="resultImg" class="result-img hidden" alt="生成的地图">
+      </div>
+      <div class="result-side">
+        <pre id="resultMeta" class="result-meta hidden"></pre>
+        <div class="result-actions hidden" id="resultActions">
+          <a id="resultOpen" class="btn primary sm" target="_blank" rel="noopener">打开 PNG</a>
+          <button class="btn sm" id="btnResultAgain" type="button">继续修改</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="./js/app.js"></script>
+</body>
+</html>

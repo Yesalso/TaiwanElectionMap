@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoDrawMap · 界面优化提案</title>
+<link rel="stylesheet" href="./proposal.css">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="site-head-inner">
+    <div class="logo">
+      <span class="logo-mark">AM</span>
+      <span>AutoDrawMap<small>界面优化提案 · 2026.12</small></span>
+    </div>
+    <nav class="head-nav">
+      <a href="#diagnose">现状诊断</a>
+      <a href="#directions">优化方向</a>
+      <a href="#schemes">三套方案</a>
+      <a href="#compare">对比与建议</a>
+      <a href="#tokens">规范与落地</a>
+    </nav>
+    <div class="head-meta">
+      <span class="head-pill">原代码只读 · 未改动</span>
+      <span class="head-pill">3 套可交互演示</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">AutoDrawMap · UI / UX Review &amp; Concepts</span>
+        <h1>让地图回到主角，<br>让配置变成<em>卡片</em>。</h1>
+        <p class="lead">
+          当前页面已经具备完整的「点选地图 → 实时 JSON → 直接出图」能力，问题不在功能，而在
+          <b>信息层次与操作动线</b>：500px 侧栏挤占了三分之一屏幕，工具栏与配置项平铺，核心的生成按钮和结果被推到折叠线以下。
+          下面给出诊断、六条优化方向，以及三套可直接点着玩的高保真方案。
+        </p>
+        <div class="hero-tags">
+          <span class="tag"><i></i>地图优先</span>
+          <span class="tag"><i></i>卡片化分区</span>
+          <span class="tag"><i></i>渐进披露</span>
+          <span class="tag"><i></i>结果闭环</span>
+          <span class="tag"><i></i>零改动原代码</span>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-card accent"><b>≤ 18%</b><span>配置区占屏目标（现状约 35%）</span></div>
+        <div class="stat-card"><b>1 个</b><span>每屏唯一主按钮「生成地图」</span></div>
+        <div class="stat-card"><b>3 层</b><span>选区 → 样式 → 输出 的清晰层次</span></div>
+        <div class="stat-card"><b>3 套</b><span>可点击的布局方案 A / B / C</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 现状诊断 ================= -->
+  <section class="section wrap" id="diagnose">
+    <div class="section-head">
+      <span class="eyebrow">01 · 现状</span>
+      <h2>功能很全，但「看、选、配、出」挤在同一层</h2>
+      <p>以下基于当前 <code>web/index.html</code>、<code>web/css/map.css</code> 与 1440×900 实机截图分析；问题按对操作效率的影响排序。</p>
+    </div>
+    <div class="diagnose-grid">
+      <figure class="shot-card">
+        <div class="shot-frame">
+          <img src="assets/current-ui.jpg" alt="AutoDrawMap 当前界面截图">
+          <span class="marker" style="left:44%;top:5%">1</span>
+          <span class="marker" style="left:29%;top:44%">2</span>
+          <span class="marker" style="left:19%;top:97%">3</span>
+          <span class="marker" style="left:47%;top:93%">4</span>
+        </div>
+        <figcaption><span>现状 · 1440×900 视口</span><span>首屏只能看到「范围」和「数据与输出」上半段</span></figcaption>
+      </figure>
+      <div class="issue-list">
+        <div class="issue">
+          <span class="issue-num">1</span>
+          <div>
+            <h4>工具栏过载，单行塞下 8 类控件</h4>
+            <p>品牌、模式切换、年代、底图、地名、搜索、收起面板全部挤在 58px 顶栏里；1440px 下控件已经被压缩，再窄就要换行或截断，且缺少「当前已选 N 个县市」的即时摘要。</p>
+          </div>
+        </div>
+        <div class="issue">
+          <span class="issue-num">2</span>
+          <div>
+            <h4>侧栏 500px 固定宽，头重脚轻</h4>
+            <p>左侧占屏宽约 35%，而最常用的地图只分到右侧。三张卡片无编号、无步骤感，<code>#panel</code> 内部整页滚动，注意力被表单持续拉走。</p>
+          </div>
+        </div>
+        <div class="issue">
+          <span class="issue-num">3</span>
+          <div>
+            <h4>核心动作与结果在折叠线以下</h4>
+            <p>「确认并生成地图」与「生成结果」卡片位于侧栏第 2–3 屏，生成后需要手动滚动才能看到结果；缺少「生成中 / 成功 / 失败」的阶段提示与结果聚焦。</p>
+          </div>
+        </div>
+        <div class="issue">
+          <span class="issue-num">4</span>
+          <div>
+            <h4>图例与提示不跟上下文走</h4>
+            <p>县市模式下仍同时展示「已选乡镇 / 未选乡镇」图例，两项永远无关；地图上方的操作提示与表单里的说明文字重复；搜索框没有连接真实建议逻辑时也保持可输入外观。</p>
+          </div>
+        </div>
+        <div class="issue">
+          <span class="issue-num">5</span>
+          <div>
+            <h4>配置项平铺，主次不分</h4>
+            <p>名称、数据源、比例尺、级别、三条线宽、合并、输出位置、JSON 预览权重接近；长段 <code>.hint</code> 文案与控件混排，像开发备注而不是操作向导，扫读成本高。</p>
+          </div>
+        </div>
+        <div class="issue">
+          <span class="issue-num">6</span>
+          <div>
+            <h4>卡片语言有了，但层级和状态还不够</h4>
+            <p>圆角、边框、阴影基本一致，卡片与卡片之间缺少视觉重量差；主按钮与普通按钮区分偏弱，徽章、选中态、悬停态可进一步统一成一套可复用组件。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 优化方向 ================= -->
+  <section class="section wrap" id="directions">
+    <div class="section-head">
+      <span class="eyebrow">02 · 方向</span>
+      <h2>六条优化原则</h2>
+      <p>所有方案都遵循同一组原则，只在「地图与面板谁做容器」上做出不同取舍。</p>
+    </div>
+    <div class="dir-grid">
+      <div class="dir-card">
+        <span class="dir-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></span>
+        <h4>地图优先，配置让位</h4>
+        <p>地图至少占视口 60% 以上；面板收窄或改为浮层、抽屉、卡片分栏，让台湾本岛轮廓完整落在第一屏视觉中心。</p>
+        <div class="dir-kv">目标：侧栏 ≤ 320px / 地图占比 ≥ 65%</div>
+      </div>
+      <div class="dir-card">
+        <span class="dir-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg></span>
+        <h4>卡片分层，按任务分区</h4>
+        <p>把「选区 / 数据与样式 / 输出生成 / 结果」拆成有编号、有标题、有状态徽章的卡片；标题行承担摘要，正文只放当前步骤需要改的东西。</p>
+        <div class="dir-kv">目标：一屏 3–4 张卡，每张卡只回答一个问题</div>
+      </div>
+      <div class="dir-card">
+        <span class="dir-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/></svg></span>
+        <h4>渐进披露，默认少即是多</h4>
+        <p>名称、比例尺、级别等常用项默认可见；线宽、合并县市、JSON 预览折叠成高级项；用摘要徽章（如「1 / 3 / 5 px」）提示当前值。</p>
+        <div class="dir-kv">目标：首屏控件数量减半，信息不丢失</div>
+      </div>
+      <div class="dir-card">
+        <span class="dir-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9h-9V3Z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15V3.5Z"/></svg></span>
+        <h4>上下文图例与双向同步</h4>
+        <p>图例只显示当前模式有关的状态：县市模式 2 项、乡镇模式 4 项。地图、复选清单、已选标签三处任一操作，其余两处即时更新。</p>
+        <div class="dir-kv">目标：用户永远知道「哪些已选、点击会发生什么」</div>
+      </div>
+      <div class="dir-card">
+        <span class="dir-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <h4>单一主按钮 + 固定动作条</h4>
+        <p>每个界面只有一个主按钮「生成地图」，固定在可视区域内；次要动作（下载 JSON / 复制 / 重置）降级为文字按钮，放在主按钮下方或折叠区。</p>
+        <div class="dir-kv">目标：无需滚动即可完成主流程</div>
+      </div>
+      <div class="dir-card">
+        <span class="dir-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H4z"/><path d="M8 20h8M12 16v4M8 10l2.5 2.5L16 7.5"/></svg></span>
+        <h4>结果即反馈，形成闭环</h4>
+        <p>生成时就地切换状态：按钮 loading → 进度文案 → 结果卡片（缩略图、尺寸、耗时、自检徽章、打开 PNG / 继续修改）。让结果出现在用户视线停留的地方。</p>
+        <div class="dir-kv">目标：点击后 0 次滚动看到结果</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 三套方案 ================= -->
+  <section class="section wrap" id="schemes">
+    <div class="section-head">
+      <span class="eyebrow">03 · 方案</span>
+      <h2>三套可交互布局方案</h2>
+      <p>下面的演示都可以直接操作：切换顶部的县市 / 乡镇模式、点击地图或清单选择区域、改数据与样式、点击「生成」查看结果反馈。演示为前端模拟，不会真的调用绘图服务，也不会改动 <code>output/</code> 里的文件。</p>
+    </div>
+
+    <div class="scheme-tabs" role="tablist" aria-label="方案切换">
+      <button class="scheme-tab active" data-scheme-tab="A"><span class="tab-key">A</span>地图优先 · 悬浮工作台</button>
+      <button class="scheme-tab" data-scheme-tab="B"><span class="tab-key">B</span>卡片式控制台</button>
+      <button class="scheme-tab" data-scheme-tab="C"><span class="tab-key">C</span>三步向导 · 任务流</button>
+    </div>
+
+    <!-- ============ 方案 A ============ -->
+    <article class="scheme-panel active" data-scheme="A">
+      <div class="brief-grid">
+        <div class="brief-main">
+          <div class="brief-kicker"><span class="dot"></span>方案 A · MAP-FIRST FLOATING WORKSPACE</div>
+          <h3>地图铺满，工具浮起来</h3>
+          <p>把整页变成一张可操作的地图画布：顶栏压成一条玻璃胶囊，当前选区做成左侧浮卡，所有生成设置收进右侧可折叠抽屉。生成后抽屉原地翻到「结果」页签，不打断地图上下文。</p>
+          <ul class="brief-points">
+            <li>地图占屏约 75%，台湾本岛居中且完整可见</li>
+            <li>选区与生成设置左右分离，互不挤压</li>
+            <li>设置按「输出 / 数据 / 样式 / JSON」手风琴折叠</li>
+            <li>结果在右侧抽屉内就地呈现，带进度与自检徽章</li>
+          </ul>
+        </div>
+        <div class="brief-side">
+          <div class="mini-fact"><span>布局骨架</span><b>全幅地图 + 三块浮层</b><small>顶栏 / 左选区卡 / 右抽屉</small></div>
+          <div class="mini-fact"><span>地图占比</span><b>≈ 75%</b><small>面板不再切割画布</small></div>
+          <div class="mini-fact"><span>适合</span><b>高频出图用户</b><small>熟悉配置，追求少点击</small></div>
+          <div class="mini-fact"><span>取舍</span><b>浮层需要习惯</b><small>窄屏要改为底部抽屉</small></div>
+        </div>
+      </div>
+
+      <div class="browser">
+        <div class="browser-bar">
+          <span class="browser-dots"><i></i><i></i><i></i></span>
+          <span class="browser-url">127.0.0.1:8766 · AutoDrawMap</span>
+          <span class="browser-badge">方案 A · 可交互演示</span>
+        </div>
+        <div class="browser-body">
+          <div class="demo demo-a" id="demoA" data-demo="A" data-scope="county">
+            <div class="a-map">
+              <svg class="map-canvas" data-map="A" aria-label="台湾县市地图"></svg>
+            </div>
+
+            <!-- 顶部悬浮条 -->
+            <div class="a-topbar glass">
+              <div class="a-brand"><span class="mark">AM</span>AutoDrawMap</div>
+              <div class="seg" role="group" aria-label="选取层级">
+                <button type="button" class="active" data-act="scope" data-v="county">县市选择</button>
+                <button type="button" data-act="scope" data-v="town">乡镇打印区域</button>
+              </div>
+              <label class="a-mini-field">年代
+                <select data-act="era">
+                  <option value="custom">自订</option>
+                  <option value="2008">2008 立委</option>
+                  <option value="2012">2012 立委</option>
+                  <option value="2016">2016 立委</option>
+                  <option value="2020">2020 立委</option>
+                  <option value="2024">2024 立委</option>
+                </select>
+              </label>
+              <label class="a-mini-field">底图
+                <select data-act="basemap">
+                  <option value="115">115 年（2026 现行）</option>
+                  <option value="111">111 年（2024）</option>
+                  <option value="108">108 年（2020）</option>
+                  <option value="106">106 年（2016）</option>
+                  <option value="2012json">2012 村里界 JSON</option>
+                </select>
+              </label>
+              <label class="switch"><input type="checkbox" checked data-act="labels"> 地名</label>
+              <div class="a-search" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+                搜索县市 / 乡镇…
+              </div>
+            </div>
+
+            <!-- 左侧当前选区 -->
+            <aside class="a-left glass">
+              <div class="a-left-head"><span>当前选区</span><span class="num" data-count>1</span></div>
+              <div class="quick-fill" style="margin-top:0">
+                <button type="button" class="chip-btn" data-act="preset" data-v="all">全台</button>
+                <button type="button" class="chip-btn" data-act="preset" data-v="north">北北桃</button>
+                <button type="button" class="chip-btn" data-act="preset" data-v="clear">清空</button>
+              </div>
+              <div class="sel-chips" data-chips></div>
+              <div class="a-left-stat">
+                <div><span>地图级别</span><b data-sum-level>村里级</b></div>
+                <div><span>比例尺</span><b data-sum-scale>20 m/px</b></div>
+              </div>
+              <div class="a-left-note" data-left-note>点击地图县市选中 / 再点一次取消。清空后地图保持空白底图状态。</div>
+            </aside>
+
+            <!-- 右侧抽屉 -->
+            <aside class="a-drawer glass" data-drawer-panel>
+              <div class="drawer-tabs">
+                <button type="button" class="drawer-tab active" data-act="drawer-tab" data-v="config">生成设置</button>
+                <button type="button" class="drawer-tab" data-act="drawer-tab" data-v="result">结果 <span class="dot" data-result-dot hidden></span></button>
+                <button type="button" class="drawer-toggle" data-act="drawer-toggle" title="折叠 / 展开设置">−</button>
+              </div>
+
+              <div class="drawer-body" data-drawer="config">
+                <details class="acc" open>
+                  <summary><span class="step-dot">1</span>输出与名称<span class="acc-sub">PNG 文件名</span></summary>
+                  <div class="acc-body">
+                    <label class="field"><span>名称</span><input type="text" data-act="name" value="新北市地圖"></label>
+                    <div class="out-path">保存至 AutoDrawMap/output/<br><b data-outname>新北市地圖.png</b></div>
+                  </div>
+                </details>
+
+                <details class="acc">
+                  <summary><span class="step-dot">2</span>数据来源<span class="acc-sub" data-data-state>留空 · 空白底图</span></summary>
+                  <div class="acc-body">
+                    <textarea rows="2" data-act="data" placeholder="不填 = 空白底图；每行一个路径，支持通配符"></textarea>
+                    <div class="quick-fill">
+                      <button type="button" class="chip-btn" data-act="fill-data">填入 2024 新北示例</button>
+                      <button type="button" class="chip-btn" data-act="clear-data">清空</button>
+                    </div>
+                  </div>
+                </details>
+
+                <details class="acc" open>
+                  <summary><span class="step-dot">3</span>样式与比例<span class="acc-sub" data-line-chip>线宽 1 / 3 / 5 px</span></summary>
+                  <div class="acc-body">
+                    <div class="field-2">
+                      <label class="field"><span>比例尺（米/像素）</span><input type="number" min="0.5" step="1" value="20" data-act="scale"></label>
+                      <label class="field"><span>地图级别</span>
+                        <select data-act="level">
+                          <option value="village">村里级（填色到村里）</option>
+                          <option value="township">乡镇级（填色到乡镇）</option>
+                          <option value="county">县市级（只画外轮廓）</option>
+                        </select>
+                      </label>
+                    </div>
+                    <div class="line-grid">
+                      <div class="line-box" data-line-box="village">
+                        <label><input type="checkbox" checked data-act="line" data-line="village">村里界</label>
+                        <select data-act="linew" data-line="village"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+                      </div>
+                      <div class="line-box" data-line-box="town">
+                        <label><input type="checkbox" checked data-act="line" data-line="town">乡镇界</label>
+                        <select data-act="linew" data-line="town"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select>
+                      </div>
+                      <div class="line-box" data-line-box="outer">
+                        <label><input type="checkbox" checked data-act="line" data-line="outer">外轮廓</label>
+                        <select data-act="linew" data-line="outer"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option></select>
+                      </div>
+                    </div>
+                    <label class="check-line"><input type="checkbox" data-act="merge"> 合并所选县市（保留外轮廓，去掉县市间界线）</label>
+                  </div>
+                </details>
+
+                <details class="acc">
+                  <summary><span class="step-dot">4</span>配置 JSON<span class="acc-sub">实时预览</span></summary>
+                  <div class="acc-body">
+                    <pre class="json-preview" data-json></pre>
+                  </div>
+                </details>
+              </div>
+
+              <div class="drawer-body" data-drawer="result" hidden>
+                <div class="result-empty" data-result-empty>
+                  尚未生成。<br>确认左侧选区与样式后，点击底部「生成地图」。
+                </div>
+                <div class="result-loading" data-result-loading hidden>
+                  <div class="spinner"></div>
+                  <p>正在绘制地图…</p>
+                  <span>线稿栅格化 · 洪水填充 · 像素自检</span>
+                </div>
+                <div class="result-show" data-result-show hidden>
+                  <div class="result-banner">生成成功<span>2026-12-18 13:06 · 示意</span></div>
+                  <img src="assets/sample-result.jpg" alt="生成结果预览（示意）">
+                  <div class="result-meta-grid">
+                    <div><span>像素尺寸</span><b>3718 × 3530</b></div>
+                    <div><span>耗时</span><b>4.2 s</b></div>
+                    <div><span>图斑</span><b>1049</b></div>
+                  </div>
+                  <div class="check-row">
+                    <span class="badge ok">单色区域 0</span>
+                    <span class="badge ok">越界像素 0</span>
+                    <span class="badge ok">自检通过</span>
+                  </div>
+                  <div class="result-actions">
+                    <button type="button" class="btn primary sm" data-act="open-png">打开 PNG</button>
+                    <button type="button" class="btn sm" data-act="edit-config">继续调整</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="drawer-foot">
+                <div class="summary-line">
+                  <span>已选 <b data-sum-count>1</b> 个县市</span><i class="sep"></i>
+                  <span data-sum-level>村里级</span><i class="sep"></i>
+                  <span data-sum-scale>20 m/px</span>
+                </div>
+                <button type="button" class="btn primary block" data-act="generate">生成地图</button>
+                <div class="foot-links">
+                  <button type="button" class="link-btn" data-act="download-json">下载 JSON</button>
+                  <button type="button" class="link-btn" data-act="copy-json">复制 JSON</button>
+                  <button type="button" class="link-btn" data-act="reset">重置</button>
+                </div>
+              </div>
+            </aside>
+
+            <!-- 图例 / 缩放 / 提示 -->
+            <div class="a-legend glass" data-legend></div>
+            <div class="a-zoom">
+              <button type="button" data-zoom="in" title="放大">+</button>
+              <button type="button" data-zoom="out" title="缩小">−</button>
+              <button type="button" data-zoom="reset" title="复位">⌂</button>
+            </div>
+            <div class="map-tip" data-tip></div>
+            <div class="demo-toast" data-toast></div>
+          </div>
+        </div>
+      </div>
+      <p class="demo-note"><b>怎么玩：</b>点地图上的县市或左侧「北北桃 / 全台」；切到「乡镇打印区域」再点乡镇；展开「样式与比例」改线宽或级别；点右下角「生成地图」查看结果页签与进度反馈。右侧抽屉右上角「−」可折叠，地图随之释放。</p>
+    </article>
+
+    <!-- ============ 方案 B ============ -->
+    <article class="scheme-panel" data-scheme="B">
+      <div class="brief-grid">
+        <div class="brief-main">
+          <div class="brief-kicker"><span class="dot"></span>方案 B · CARD WORKBENCH</div>
+          <h3>三栏卡片控制台，一切都有位置</h3>
+          <p>保留「左侧选区、中间地图、右侧配置」的经典工作台结构，但把每一块做成独立卡片：卡片承担标题、步骤编号、当前值摘要和空状态。主按钮固定在右栏底部，生成结果用聚焦弹层呈现，最接近原页面的迁移成本也最低。</p>
+          <ul class="brief-points">
+            <li>左栏「01 选区」卡片：双列复选清单，地图与列表双向同步</li>
+            <li>中间地图卡片：带标题栏、底图 / 线宽摘要徽章与上下文图例</li>
+            <li>右栏 02–04 卡片：数据 → 样式 → 输出，顺序即操作顺序</li>
+            <li>生成结果以弹层展示，保留大图预览、指标与自检徽章</li>
+          </ul>
+        </div>
+        <div class="brief-side">
+          <div class="mini-fact"><span>布局骨架</span><b>顶栏 + 三栏卡片</b><small>244 / 自适应 / 294 px</small></div>
+          <div class="mini-fact"><span>信息组织</span><b>01–04 编号卡片</b><small>右栏单列，顺序即流程</small></div>
+          <div class="mini-fact"><span>适合</span><b>默认主界面</b><small>同时看范围与配置</small></div>
+          <div class="mini-fact"><span>取舍</span><b>窄屏需折叠</b><small>可收起左栏，仅留地图与配置</small></div>
+        </div>
+      </div>
+
+      <div class="browser">
+        <div class="browser-bar">
+          <span class="browser-dots"><i></i><i></i><i></i></span>
+          <span class="browser-url">127.0.0.1:8766 · AutoDrawMap · Workbench</span>
+          <span class="browser-badge">方案 B · 可交互演示</span>
+        </div>
+        <div class="browser-body">
+          <div class="demo demo-b" id="demoB" data-demo="B" data-scope="county">
+            <header class="b-top">
+              <div class="b-brand"><span class="mark">AM</span><div><b>AutoDrawMap</b><small>台湾选举地图工作台</small></div></div>
+              <div class="b-top-mid">
+                <div class="seg" role="group" aria-label="选取层级">
+                  <button type="button" class="active" data-act="scope" data-v="county">县市选择</button>
+                  <button type="button" data-act="scope" data-v="town">乡镇打印区域</button>
+                </div>
+                <label class="a-mini-field">年代
+                  <select data-act="era">
+                    <option value="custom">自订</option>
+                    <option value="2008">2008 立委</option>
+                    <option value="2012">2012 立委</option>
+                    <option value="2016">2016 立委</option>
+                    <option value="2020">2020 立委</option>
+                    <option value="2024">2024 立委</option>
+                  </select>
+                </label>
+                <label class="a-mini-field">底图
+                  <select data-act="basemap">
+                    <option value="115">115 年</option>
+                    <option value="111">111 年</option>
+                    <option value="108">108 年</option>
+                    <option value="106">106 年</option>
+                    <option value="2012json">2012 JSON</option>
+                  </select>
+                </label>
+                <label class="switch"><input type="checkbox" checked data-act="labels"> 地名</label>
+              </div>
+              <div class="b-search" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+                搜索县市 / 乡镇…
+              </div>
+            </header>
+
+            <div class="b-grid">
+              <!-- 左栏 -->
+              <aside class="b-col b-left">
+                <section class="ui-card region-card">
+                  <div class="card-top"><span class="eyebrow">01 · 选区</span><span class="pill-soft" data-count>已选 1</span></div>
+                  <h3>确定要绘制的范围</h3>
+                  <p class="card-desc">点击地图或勾选清单，两处实时同步；取消全部即回到空白底图。</p>
+                  <div class="seg wide" role="group">
+                    <button type="button" class="active" data-act="scope" data-v="county">县市选择</button>
+                    <button type="button" data-act="scope" data-v="town">乡镇打印区域</button>
+                  </div>
+                  <div class="preset-row">
+                    <button type="button" class="chip-btn" data-act="preset" data-v="all">全台 22 县市</button>
+                    <button type="button" class="chip-btn" data-act="preset" data-v="north">北北桃</button>
+                    <button type="button" class="chip-btn" data-act="preset" data-v="clear">清空</button>
+                  </div>
+                  <div class="county-grid" data-county-grid></div>
+                  <div class="sub-block">
+                    <div class="sub-head">打印区域（乡镇）<span data-town-count>默认整县</span></div>
+                    <div class="sel-chips" data-town-chips></div>
+                  </div>
+                </section>
+                <section class="ui-card tip-card">
+                  <div class="card-top"><span class="eyebrow">小提示</span></div>
+                  <p data-left-tip>点击地图上的县市即可选中或取消；切到「乡镇打印区域」后，再点击具体乡镇可生成 <b>town_filter</b>，不选则为整个县市。</p>
+                </section>
+              </aside>
+
+              <!-- 中栏 -->
+              <section class="b-col b-center">
+                <div class="ui-card map-card">
+                  <div class="map-card-head">
+                    <div><span class="eyebrow">交互地图</span><h3 data-map-title>县市选择 · 点击选中 / 取消</h3></div>
+                    <div class="map-chips">
+                      <span class="pill-soft" data-basemap-chip>底图 115 · 2026</span>
+                      <span class="pill-soft" data-line-chip>线宽 1 / 3 / 5 px</span>
+                    </div>
+                  </div>
+                  <div class="map-stage">
+                    <svg class="map-canvas" data-map="B" aria-label="台湾县市地图"></svg>
+                    <div class="map-tip" data-tip></div>
+                    <div class="map-legend" data-legend></div>
+                    <div class="map-zoom">
+                      <button type="button" data-zoom="in" title="放大">+</button>
+                      <button type="button" data-zoom="out" title="缩小">−</button>
+                      <button type="button" data-zoom="reset" title="复位">⌂</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="ui-card activity-card">
+                  <div class="card-top"><span class="eyebrow">最近操作</span><span class="pill-soft">实时同步</span></div>
+                  <ul class="activity" data-activity></ul>
+                </div>
+              </section>
+
+              <!-- 右栏 -->
+              <aside class="b-col b-right">
+                <section class="ui-card">
+                  <div class="card-top"><span class="eyebrow">02 · 数据</span><span class="pill-soft" data-data-state>留空 = 空白底图</span></div>
+                  <h3>得票数据来源</h3>
+                  <textarea rows="2" data-act="data" placeholder="每行一个路径；留空 = 空白底图"></textarea>
+                  <div class="quick-fill">
+                    <button type="button" class="chip-btn" data-act="fill-data">填入 2024 新北示例</button>
+                    <button type="button" class="chip-btn" data-act="clear-data">清空</button>
+                  </div>
+                </section>
+
+                <section class="ui-card">
+                  <div class="card-top"><span class="eyebrow">03 · 样式</span><span class="pill-soft" data-line-chip>1 / 3 / 5 px</span></div>
+                  <h3>比例、级别与界线</h3>
+                  <div class="field-2">
+                    <label class="field"><span>比例尺（米/像素）</span><input type="number" min="0.5" step="1" value="20" data-act="scale"></label>
+                    <label class="field"><span>地图级别</span>
+                      <select data-act="level">
+                        <option value="village">村里级</option>
+                        <option value="township">乡镇级</option>
+                        <option value="county">县市级</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div class="line-grid">
+                    <div class="line-box" data-line-box="village">
+                      <label><input type="checkbox" checked data-act="line" data-line="village">村里界</label>
+                      <select data-act="linew" data-line="village"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+                    </div>
+                    <div class="line-box" data-line-box="town">
+                      <label><input type="checkbox" checked data-act="line" data-line="town">乡镇界</label>
+                      <select data-act="linew" data-line="town"><option>1</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select>
+                    </div>
+                    <div class="line-box" data-line-box="outer">
+                      <label><input type="checkbox" checked data-act="line" data-line="outer">外轮廓</label>
+                      <select data-act="linew" data-line="outer"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option></select>
+                    </div>
+                  </div>
+                  <label class="check-line"><input type="checkbox" data-act="merge"> 合并所选县市（去掉县市间界线）</label>
+                </section>
+
+                <section class="ui-card action-card">
+                  <div class="card-top"><span class="eyebrow">04 · 输出</span><span class="pill-soft">AutoDrawMap/output/</span></div>
+                  <h3>命名并生成地图</h3>
+                  <label class="field"><span>名称（同时作为 PNG 文件名）</span><input type="text" data-act="name" value="新北市地圖"></label>
+                  <div class="out-path">输出至 <b data-outname>新北市地圖.png</b></div>
+                  <button type="button" class="btn primary block lg" data-act="generate">确认并生成地图</button>
+                  <div class="foot-links">
+                    <button type="button" class="link-btn" data-act="download-json">下载 JSON</button>
+                    <button type="button" class="link-btn" data-act="copy-json">复制 JSON</button>
+                    <button type="button" class="link-btn" data-act="reset">重置默认</button>
+                  </div>
+                </section>
+              </aside>
+            </div>
+
+            <!-- 结果弹层 -->
+            <div class="b-modal" data-result-modal hidden>
+              <div class="b-modal-card" role="dialog" aria-modal="true" aria-label="生成结果">
+                <div class="modal-head">
+                  <span class="ok-ico">✓</span>
+                  <b data-modal-title>地图已生成</b>
+                  <small data-modal-sub>AutoDrawMap/output/新北市地圖.png</small>
+                  <button type="button" class="modal-close" data-act="close-modal" title="关闭">×</button>
+                </div>
+                <div class="modal-loading" data-modal-loading>
+                  <div class="spinner"></div>
+                  <b>正在调用 draw_map() 绘制地图…</b>
+                  <span>线稿栅格化 · 洪水填充 · 像素自检</span>
+                </div>
+                <div class="modal-body" data-modal-content hidden>
+                  <div class="modal-preview"><img src="assets/sample-result.jpg" alt="生成结果预览（示意）"></div>
+                  <div class="modal-info">
+                    <h4 data-modal-name>新北市地圖.png</h4>
+                    <div class="modal-meta">
+                      <div><span>像素尺寸</span><b>3718 × 3530</b></div>
+                      <div><span>耗时</span><b>4.2 s</b></div>
+                      <div><span>已选区域</span><b data-modal-region>新北市</b></div>
+                      <div><span>地图级别</span><b data-modal-level>村里级</b></div>
+                    </div>
+                    <div class="check-row">
+                      <span class="badge ok">单色区域 0</span>
+                      <span class="badge ok">越界像素 0</span>
+                      <span class="badge ok">几何自检通过</span>
+                    </div>
+                    <p class="demo-note" style="margin-top:0">示意预览：实际实现时读取 <b>/output/名称.png</b>，并以服务返回的尺寸、耗时与自检结果填充。</p>
+                    <div class="modal-actions">
+                      <button type="button" class="btn primary" data-act="open-png">打开 PNG</button>
+                      <button type="button" class="btn" data-act="close-modal">继续调整</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="demo-toast" data-toast></div>
+          </div>
+        </div>
+      </div>
+      <p class="demo-note"><b>怎么玩：</b>左侧勾选县市、右侧改级别或数据源，地图实时变化；点右下角「确认并生成地图」，看弹层如何先 loading 再展示结果卡片；「最近操作」会记录最近 3 条改动。</p>
+    </article>
+
+    <!-- ============ 方案 C ============ -->
+    <article class="scheme-panel" data-scheme="C">
+      <div class="brief-grid">
+        <div class="brief-main">
+          <div class="brief-kicker"><span class="dot"></span>方案 C · GUIDED STEPPER</div>
+          <h3>三步走完：选区 → 样式 → 生成</h3>
+          <p>把一次出图拆成三个有名字的步骤，底部固定「上一步 / 下一步」，地图始终留在左侧作为上下文。每一步只出现与该步相关的卡片，最适合第一次使用、教学演示或偶尔出图的场景。</p>
+          <ul class="brief-points">
+            <li>顶部可点击进度条，随时回看或跳步</li>
+            <li>步骤 1：选区卡片 + 地图并排，点哪选哪</li>
+            <li>步骤 2：地图级别做成可识别的三张图形卡</li>
+            <li>步骤 3：确认清单 → 生成 → 结果视图，底部动作随步骤切换</li>
+          </ul>
+        </div>
+        <div class="brief-side">
+          <div class="mini-fact"><span>布局骨架</span><b>步骤条 + 地图舞台 + 步骤卡</b><small>地图始终占左侧约 55%</small></div>
+          <div class="mini-fact"><span>操作路径</span><b>3 步线性流程</b><small>每步 1 个主任务</small></div>
+          <div class="mini-fact"><span>适合</span><b>新手 / 低频用户</b><small>教学、演示、首次出图</small></div>
+          <div class="mini-fact"><span>取舍</span><b>多一次「下一步」</b><small>批量快改不如 A / B</small></div>
+        </div>
+      </div>
+
+      <div class="browser">
+        <div class="browser-bar">
+          <span class="browser-dots"><i></i><i></i><i></i></span>
+          <span class="browser-url">127.0.0.1:8766 · AutoDrawMap · Guided</span>
+          <span class="browser-badge">方案 C · 可交互演示</span>
+        </div>
+        <div class="browser-body">
+          <div class="demo demo-c" id="demoC" data-demo="C" data-scope="county" data-step="1">
+            <header class="c-top">
+              <div class="c-brand"><span class="mark">AM</span>AutoDrawMap</div>
+              <div class="c-steps" role="tablist" aria-label="绘制步骤">
+                <button type="button" class="c-step active" data-act="step" data-v="1"><span class="n">1</span>选择区域</button>
+                <span class="c-step-line"></span>
+                <button type="button" class="c-step" data-act="step" data-v="2"><span class="n">2</span>数据与样式</button>
+                <span class="c-step-line"></span>
+                <button type="button" class="c-step" data-act="step" data-v="3"><span class="n">3</span>生成与导出</button>
+              </div>
+              <div class="c-top-right">
+                <label class="a-mini-field">年代
+                  <select data-act="era">
+                    <option value="custom">自订</option>
+                    <option value="2008">2008</option>
+                    <option value="2012">2012</option>
+                    <option value="2016">2016</option>
+                    <option value="2020">2020</option>
+                    <option value="2024">2024</option>
+                  </select>
+                </label>
+                <label class="a-mini-field">底图
+                  <select data-act="basemap">
+                    <option value="115">115 年</option>
+                    <option value="111">111 年</option>
+                    <option value="108">108 年</option>
+                    <option value="106">106 年</option>
+                    <option value="2012json">2012 JSON</option>
+                  </select>
+                </label>
+              </div>
+            </header>
+
+            <div class="c-body">
+              <div class="c-map-card">
+                <div class="c-map-head"><b data-c-map-title>选区预览 · 点击选择县市</b><span data-c-map-sub>滚轮缩放 · 拖拽平移</span></div>
+                <div class="c-map-stage">
+                  <svg class="map-canvas" data-map="C" aria-label="台湾县市地图"></svg>
+                  <div class="map-tip" data-tip></div>
+                  <div class="c-stage-badge" data-c-stage-badge>当前已选 <b>新北市</b></div>
+                  <div class="c-map-legend" data-legend></div>
+                  <div class="c-map-zoom">
+                    <button type="button" data-zoom="in" title="放大">+</button>
+                    <button type="button" data-zoom="out" title="缩小">−</button>
+                    <button type="button" data-zoom="reset" title="复位">⌂</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="c-side">
+                <div class="c-card">
+                  <div class="c-card-head">
+                    <div>
+                      <span class="eyebrow" data-c-eyebrow>STEP 1 OF 3</span>
+                      <h3 data-c-title>选择要绘制的区域</h3>
+                    </div>
+                    <span class="step-pill" data-c-step-pill>选区</span>
+                  </div>
+                  <p class="lead-sm" data-c-lead>在左侧地图上点选县市，或使用下方清单。清空后将以空白底图输出，不附带任何得票数据。</p>
+
+                  <!-- Step 1 -->
+                  <div class="c-step-pane active" data-c-pane="1">
+                    <div class="c-preset-row">
+                      <button type="button" class="chip-btn" data-act="scope" data-v="county">县市选择</button>
+                      <button type="button" class="chip-btn" data-act="scope" data-v="town">乡镇打印区域</button>
+                      <button type="button" class="chip-btn" data-act="preset" data-v="all">全台 22</button>
+                      <button type="button" class="chip-btn" data-act="preset" data-v="north">北北桃</button>
+                      <button type="button" class="chip-btn" data-act="preset" data-v="clear">清空</button>
+                    </div>
+                    <div class="c-county-grid" data-c-county-grid></div>
+                    <div class="c-sel-box">
+                      <div class="c-sel-title"><span data-c-sel-title>已选县市</span><span data-c-sel-count>1 个</span></div>
+                      <div class="sel-chips" data-chips></div>
+                    </div>
+                    <div class="c-res-meta" style="margin-top:10px">
+                      <div><span>地图级别</span><b data-sum-level>村里级</b></div>
+                      <div><span>数据来源</span><b data-data-state>留空 · 空白底图</b></div>
+                      <div><span>界线</span><b data-line-chip>线宽 1 / 3 / 5 px</b></div>
+                    </div>
+                    <p class="demo-note" style="margin-top:8px" data-c-scope-note>当前为「县市选择」：点击地图任一县市即可选中或取消。</p>
+                    <div class="foot-links" style="margin-top:6px"><button type="button" class="link-btn" data-act="reset">重置为默认示例</button></div>
+                  </div>
+
+                  <!-- Step 2 -->
+                  <div class="c-step-pane c-step2" data-c-pane="2">
+                    <div class="c-section-label">地图级别<small>决定填色与匹配的最小单元</small></div>
+                    <div class="c-level-grid">
+                      <button type="button" class="c-level active" data-act="level-card" data-v="village">
+                        <span class="lv-ico v"></span><b>村里级</b><span>填色到村里，最细</span>
+                      </button>
+                      <button type="button" class="c-level" data-act="level-card" data-v="township">
+                        <span class="lv-ico t"></span><b>乡镇级</b><span>填色到乡镇</span>
+                      </button>
+                      <button type="button" class="c-level" data-act="level-card" data-v="county">
+                        <span class="lv-ico c"></span><b>县市级</b><span>只画外轮廓</span>
+                      </button>
+                    </div>
+
+                    <div class="c-section-label">数据来源<small data-data-state>留空 = 空白底图</small></div>
+                    <textarea rows="2" data-act="data" placeholder="每行一个路径，支持 * 通配符；支持标准得票率表与 2008 / 2012 原始表"></textarea>
+                    <div class="quick-fill">
+                      <button type="button" class="chip-btn" data-act="fill-data">填入 2024 新北示例</button>
+                      <button type="button" class="chip-btn" data-act="clear-data">留空</button>
+                    </div>
+
+                    <div class="c-section-label">比例与名称<small>名称同时作为 PNG 文件名</small></div>
+                    <div class="field-2">
+                      <label class="field"><span>比例尺（米/像素）</span><input type="number" min="0.5" step="1" value="20" data-act="scale"></label>
+                      <label class="field"><span>地图名称</span><input type="text" data-act="name" value="新北市地圖"></label>
+                    </div>
+
+                    <div class="c-section-label">绘制界线<small data-line-chip>惯例 1 / 3 / 5 px</small></div>
+                    <div class="line-grid">
+                      <div class="line-box" data-line-box="village">
+                        <label><input type="checkbox" checked data-act="line" data-line="village">村里界</label>
+                        <select data-act="linew" data-line="village"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+                      </div>
+                      <div class="line-box" data-line-box="town">
+                        <label><input type="checkbox" checked data-act="line" data-line="town">乡镇界</label>
+                        <select data-act="linew" data-line="town"><option>1</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select>
+                      </div>
+                      <div class="line-box" data-line-box="outer">
+                        <label><input type="checkbox" checked data-act="line" data-line="outer">外轮廓</label>
+                        <select data-act="linew" data-line="outer"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option></select>
+                      </div>
+                    </div>
+                    <label class="check-line" style="margin-top:7px"><input type="checkbox" data-act="merge"> 合并所选县市（保留外轮廓，去掉县市间界线）</label>
+
+                    <details class="c-json-toggle">
+                      <summary>查看将要提交的配置 JSON</summary>
+                      <pre data-json></pre>
+                    </details>
+                  </div>
+
+                  <!-- Step 3 -->
+                  <div class="c-step-pane" data-c-pane="3">
+                    <div class="c-loading-box" data-c-loading hidden>
+                      <div class="spinner"></div>
+                      <b>正在绘制地图…</b>
+                      <span>线稿栅格化 · 洪水填充 · 像素自检</span>
+                    </div>
+
+                    <div data-c-review>
+                      <div class="c-review">
+                        <div class="c-review-row"><span>绘制区域</span><div data-c-rev="region"></div></div>
+                        <div class="c-review-row"><span>地图级别</span><div data-c-rev="level"></div></div>
+                        <div class="c-review-row"><span>填充数据</span><div data-c-rev="data"></div></div>
+                        <div class="c-review-row"><span>比例与名称</span><div data-c-rev="scale"></div></div>
+                        <div class="c-review-row"><span>界线设置</span><div data-c-rev="lines"></div></div>
+                        <div class="c-review-row"><span>输出文件</span><div data-c-rev="output"></div></div>
+                      </div>
+                      <div class="c-review-actions">
+                        <button type="button" class="btn primary" data-act="generate">确认并生成地图</button>
+                        <button type="button" class="btn" data-act="copy-json">复制 JSON</button>
+                      </div>
+                      <div class="foot-links" style="margin-top:8px">
+                        <button type="button" class="link-btn" data-act="download-json">下载 JSON</button>
+                        <button type="button" class="link-btn" data-act="step" data-v="2">返回修改</button>
+                      </div>
+                    </div>
+
+                    <div class="c-result-view" data-c-result hidden>
+                      <div class="c-res-head"><span class="ok-ico" style="width:18px;height:18px;border-radius:50%;background:#ecfdf3;color:#067647;display:grid;place-items:center;font-size:10px;font-weight:900">✓</span>地图生成成功<span>2026-12-18 13:06 · 示意</span></div>
+                      <img class="c-res-img" src="assets/sample-result.jpg" alt="生成结果预览（示意）">
+                      <div class="c-res-meta">
+                        <div><span>尺寸</span><b>3718 × 3530</b></div>
+                        <div><span>耗时</span><b>4.2 s</b></div>
+                        <div><span>图斑</span><b>1049</b></div>
+                      </div>
+                      <div class="check-row">
+                        <span class="badge ok">单色区域 0</span>
+                        <span class="badge ok">越界像素 0</span>
+                        <span class="badge ok">自检通过</span>
+                      </div>
+                      <div class="out-path" style="margin-bottom:9px">已保存至 AutoDrawMap/output/<b data-c-res-file>新北市地圖.png</b></div>
+                      <div class="c-review-actions">
+                        <button type="button" class="btn primary" data-act="open-png">打开 PNG</button>
+                        <button type="button" class="btn" data-act="new-map">再做一张</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <footer class="c-foot">
+              <div class="c-foot-sum" data-c-foot-sum></div>
+              <div class="c-foot-actions">
+                <button type="button" class="btn" data-act="c-back" data-c-back>上一步</button>
+                <button type="button" class="btn primary" data-act="c-next" data-c-next>下一步</button>
+              </div>
+            </footer>
+            <div class="map-tip" data-tip></div>
+            <div class="demo-toast" data-toast></div>
+          </div>
+        </div>
+      </div>
+      <p class="demo-note"><b>怎么玩：</b>在「选择区域」点地图或县市胶囊；点底部「下一步」进入「数据与样式」，切地图级别 / 填数据 / 改线宽；再下一步看确认清单，点「确认并生成地图」→ 加载态 → 结果卡；顶部步骤条可随时跳回任一步。</p>
+    </article>
+  </section>
+
+  <!-- ================= 对比与建议 ================= -->
+  <section class="section wrap" id="compare">
+    <div class="section-head">
+      <span class="eyebrow">04 · 对比</span>
+      <h2>怎么选：三套方案横向对比</h2>
+      <p>评分是相对当前页面的设计判断，不是绝对好坏；圆点越多表示该项越有利。A、B、C 分别偏向效率、均衡与引导。</p>
+    </div>
+    <div class="compare-card">
+      <div class="compare-scroll">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th style="width:15%">评估维度</th>
+              <th style="width:28%">方案 A · 地图优先</th>
+              <th class="hl" style="width:28%">方案 B · 卡片控制台</th>
+              <th style="width:29%">方案 C · 三步向导</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>首屏地图占比</td>
+              <td><span class="dots"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span>约 75%<small>地图就是页面本身，浮层叠在上面</small></td>
+              <td class="hl"><span class="dots"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span>约 55%<small>地图卡片居中，左右信息同时可见</small></td>
+              <td><span class="dots t"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span>约 52%<small>左侧地图舞台固定，右侧只放当前步骤</small></td>
+            </tr>
+            <tr>
+              <td>信息层次</td>
+              <td><span class="dots"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span>很强<small>浮层分区 + 抽屉手风琴，主次分明</small></td>
+              <td class="hl"><span class="dots"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span>很强<small>01–04 编号卡片，顺序即操作顺序</small></td>
+              <td><span class="dots t"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span>最强<small>一步一卡，认知负担最低</small></td>
+            </tr>
+            <tr>
+              <td>高频操作效率</td>
+              <td><span class="dots"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span>最高<small>改样式、再生成都在同一抽屉内完成</small></td>
+              <td class="hl"><span class="dots"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span>较高<small>三栏并排，无需开合即可同时改多项</small></td>
+              <td><span class="dots t"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span>一般<small>步骤切换增加点击，批量调整偏慢</small></td>
+            </tr>
+            <tr>
+              <td>上手成本</td>
+              <td><span class="dots"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span>需要一点探索<small>浮层与抽屉折叠需要用户发现</small></td>
+              <td class="hl"><span class="dots"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span>低<small>控件都在固定位置，与原页面最接近</small></td>
+              <td><span class="dots t"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span>最低<small>文案直接告诉用户现在该做什么</small></td>
+            </tr>
+            <tr>
+              <td>结果反馈</td>
+              <td><span class="dots"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span>抽屉内就地翻页<small>不遮挡地图，适合连续出图</small></td>
+              <td class="hl"><span class="dots"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span>聚焦弹层<small>大图预览最突出，关闭即回工作台</small></td>
+              <td><span class="dots t"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span>步骤 3 结果视图<small>生成前后在同一张卡片内切换</small></td>
+            </tr>
+            <tr>
+              <td>窄屏 / 小屏适配</td>
+              <td><span class="dots"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span>需改底部抽屉<small>浮层在 1080px 以下要重新排布</small></td>
+              <td class="hl"><span class="dots"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span>收起左栏即可<small>CSS Grid 断点清晰，改造成本最低</small></td>
+              <td><span class="dots t"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span>天然适合竖排<small>地图在上、步骤卡在下，线性阅读</small></td>
+            </tr>
+            <tr>
+              <td>相对改造成本</td>
+              <td><span class="dots"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span>中<small>需重构顶栏 / 侧栏容器与抽屉状态</small></td>
+              <td class="hl"><span class="dots"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span>中低<small>保留现有 DOM id 与 app.js 主逻辑，主要改结构与样式</small></td>
+              <td><span class="dots t"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span>中<small>需引入步骤状态与分步显隐</small></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="recommend">
+      <div class="rec-card">
+        <span class="eyebrow">推荐落地路径</span>
+        <h3>以方案 B 为默认骨架，吸收 A 的结果抽屉，用 C 做首次引导</h3>
+        <p>
+          方案 B 与原页面结构最接近：左栏县市清单、中间交互地图、右栏配置都能复用现有 <b>app.js</b> 的绑定与 <b>DOM id</b>，主要是把 500px 单栏拆成三栏卡片并重排层级，回归风险最低。
+          高频用户可在顶栏一键切到 <b>方案 A 的紧凑模式</b>；首次访问或从外部链接进入时，用 <b>方案 C 的 3 步气泡/向导</b> 引导完成第一张图即可。
+        </p>
+      </div>
+      <ul class="rec-list">
+        <li><b>先做</b><span>三栏卡片骨架 + 固定主按钮 + 结果弹层（方案 B 主体）</span></li>
+        <li><b>再做</b><span>上下文图例、计数徽章、操作记录，补齐状态反馈</span></li>
+        <li><b>后做</b><span>方案 A 的紧凑布局开关、方案 C 的新手引导与步骤条</span></li>
+        <li><b>别动</b><span>现有接口（<code>/api/generate</code>、<code>/api/mapgeo</code> 等）与绘图管线，只改表现层</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= 规范与落地 ================= -->
+  <section class="section wrap" id="tokens">
+    <div class="section-head">
+      <span class="eyebrow">05 · 规范与落地</span>
+      <h2>可复用的设计语言与实施清单</h2>
+      <p>三套方案共用同一套颜色、圆角与卡片规则，实现时建议先沉淀 CSS 变量和组件类，再切换布局。</p>
+    </div>
+    <div class="token-grid">
+      <div class="token-card">
+        <h4>颜色与语义</h4>
+        <div class="swatches">
+          <div class="swatch"><div class="c" style="background:#2457e6"></div><div class="l"><b>#2457E6</b>主操作 / 选中</div></div>
+          <div class="swatch"><div class="c" style="background:#101828"></div><div class="l"><b>#101828</b>主文字</div></div>
+          <div class="swatch"><div class="c" style="background:#667085"></div><div class="l"><b>#667085</b>次要文字</div></div>
+          <div class="swatch"><div class="c" style="background:#e4e7ec"></div><div class="l"><b>#E4E7EC</b>卡片描边</div></div>
+          <div class="swatch"><div class="c" style="background:#f5f7fa"></div><div class="l"><b>#F5F7FA</b>工作台底色</div></div>
+          <div class="swatch"><div class="c" style="background:#067647"></div><div class="l"><b>#067647</b>成功 / 自检</div></div>
+        </div>
+      </div>
+      <div class="token-card">
+        <h4>卡片与组件规则</h4>
+        <ul class="comp-list">
+          <li>内容卡片圆角 14–16px，1px 描边 + 极轻阴影；浮层 / 弹层可用 18px 与毛玻璃。</li>
+          <li>每张卡片只承担一个任务，标题行放「编号 / 名称 / 当前值徽章」，正文不再重复解释。</li>
+          <li>一屏只保留一个蓝色实心主按钮；次要操作用描边按钮或文字按钮。</li>
+          <li>「已选」统一用胶囊标签 + ×：地图点选、清单勾选、标签移除三处同源。</li>
+          <li>图例随模式切换；空状态 / 加载中 / 成功 / 失败都要有明确视觉反馈。</li>
+        </ul>
+      </div>
+      <div class="token-card">
+        <h4>若要实施：建议顺序</h4>
+        <ol class="steps-list">
+          <li><b>只读备份</b>当前 <code>web/</code> 三个文件，另开分支或新目录试点。</li>
+          <li><b>结构先行</b>按方案 B 重排 <code>index.html</code> 的三栏卡片，保留所有已有 <code>id</code> 与 <code>app.js</code> 绑定。</li>
+          <li><b>补状态层</b>把生成流程改为 loading → 弹层结果 / 错误，并让结果读取真实接口返回。</li>
+          <li><b>视觉收口</b>抽出 CSS 变量与卡片、徽章、胶囊组件，最后做 1080px / 760px 断点。</li>
+          <li><b>回归验证</b>逐项核对县市多选、乡镇 town_filter、年代 / 底图联动、JSON 预览与生成参数。</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span>AutoDrawMap 界面优化提案 · 静态展示页，仅用于方案评审；未修改原项目 <code>web/</code>、<code>autodrawmap/</code> 与 <code>output/</code> 中的任何文件。</span>
+    <span>演示数据：底图轮廓来自本地服务 115 年版 mapgeo 简化；结果缩略图为现有示例产物，仅作占位示意。</span>
+  </div>
+</footer>
+
+<script src="./map-data.js"></script>
+<script src="./proposal.js"></script>
+</body>
+</html>

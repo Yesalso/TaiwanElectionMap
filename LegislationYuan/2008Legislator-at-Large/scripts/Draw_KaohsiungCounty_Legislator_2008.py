@@ -30,7 +30,7 @@
         非 U+FFFD 字元全等」的萬用字元比對還原。
       - 杉林 大愛里為 2009 八八風災後新設，2008 年無此村 → 正確地無資料（白）。
 
-村里界圖資：108 年版（2019/11/21）VILLAGE_MOI_1081121.shp（.dbf 為 UTF-8）。
+村里界圖資：`D:/Windows/TaiwanElection/Base_JSON/有效/twvillage2012.json`（修復後 2012 村里界，8,051 筆）。
     圖資「高雄市」為 2010 合併後之「大高雄市」（38 區），本圖僅取舊高雄縣 27 鄉鎮市區。
     2008 與 108 版圖資之間有少數里被裁併/改名，這些里以無資料處理（不填色），
     但照常繪製村里界 1px。
@@ -77,6 +77,7 @@ import os
 import sys
 import math
 import warnings
+import json
 from io import BytesIO
 
 import numpy as np
@@ -84,7 +85,7 @@ import pandas as pd
 import geopandas as gpd
 import xlrd
 from shapely.ops import unary_union
-from shapely.geometry import Polygon, MultiPolygon
+from shapely.geometry import Polygon, MultiPolygon, shape
 from PIL import Image, ImageDraw
 from skimage.morphology import thin
 from scipy import ndimage
@@ -99,19 +100,18 @@ warnings.filterwarnings("ignore")
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
-# 共用模組（洪水填充 / 自檢 / 文字正規化）：2024Precident/scripts/20
-_NAT_DIR = r"D:\Windows\TaiwanElection\Precident\2024Precident\scripts\20"
+# 共用模組（洪水填充 / 自檢 / 文字正規化）：2024Precident/scripts
+_NAT_DIR = r"D:\Windows\TaiwanElection\Precident\2024Precident\scripts"
 if _NAT_DIR not in sys.path:
     sys.path.insert(0, _NAT_DIR)
-import Draw_National_President_2024 as nat
+import President2024_Common as nat
 
 # ===================== 配置 =====================
 # 2008 高雄縣立委選舉資料（4 選區）
 VOTE_XLS = r"D:\Windows\TaiwanElection\LegislationYuan\2008Legislator-at-Large\Data\区域\p07_T1_312.xls"
 
-# 108 年版村里界（UTF-8 編碼）
-shp_path = r"D:\Windows\Documents\村里界歷史圖資_111\108\VILLAGE_MOI_1081121.shp"
-encoding = "UTF-8"
+# 2012 村里界（修復後有效版）—— 唯一底圖來源
+BASE_JSON = r"D:\Windows\TaiwanElection\Base_JSON\有效\twvillage2012.json"
 TARGET_CRS = "EPSG:3826"
 
 OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(SCRIPT_DIR)), "maps")
@@ -236,6 +236,24 @@ SAVE_LAYER = False
 os.makedirs(OUT_DIR, exist_ok=True)
 
 
+def load_village_geojson(path):
+    """用 json 模組讀取村里界 GeoJSON，避開 pyogrio 對中文資料夾路徑的失敗。"""
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    rows, geoms = [], []
+    for ft in data.get("features", []):
+        props = dict(ft.get("properties") or {})
+        geom = shape(ft["geometry"]) if ft.get("geometry") else None
+        if geom is None or geom.is_empty:
+            continue
+        rows.append(props)
+        geoms.append(geom)
+    gdf = gpd.GeoDataFrame(rows, geometry=geoms, crs="EPSG:4326")
+    return gdf.rename(columns={
+        "county": "COUNTYNAME", "town": "TOWNNAME", "village": "VILLNAME",
+    })
+
+
 # ===================== 讀取 2008 立委選舉 xls =====================
 def load_legislator_vote_data(xls_path):
     """解析 p07_T1_312.xls（4 個選區工作表），回傳：
@@ -313,8 +331,10 @@ def main():
     vote_by_vill = load_legislator_vote_data(VOTE_XLS)
     print(f"  立委選舉村里記錄 : {len(vote_by_vill)} 筆")
 
-    # ---- 讀 SHP ----
-    gdf_all = gpd.read_file(shp_path, encoding=encoding)
+    # ---- 讀 2012 村里界 JSON（有效版） ----
+    gdf_all = load_village_geojson(BASE_JSON)
+    gdf_all["VILLNAME"] = gdf_all["VILLNAME"].replace(
+        {"NULL": "", "nan": "", "None": ""})
     if gdf_all.crs is None:
         gdf_all.crs = "EPSG:4326"
     gdf_all = gdf_all.to_crs(TARGET_CRS)
@@ -328,7 +348,7 @@ def main():
     gdf_all["geometry"] = gdf_all.geometry.buffer(0)
     gdf_all = gdf_all[~gdf_all.geometry.isna() & ~gdf_all.geometry.is_empty].copy()
     gdf_all = gdf_all.reset_index(drop=True)
-    print(f"  SHP 舊高雄縣 27 鄉鎮市區要素 : {len(gdf_all)}")
+    print(f"  JSON 舊高雄縣 27 鄉鎮市區要素 : {len(gdf_all)}")
 
     # 無村里名圖斑整筆不畫（港區/航道水域）
     if DROP_NAN_COUNTIES:

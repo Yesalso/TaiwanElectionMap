@@ -1,0 +1,31 @@
+{
+  "name": "2024 立委不分區政黨票 新北市村里圖",
+  "data": {
+    "paths": [
+      "../../LegislationYuan/2024Legislator-at-Large/data/2024新北市_得票率.xlsx"
+    ],
+    "sheet": "各里彙總",
+    "level": "village",
+    "county_filter": "新北市",
+    "palette_file": "../../LegislationYuan/color.txt"
+  },
+  "basemap": {
+    "shp_path": "../../SHP&JSON/coast111_115/out/VILLAGE_MOI_1111118_coast2026.shp",
+    "encoding": "UTF-8",
+    "county": "新北市"
+  },
+  "render": {
+    "output_path": "../output/new_taipei_2024_atlarge.png",
+    "report_path": "../output/new_taipei_2024_atlarge_report.md",
+    "meters_per_pixel": 20.0,
+    "max_pixels": 12500,
+    "padding_frac": 0.008,
+    "lines": {
+      "village_width": 1,
+      "township_width": 3,
+      "outer_width": 5,
+      "color": "#000000",
+      "background": "#FFFFFF"
+    }
+  }
+}

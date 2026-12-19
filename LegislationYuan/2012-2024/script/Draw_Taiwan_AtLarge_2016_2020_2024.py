@@ -8,9 +8,11 @@
 金門連江附圖版面／線稿分層渲染／洪水填充／全套自檢）。本腳本只做「換屆差異」：
 
 1. 底圖改為**逐年 SHP**（官方村里界歷史圖資，取代 2012 的 JSON 底圖＋金馬拼接）：
-   - 2016 → 民國106年（1070205，.dbf=cp950/Big5，_read_shp_base 自動試編碼）
-   - 2020 → 民國108年（1081121，UTF-8）
-   - 2024 → 民國111年（1111118，UTF-8；亦為跨縣市重疊仲裁的權威圖資）
+   - 2016 → 民國106年（1070205，已套用 2026 海岸線：coast106_115）
+   - 2020 → 民國108年（1081121，已套用 2026 海岸線：coast108_115）
+   - 2024 → 民國111年（1111118，已套用 2026 海岸線：coast111_115）
+   三份新 SHP 皆為 UTF-8／EPSG:4326，欄位與原官方版一致（VILLCODE 保留），
+   存放於 `SHP&JSON/coast{106,108,111}_115/out/*_coast2026.shp`。
    三版 SHP 村里完整（含烏坵鄉、龜山島、離島礁石），2012 版的
    replace_counties_from_shp／supplement_missing_towns／add_gueishan_island 補漏
    一律不再需要；跨縣市重疊仲裁（resolve_cross_county_overlaps）照舊。
@@ -25,7 +27,7 @@
 2. 得票資料皆為中選會原始表（每縣市一檔），三屆同一解析器（依副檔名分派
    xlrd／openpyxl）：
    - 2016／2020：data/不分区2016、data/不分区2020 的 .xls（檔名簡體，工作表名傳統）。
-   - 2024：data/不分区2024 的 .xlsx —— **檔名為 Big5→GBK 亂碼**（ぃだ跋ミ〆…），
+   - 2024：data/不分区24/不分区24 的 .xlsx —— **檔名為 Big5→GBK 亂碼**（ぃだ跋ミ〆…），
      但**工作表名與內容完好**（雲林縣…），縣市一律從工作表名解析。
      政黨名取儲存格「(序號)\\n黨名」**最後一行**；2020 數字含千分位逗號須先清；
      同一村里多投票所逐列累加，得票率＝得票數÷有效票數A。
@@ -105,18 +107,20 @@ nat = base.nat
 # ===================== 配置 =====================
 TARGET_CRS = base.TARGET_CRS
 
-# 逐年底圖（官方村里界歷史圖資；編碼由 base._read_shp_base 自動嘗試 utf-8/cp950）
+# 逐年底圖（官方村里界歷史圖資 + 2026 海岸線改造版；UTF-8／EPSG:4326）
+# 2026-12-09 起改用 SHP&JSON/coast{106,108,111}_115/out 的 *_coast2026.shp
 YEAR_SHP = {
-    2016: r"D:\Windows\Documents\村里界歷史圖資_111\村里界歷史圖資_106\村里界歷史圖資_106\VILLAGE_MOI_1070205.shp",
-    2020: r"D:\Windows\Documents\村里界歷史圖資_111\108\VILLAGE_MOI_1081121.shp",
-    2024: r"D:\Windows\Documents\村里界歷史圖資_111\村里界歷史圖資_111\VILLAGE_MOI_1111118.shp",
+    2016: r"D:\Windows\TaiwanElection\SHP&JSON\coast106_115\out\VILLAGE_MOI_1070205_coast2026.shp",
+    2020: r"D:\Windows\TaiwanElection\SHP&JSON\coast108_115\out\VILLAGE_MOI_1081121_coast2026.shp",
+    2024: r"D:\Windows\TaiwanElection\SHP&JSON\coast111_115\out\VILLAGE_MOI_1111118_coast2026.shp",
 }
 
 # 逐年得票資料（中選會原始表：2016/2020 為 .xls；2024 為 .xlsx、檔名亂碼但內容完好）
 YEAR_DATA_GLOB = {
     2016: os.path.join(PROJECT_DIR, "data", "不分区2016", "*.xls"),
     2020: os.path.join(PROJECT_DIR, "data", "不分区2020", "*.xls"),
-    2024: os.path.join(PROJECT_DIR, "data", "不分区2024", "**", "*.xlsx"),
+    # 2026-12-09 修正：資料實際放在 data/不分区24/不分区24（原寫 不分区2024 已不存在）
+    2024: os.path.join(PROJECT_DIR, "data", "不分区24", "**", "*.xlsx"),
 }
 
 # 色階表（同 2012 版：LegislationYuan/color.txt）
@@ -184,7 +188,25 @@ def write_audit_section(year, section, lines):
 
     既有文檔按「## 」節標題切分保留其餘節；節順序依 AUDIT_SECTIONS。
     節內小節一律用「### 」以下層級，不得出現「## 」。
+    2026-12-09：base.write_missing_report 的標頭寫死 2012 JSON／2012 資料，
+    此處僅對村里版欄位改寫成實際底圖與逐年資料路徑（不影響其餘章節）。
     """
+    if section == "村里版稽核":
+        _lines = []
+        for _ln in lines:
+            _s = str(_ln)
+            if _s.startswith("- 底圖：") and "twvillage2012.json" in _s:
+                _tail = _s[_s.find(" → 本圖"):] if " → 本圖" in _s else ""
+                _coast_dir = os.path.basename(
+                    os.path.dirname(os.path.dirname(YEAR_SHP[year])))
+                _s = (f"- 底圖：`{os.path.basename(YEAR_SHP[year])}`"
+                      f"（村里界＋2026 海岸線，SHP&JSON/{_coast_dir}/out）{_tail}")
+            elif _s.startswith("- 得票資料：") and "data/2012不分区" in _s:
+                _tail = _s[_s.find("→ "):] if "→ " in _s else ""
+                _s = (f"- 得票資料：`{YEAR_DATA_GLOB[year]}`"
+                      f"（中選會原始表）{_tail}")
+            _lines.append(_s)
+        lines = _lines
     path = audit_report_path(year)
     sections = {}
     if os.path.exists(path):
@@ -725,11 +747,21 @@ MILITARY_VILLAGE_REATTACH = {
     "64000190S01": ("高雄市", "岡山區", "軍事用地"),
 }
 
+# 2026-12-09 使用者指定：臺中港兩塊「未編定村里」得票率沿用相鄰村里（同色）。
+# 三份 coast2026 SHP 皆含此二碼，VILLNAME 為空、NOTE＝未編定村里，原被
+# drop_nan_village_parts 當港區碎塊剔除。改掛成指定村里的名字 → 比對到同一筆
+# 得票資料 → 填色與該村里完全相同（與 2008 版「台中港海域視同草湳里」同例）。
+VILLAGE_COLOR_ALIAS_REATTACH = {
+    "66000250S01": ("臺中市", "龍井區", "麗水里"),   # 龍井區港區 → 麗水里
+    "66000140S01": ("臺中市", "梧棲區", "草湳里"),   # 梧棲區港區 → 草湳里
+}
+ALL_UNNAMED_REATTACH = {**MILITARY_VILLAGE_REATTACH, **VILLAGE_COLOR_ALIAS_REATTACH}
+
 
 def reattach_military_villages(gdf, year=None, path=None):
-    """把兩塊「未編定村里」軍事用地圖斑按 VILLCODE 併回底圖（改當一般村里）。
+    """把「未編定村里」圖斑按 VILLCODE 併回底圖（軍用地改當一般村里／港區沿用村里色）。
 
-    執行時機：`load_year_base()` 讀完 `base._read_shp_base()`（此時兩塊已被
+    執行時機：`load_year_base()` 讀完 `base._read_shp_base()`（此時這些圖斑已被
     drop_nan_village_parts 剔除）之後、`add_old_county` 之前 —— 併回的圖斑
     會照常取得 OLD_COUNTY，並參與後續的跨縣市重疊仲裁／遠島清理／比對。
     只新增 COUNTYNAME/TOWNNAME/VILLNAME 三個欄位值（同 2008 版教訓 #6），
@@ -746,23 +778,26 @@ def reattach_military_villages(gdf, year=None, path=None):
             err = e
     if raw is None:
         raise err
-    raw = raw[raw["VILLCODE"].isin(MILITARY_VILLAGE_REATTACH)].copy()
+    raw = raw[raw["VILLCODE"].isin(ALL_UNNAMED_REATTACH)].copy()
     if raw.crs is None:
         raw = raw.set_crs("EPSG:4326")
     raw = raw.to_crs(base.TARGET_CRS)
     raw["geometry"] = raw.geometry.buffer(0)
     raw = raw[~raw.geometry.isna() & ~raw.geometry.is_empty]
     if not len(raw):
-        print(f"  軍事用地併回（{year}）：SHP 中找不到 "
-              f"{sorted(MILITARY_VILLAGE_REATTACH)}，無需併回")
+        print(f"  未編定村里併回（{year}）：SHP 中找不到 "
+              f"{sorted(ALL_UNNAMED_REATTACH)}，無需併回")
         return gdf
     raw["COUNTYNAME"] = raw["VILLCODE"].map(
-        lambda v: MILITARY_VILLAGE_REATTACH[v][0])
+        lambda v: ALL_UNNAMED_REATTACH[v][0])
     raw["TOWNNAME"] = raw["VILLCODE"].map(
-        lambda v: MILITARY_VILLAGE_REATTACH[v][1])
+        lambda v: ALL_UNNAMED_REATTACH[v][1])
     raw["VILLNAME"] = raw["VILLCODE"].map(
-        lambda v: MILITARY_VILLAGE_REATTACH[v][2])
-    print(f"  軍事用地併回（{year}）：{len(raw)} 塊「未編定村里」改當一般村里 → "
+        lambda v: ALL_UNNAMED_REATTACH[v][2])
+    n_mil = int(raw["VILLCODE"].isin(MILITARY_VILLAGE_REATTACH).sum())
+    n_alias = len(raw) - n_mil
+    print(f"  未編定村里併回（{year}）：{n_mil} 塊軍事用地改當一般村里、"
+          f"{n_alias} 塊港區沿用村里得票率 → "
           + "、".join(f"{r['COUNTYNAME']}{r['TOWNNAME']}{r['VILLNAME']}"
                       f"（{r['VILLCODE']}，{r.geometry.area / 1e6:.2f} km²）"
                       for _, r in raw.iterrows()))
@@ -780,7 +815,7 @@ def load_year_base(year, test_only=False):
     確保診斷量到的幾何與正式出圖完全相同。
     """
     gdf = base._read_shp_base(YEAR_SHP[year])
-    # 軍事用地「改當一般村里」（2026-11-14）：清泉崗／岡山兩塊「未編定村里」
+    # 「未編定村里」併回（2026-11-14 軍事用地＋2026-12-09 臺中港村里色別名）：
     # 被 drop_nan_village_parts 剔除 → 按 VILLCODE 併回（識別方式同 Township 版）
     gdf = reattach_military_villages(gdf, year, YEAR_SHP[year])
     # MOI 罕見字標記：剝除村名中的字面方括號（灰[瑤]里 → 灰瑤里），與資料側對位

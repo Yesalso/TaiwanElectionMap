@@ -21,6 +21,9 @@
       臺北縣還原一律不用）。
 3. **嘉義市**：**去掉 pre2010 拼接**（使用者指定），直接使用 twvillage2012.json
     的嘉義市村里層（2012 選舉與 2012 圖資同年，村名本就一致）。
+4. **底圖改用「有效」版**（2026-12-09 使用者指定）：`Base_JSON/有效/twvillage2012.json`
+    （8,050 筆，已移除清水區(海)台中港）。**臺中港海域**比照 2008 版規則，
+    `VILLNAME=台中港` 的圖斑改掛「梧棲區草湳里」並沿用草湳里得票率，不當海域剔除。
 
 其餘一切沿用 2008 版：
     金門／連江 → 106 年村里界（1070205）拼接；烏坵鄉由 111 年 SHP 補漏；
@@ -122,7 +125,7 @@ FILENAME_COUNTY_RE = re.compile(r"[（(](.+?)[）)]\s*$")
 TOWN_ALIAS_BY_SRC = {}
 
 # 底圖：全臺 2012 村里界（嘉義市不再拼接 pre2010，直接使用同一份 JSON）
-MAP_JSON = os.path.join(ROOT_DIR, "Base_JSON", "twvillage2012.json")
+MAP_JSON = os.path.join(ROOT_DIR, "Base_JSON", "有效", "twvillage2012.json")
 # 跨縣市重疊仲裁用的權威縣市範圍（民國111年村里界，拓撲無重疊）
 SHP_COUNTY = os.path.join(r"D:\Windows\Documents\村里界歷史圖資_111",
                           "村里界歷史圖資_111", "VILLAGE_MOI_1111118.shp")
@@ -241,6 +244,16 @@ DPI = nat.DPI
 PX2PT = 72.0 / DPI
 NO_DATA_COLOR = nat.NO_DATA_COLOR
 SAVE_LAYER = False
+
+# 2026-12-09 使用者指定：新竹市北區「古賢里」objectid_1=4264（5.16 km²）實為軍事基地，
+# 底圖雖然標成古賢里（objectid_1=4265 才是一般古賢里，1.02 km²），但不得沿用
+# 古賢里得票率填色 → 比照臺中清泉崗軍事基地「留白」處理。用 objectid_1 精準鎖定，
+# 在底圖載入時把村里名改成資料側不存在的標記名，讓它比對不到而留白；
+# 標記名刻意不含「古賢」，避免萬用字元／模糊比對又配回真正的古賢里。
+MILITARY_BLANK_VILLNAME = "軍事用地（示意）"
+MILITARY_BLANK_MARKERS = {
+    ("新竹市", "4264"),     # (縣市, objectid_1)
+}
 
 # 平票規則（規格同 Precident/平票斜線紋_通用程式碼片段.txt）：
 # 某村里第 1 名與第 2 名得票率差 ≤ TIE_RATE_EPS（或同至小數 3 位、或得票數相同）
@@ -647,16 +660,17 @@ def replace_counties_from_shp(gdf, counties=KINMEN_MATSU, path=SHP_106):
     return out
 
 
-def load_shp_base(path=SHP_106):
-    """以村里界 SHP（106 年／1070205）直接作全臺底圖 —— 鄉鎮市區版使用。
+def load_shp_base(path=SHP_106, label="106 年村里界（1070205）"):
+    """以村里界 SHP 直接作全臺底圖 —— 鄉鎮市區／縣市版使用。
 
     - 保留「無村里名」圖斑：多為離島礁石，鄉鎮層 dissolve 仍需要它撐面積（全數保留）
     - 縣市名對齊得票資料：桃園市（2014 升格）→ 桃園縣
+    - 2012 版可傳入 coast2026 底圖（2016-2024 版同一張），以 label 標示來源
     """
     g = _read_shp_base(path)
     count_islet_parts(g)            # 只統計、不剔除：島礁圖斑全部保留（含無名礁石）
     g["COUNTYNAME"] = g["COUNTYNAME"].replace({"桃園市": "桃園縣"})
-    print(f"  底圖：106 年村里界（1070205）→ {len(g)} 個村里圖斑、"
+    print(f"  底圖：{label} → {len(g)} 個村里圖斑、"
           f"{g.groupby(['COUNTYNAME', 'TOWNNAME']).ngroups} 個鄉鎮市區")
     return g
 
@@ -792,7 +806,18 @@ def load_base_map(path=MAP_JSON):
     欄位 county/town/village（小寫）正規化為 COUNTYNAME/TOWNNAME/VILLNAME；
     檔案無內建 CRS → 視為 EPSG:4326 再投影 EPSG:3826（同 Base_JSON/draw_json_map.py）。
     """
-    gdf = _norm_geo_columns(gpd.read_file(path), path)
+    raw_gdf = gpd.read_file(path)
+    gdf = _norm_geo_columns(raw_gdf, path)
+    # 2026-12-09：軍事基地圖斑強制留白——objectid_1 在 replace_counties_from_shp
+    # 會被裁掉，故在欄位裁剪前先改名。只對 (縣市, objectid_1) 命中者生效。
+    if "objectid_1" in gdf.columns:
+        for county, oid in MILITARY_BLANK_MARKERS:
+            m = (gdf["COUNTYNAME"].astype(str).str.strip() == county) \
+                & (gdf["objectid_1"].astype(str).str.strip() == oid)
+            if int(m.sum()):
+                print(f"  軍事基地強制留白：{county} objectid_1={oid} {int(m.sum())} 筆"
+                      f"（{gdf.loc[m, 'VILLNAME'].iloc[0]} → {MILITARY_BLANK_VILLNAME}）")
+                gdf.loc[m, "VILLNAME"] = MILITARY_BLANK_VILLNAME
     if gdf.crs is None:
         gdf.crs = "EPSG:4326"
     gdf = gdf.to_crs(TARGET_CRS)
@@ -806,6 +831,17 @@ def load_base_map(path=MAP_JSON):
 
     # 海域圖斑（鄉鎮名帶「(海)」）一律剔除；無村里名者依 NAN_KEEP_COUNTIES 規則處理
     gdf["VILLNAME"] = gdf["VILLNAME"].replace({"NULL": "", "nan": "", "None": ""})
+
+    # 2026-12-09 使用者指定（與 2008 版同規則）：臺中港海域視同「梧棲區草湳里」——
+    # 有效版 JSON 以 VILLNAME=台中港 標示港區海域圖斑（TOWNNAME=梧棲區(海)），
+    # 原流程會隨海域圖斑一併剔除，這裡改掛到草湳里，使其沿用草湳里得票率填色。
+    port = (gdf["COUNTYNAME"].eq("臺中市")
+            & gdf["VILLNAME"].eq("台中港"))
+    if int(port.sum()):
+        print(f"  臺中港海域視同草湳里：{int(port.sum())} 筆（梧棲區(海) → 梧棲區草湳里）")
+        gdf.loc[port, "TOWNNAME"] = "梧棲區"
+        gdf.loc[port, "VILLNAME"] = "草湳里"
+
     sea = gdf["TOWNNAME"].str.contains(r"[（(]海[）)]", regex=True, na=False)
     if int(sea.sum()):
         print(f"  剔除海域圖斑：{int(sea.sum())} 筆")

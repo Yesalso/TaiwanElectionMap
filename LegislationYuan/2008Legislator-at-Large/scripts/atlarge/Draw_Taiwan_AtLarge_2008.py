@@ -11,22 +11,32 @@
        得票數（各村得票率相同；僅影響全國總計，不影響配色）。
     得票率 = 該政黨得票數 ÷ 有效票數A × 100。
 
-底圖（沿用本目錄五支分區腳本的底圖規則，金馬另行拼接）：
-    臺北市…高雄市等 **20 個縣市** → Base_JSON/twvillage2012.json
-        （民國101年村里界；欄位 county/town/village 小寫 → 正規化為
-          COUNTYNAME/TOWNNAME/VILLNAME；無內建 CRS → 視為 EPSG:4326 再投影 3826）
-    **金門縣／連江縣** → `VILLAGE_MOI_1070205.shp`（民國106年村里界，全臺同一套圖資）
-        （2012 json 的金馬村里層偏粗：連江僅 21 個有名村里、其餘無名圖斑剔除後
-          島形殘缺，且整份缺烏坵鄉；106 年版村里完整並含烏坵鄉，故金馬改用它拼接）
-    **嘉義市** → Base_JSON/twVillage_pre2010.geo.json（民國99年前村里界，108 里）
-        （與 Draw_YCT4 相同做法：外緣與東/西區區界仍用 2012，只有村里細分線換 pre2010；
+底圖（2026-12-09 使用者指定：以修復後 `Base_JSON/有效/twvillage2012.json` 為唯一權威底圖）：
+    全臺村里界 → `Base_JSON/有效/twvillage2012.json`（修復後 2012 村里界，8,051 筆）
+        （欄位 county/town/village 小寫 → 正規化為 COUNTYNAME/TOWNNAME/VILLNAME；
+          無內建 CRS → 視為 EPSG:4326 再投影 3826）。
+    **不再以 106／108／111 年村里界 SHP 作全臺底圖**；跨縣市重疊也不再以 111
+      SHP 仲裁，其餘 20 縣市圖形一律以有效版 JSON 為準。SHP 僅作以下拼接補漏
+      （**與 2012 版完全相同**）：
+      **① 金門／連江**（2026-12-10 使用者指定：改回 2012 版作法）——
+      兩縣整層換成 106 年村里界（1070205）（`replace_counties_from_shp`），
+      故東引、亮島與無名礁石（金門 11 塊、連江 134 塊）都與 2012 版同一套圖資，
+      金馬附圖的大小、位置、島礁數量也與 2012 版一致；烏坵鄉由 111 年村里界
+      補入（`supplement_missing_towns`）。
+      **② 宜蘭縣頭城鎮龜山里之龜山島**（2026-12-10 使用者指定）——
+      JSON 的龜山里只有本島沿岸部分，缺外海約 9 km 的龜山島（2008 有投票資料）；
+      與 2012 版同法，由 106 年村里界 SHP 只補該島離岸部件後併回底圖，
+      使龜山島有村里圖斑可比對、填色（見 `add_gueishan_island`）。
+    **嘉義市**（唯一保留的非 SHP 村里細分層）→ Base_JSON/twVillage_pre2010.geo.json（108 里）
+        （與 Draw_YCT4 相同做法：外緣與東/西區區界仍用有效版 2012 JSON，
+          只有村里細分線換 pre2010，以對應 2008 年的村里資料；
           逐里裁剪到 2012 市界內 → 市界補塊 → 按 2012 區界硬切 → 區內貼合，
           使市側聯集恰等於 2012 市界；村名以 CITY_VILL_REPAIR 對齊 2008 用字）
-    **宜蘭縣頭城鎮龜山里之龜山島**（2026-11-03 補漏）→ 106 年村里界 SHP（SHP_106）：
-        2012 json 的龜山里只有本島沿岸部分，缺外海約 11 km 的龜山島
-        （有村里編制、2008 有投票資料；106 年版龜山里為 本島沿岸＋龜山島 MultiPolygon，
-          只取距宜蘭本體 >2 km 的部件補入，見 add_gueishan_island）。
-        加 `--gueishan` 可先輸出「龜山島補漏測試圖」（宜蘭一帶＋龜山島高亮）供核對。
+    **臺中港**（2026-12-09 使用者指定，沿用 Draw_2026_Village_VoteRate_Map.py 的
+      `HARBOR_INHERIT_VILL`）：以 2026 海岸線 SHP 兩塊港區圖斑**畫出來**，依原編
+      鄉鎮分屬**梧棲區草湳里**（66000140S01，3.19 km²）與**龍井區麗水里**
+      （66000250S01；JSON 麗水里本體已涵蓋），各自繼承該村里得票率填色，
+      不再當海域圖斑剔除或整筆留白。
     縣市界依 **2008 年行政區**還原（2010 五都升格前的 25 個縣市）：
         臺中市／臺中縣、臺南市／臺南縣、高雄市／高雄縣 以鄉鎮市區切分，
         新北市（2010 前為臺北縣）以 2008 名繪製。
@@ -37,8 +47,8 @@
     「連江框在上、金門框在下、右緣對齊」的堆疊式。
     放大倍率以 `ISLAND_SCALE`（1.6×）為上限，**並自動往下降**直到兩個框都不壓到
     其他縣市（本島／澎湖，淨空 250m）——連江含東引與 134 塊無名礁石，實際範圍達
-    60.4×49.1 km，1.6 倍時寬 96.6 km 會蓋到臺灣西北海岸，故實際輸出為 **1.50×**
-    （連江 90.6×73.7 km、金門框 68.0×28.4 km）。
+    60.4×49.1 km；1.6 倍時 96.6×78.6 km 仍落在左上角空白海域（不像舊版會蓋到
+    臺灣西北海岸），故實際輸出為 **1.60×**（連江 96.6×78.6 km、金門框 59.9×27.5 km）。
     1:1 時離島在全島圖上只有幾十像素、框內大片留白看不清；附圖比例尺與主圖不同屬
     正常製圖慣例（附圖＝局部放大），**主圖比例尺不變、圖不會變小**。
     金門附圖剔除距主島群過遠的島嶼部件（東碇島等，`KM_ISLET_FAR_KM`＝26 km，
@@ -103,6 +113,8 @@
     2008 政黨票實測有 15 個村里第 1、2 名同票（皆為 中國國民黨＝民主進步黨）。
 
 村里名比對（沿革 → 合併 → 字元 → 模糊）：
+    ⓪ 別名（2026-12-09 使用者指定）：嘉義市東區 **志航里／希康里** 沿用
+       **東川里** 得票率（pre2010 村里層有這兩里、2008 得票資料無，故以東川里代入）。
     ⓪ 村里沿革合併（village_lineage_north4 北北基宜、village_lineage_tcm4 桃竹苗）：
        2012 圖資有、2008 尚未設立的里
        → 併入 2008 年母里（同底色、其間不畫村界線）。＝分區腳本「沿革合併」的作法
@@ -140,6 +152,7 @@ import math
 import time
 import glob
 import itertools
+import json
 import warnings
 
 import numpy as np
@@ -147,7 +160,7 @@ import pandas as pd
 import geopandas as gpd
 import xlrd
 from shapely.ops import unary_union, linemerge
-from shapely.geometry import Polygon, MultiPolygon, Point, LineString, MultiLineString
+from shapely.geometry import Polygon, MultiPolygon, Point, LineString, MultiLineString, shape
 from PIL import Image, ImageDraw
 from skimage.morphology import thin
 from scipy import ndimage
@@ -225,7 +238,7 @@ FILENAME_COUNTY = {
 TOWN_ALIAS_BY_SRC = {}
 
 # 底圖：全臺 2012 村里界 + 嘉義市改用 pre2010 村里層（同 Draw_YCT4）
-MAP_JSON = os.path.join(ROOT_DIR, "Base_JSON", "twvillage2012.json")
+MAP_JSON = os.path.join(ROOT_DIR, "Base_JSON", "有效", "twvillage2012.json")
 # 跨縣市重疊仲裁用的權威縣市範圍（民國111年村里界，拓撲無重疊）
 SHP_COUNTY = os.path.join(r"D:\Windows\Documents\村里界歷史圖資_111",
                           "村里界歷史圖資_111", "VILLAGE_MOI_1111118.shp")
@@ -233,6 +246,24 @@ SHP_COUNTY = os.path.join(r"D:\Windows\Documents\村里界歷史圖資_111",
 SHP_106 = os.path.join(r"D:\Windows\Documents\村里界歷史圖資_111",
                        "村里界歷史圖資_106", "村里界歷史圖資_106",
                        "VILLAGE_MOI_1070205.shp")
+# 臺中港港區圖斑（2026 海岸線 SHP）：`load_json_base` 會把 JSON 標成「梧棲區(海)」
+# 的港區海域圖斑當海域剔除，村里／鄉鎮／縣市版改用此檔的兩塊港區補回
+# （與 2016–2024 版同一套圖資，VILLCODE 一致）：
+#   66000140S01 臺中市梧棲區（約 3.19 km²，離岸港區）
+#   66000250S01 臺中市龍井區（約 0.17 km²，與龍井本體相連）
+PORT_SHP = os.path.join(r"D:\Windows\TaiwanElection\SHP&JSON", "coast111_115",
+                        "out", "VILLAGE_MOI_1111118_coast2026.shp")
+TAICHUNG_PORT_BLOCKS = ("66000140S01", "66000250S01")
+# 村里版港區「代理村里」（沿用 Mayors/2026NineInOne/script/
+# Draw_2026_Village_VoteRate_Map.py 的 HARBOR_INHERIT_VILL）：
+# 港區圖斑本身無得票，補「空間最近、有村里名」的代理村里名，
+# 走正常比對命中該村里得票列 → 填色與該村里完全相同：
+#   66000140S01 梧棲港區 → 梧棲區草湳里
+#   66000250S01 龍井港區 → 龍井區麗水里
+HARBOR_INHERIT_VILL = {
+    "66000140S01": "草湳里",
+    "66000250S01": "麗水里",
+}
 KINMEN_MATSU = ("金門縣", "連江縣")
 # 「村里名為 NaN」的圖斑：這些縣市保留（多為離島礁石或跨島里的多邊形部件），
 # 其餘縣市一律剔除（多為港區/水域等無意義碎塊）
@@ -281,7 +312,7 @@ KM_BOX_GAP_FRAC = 0.05                    # 金門框內留白（佔金門內容
                                           #     烏坵框貼右下，互不重疊；版面測試圖同款）
 
 # 2012 底圖缺漏的村里（由 106 年村里界 SHP 補）：宜蘭縣頭城鎮龜山里之**龜山島**
-#   twvillage2012.json 的「頭城鎮龜山里」只有本島沿岸部分，缺外海約 11 km 的龜山島
+#   twvillage2012.json 的「頭城鎮龜山里」只有本島沿岸部分，缺外海約 9 km 的龜山島
 #   （106 年＝1070205 村里界的龜山里為 MultiPolygon：本島沿岸＋龜山島，
 #     與 2020/2024 總統北四縣市腳本「龜山島有村里編制、須保留」同一認定）。
 GUEISHAN_KEY = ("宜蘭縣", "頭城鎮", "龜山里")
@@ -343,6 +374,16 @@ DPI = nat.DPI
 PX2PT = 72.0 / DPI
 NO_DATA_COLOR = nat.NO_DATA_COLOR
 SAVE_LAYER = False
+
+# 2026-12-09 使用者指定：新竹市北區「古賢里」objectid_1=4264（5.16 km²）實為軍事基地，
+# 底圖雖然標成古賢里（objectid_1=4265 才是一般古賢里，1.02 km²），但不得沿用
+# 古賢里得票率填色 → 比照臺中清泉崗軍事基地「留白」處理。用 objectid_1 精準鎖定，
+# 在底圖載入時把村里名改成資料側不存在的標記名，讓它比對不到而留白；
+# 標記名刻意不含「古賢」，避免萬用字元／模糊比對又配回真正的古賢里。
+MILITARY_BLANK_VILLNAME = "軍事用地（示意）"
+MILITARY_BLANK_MARKERS = {
+    ("新竹市", "4264"),     # (縣市, objectid_1)
+}
 
 # 平票規則（規格同 Precident/平票斜線紋_通用程式碼片段.txt）：
 # 某村里第 1 名與第 2 名得票率差 ≤ TIE_RATE_EPS（或同至小數 3 位、或得票數相同）
@@ -521,6 +562,25 @@ def load_party_votes():
 
 
 # ---------------------- ② 讀底圖（2012 ＋ 嘉義市 pre2010） ----------------------
+def _read_geojson(path):
+    """用 json 模組讀取 GeoJSON → GeoDataFrame（EPSG:4326）。
+
+    pyogrio/GDAL 在此環境無法開啟含中文資料夾的路徑（Base_JSON/有效），
+    因此改以 Python json + shapely.shape 直接解析，避開 GDAL 路徑限制。
+    """
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    rows, geoms = [], []
+    for ft in data.get("features", []):
+        props = dict(ft.get("properties") or {})
+        geom = shape(ft["geometry"]) if ft.get("geometry") else None
+        if geom is None or geom.is_empty:
+            continue
+        rows.append(props)
+        geoms.append(geom)
+    return gpd.GeoDataFrame(rows, geometry=geoms, crs="EPSG:4326")
+
+
 def _norm_geo_columns(gdf, path):
     """欄位正規化 → 統一欄名 COUNTYNAME／TOWNNAME／VILLNAME。
 
@@ -550,7 +610,7 @@ def _norm_geo_columns(gdf, path):
 
 def _load_city_geojson(path=CITY_GEOJSON):
     """讀入民國99年前村里界 twVillage_pre2010.geo.json 的嘉義市子集（同 Draw_YCT4）。"""
-    g = _norm_geo_columns(gpd.read_file(path), path)
+    g = _norm_geo_columns(_read_geojson(path), path)
     g["COUNTYNAME"] = g["COUNTYNAME"].astype(str).str.strip()
     g = g[g["COUNTYNAME"].eq(CITY_GEOJSON_COUNTY)].copy()
     if g.crs is None:
@@ -824,18 +884,128 @@ def replace_counties_from_shp(gdf, counties=KINMEN_MATSU, path=SHP_106):
     return out
 
 
-def load_shp_base(path=SHP_106):
-    """以村里界 SHP（106 年／1070205）直接作全臺底圖 —— 鄉鎮市區版使用。
+def load_shp_base(path=SHP_106, label="106 年村里界（1070205）"):
+    """以村里界 SHP 直接作全臺底圖 —— 鄉鎮市區／縣市版使用。
 
     - 保留「無村里名」圖斑：多為離島礁石，鄉鎮層 dissolve 仍需要它撐面積（全數保留）
     - 縣市名對齊得票資料：桃園市（2014 升格）→ 桃園縣
+    - 可傳入 coast2026 底圖（2016-2024／2012 版同一張），以 label 標示來源
     """
     g = _read_shp_base(path)
     count_islet_parts(g)            # 只統計、不剔除：島礁圖斑全部保留（含無名礁石）
     g["COUNTYNAME"] = g["COUNTYNAME"].replace({"桃園市": "桃園縣"})
-    print(f"  底圖：106 年村里界（1070205）→ {len(g)} 個村里圖斑、"
+    print(f"  底圖：{label} → {len(g)} 個村里圖斑、"
           f"{g.groupby(['COUNTYNAME', 'TOWNNAME']).ngroups} 個鄉鎮市區")
     return g
+
+
+def load_json_base(path=MAP_JSON):
+    """以修復後 2012 村里界 JSON 作全臺底圖 —— 鄉鎮市區版／縣市版使用。
+
+    2026-12-09 使用者指定：以 `Base_JSON/有效/twvillage2012.json` 為主體，
+    無村里名圖斑（離島礁石）全數保留，只剔除海域圖斑並做村里名正字。
+
+    **金門／連江**（2026-12-10 使用者指定：與 2012 版完全相同）——
+    兩縣整層改用 106 年村里界（1070205）拼接（`replace_counties_from_shp`），
+    使東引、亮島與無名礁石全部比照 2012 版，金馬附圖的大小與位置一致；
+    烏坵鄉另由 111 年村里界補入（`supplement_missing_towns`）。
+
+    宜蘭頭城龜山里之龜山島（JSON 缺漏）由 `add_gueishan_island()` 取 106 年
+    SHP 的離岸部件補回，使島嶼可比對、填色（與 2012 版同一作法）。
+    """
+    g = _norm_geo_columns(_read_geojson(path), path)
+    if g.crs is None:
+        g.crs = "EPSG:4326"
+    g = g.to_crs(TARGET_CRS)
+    g = g[g["COUNTYNAME"].notna()].copy()
+    g = g[~g.geometry.isna() & ~g.geometry.is_empty].copy()
+    for c in ("COUNTYNAME", "TOWNNAME", "VILLNAME"):
+        g[c] = g[c].astype(str).str.strip()
+    g = g[~g["TOWNNAME"].isin(["", "nan", "None"])].copy()
+    g["VILLNAME"] = g["VILLNAME"].replace({"NULL": "", "nan": "", "None": ""})
+    sea = g["TOWNNAME"].str.contains(r"[（(]海[）)]", regex=True, na=False)
+    if int(sea.sum()):
+        print(f"  剔除海域圖斑：{int(sea.sum())} 筆")
+        g = g[~sea].copy()
+    g["geometry"] = g.geometry.buffer(0)
+    g = g[~g.geometry.isna() & ~g.geometry.is_empty].copy().reset_index(drop=True)
+    # 金門／連江：與 2012 版相同 —— 106 年村里界整層拼接 ＋ 111 年 SHP 補烏坵鄉
+    g = replace_counties_from_shp(g, KINMEN_MATSU, SHP_106)
+    g = supplement_missing_towns(g)
+    g = add_gueishan_island(g)
+    g = repair_base_names(g)
+    g = fix_exclave_village_towns(g)
+    print(f"  底圖：有效版 2012 村里界 JSON → {len(g)} 個村里圖斑、"
+          f"{g.groupby(['COUNTYNAME', 'TOWNNAME']).ngroups} 個鄉鎮市區")
+    return g
+
+
+def attach_taichung_port(gdf, path=PORT_SHP, blocks=TAICHUNG_PORT_BLOCKS,
+                         villages=None):
+    """把臺中港港區圖斑補回底圖，依 SHP 原編鄉鎮分屬梧棲區／龍井區。
+
+    有效版 2012 JSON 把臺中港標成 `TOWNNAME=梧棲區(海)`、`VILLNAME=台中港`
+    的海域圖斑，`load_json_base()` 會隨海域圖斑一併剔除 → 鄉鎮／縣市版港區
+    留白。2026-12-09 使用者指定：港區要畫出來，且依圖資原編鄉鎮**分屬兩區**
+    （梧棲區／龍井區），與 2016–2024 版同一套 2026 海岸線 SHP：
+
+        66000140S01  臺中市梧棲區（約 3.19 km²，離岸港區，JSON 完全未涵蓋）
+        66000250S01  臺中市龍井區（約 0.17 km²，與龍井本體相連，JSON 已含此塊）
+
+    `villages`＝{VILLCODE: 代理村里名}：村里版傳入 `HARBOR_INHERIT_VILL`
+    （梧棲港→草湳里、龍井港→麗水里），讓港區走正常村里比對、繼承該村里填色；
+    鄉鎮／縣市版傳 None（港區不需村里名，dissolve 後隨鄉鎮填色）。
+
+    為避免與 JSON 既有陸地重疊（龍井塊整個落在 JSON 龍井區麗水里內），只併回
+    「尚未被 JSON 涵蓋」的範圍；梧棲離岸港區會被補上，龍井塊通常為 0。
+    """
+    if not os.path.exists(path):
+        print(f"  ⚠️ 找不到臺中港港區 SHP：{path}，港區維持留白")
+        return gdf
+    raw = None
+    for enc in ("utf-8", "cp950"):
+        try:
+            raw = gpd.read_file(path, encoding=enc)
+            break
+        except UnicodeDecodeError as e:
+            err = e
+    if raw is None:
+        raise err
+    raw = raw[raw["VILLCODE"].isin(blocks)].copy()
+    if raw.crs is None:
+        raw = raw.set_crs("EPSG:4326")
+    raw = raw.to_crs(TARGET_CRS)
+    raw["geometry"] = raw.geometry.buffer(0)
+    raw = raw[~raw.geometry.isna() & ~raw.geometry.is_empty]
+    if not len(raw):
+        print(f"  臺中港港區：SHP 中找不到 {sorted(blocks)}，維持留白")
+        return gdf
+
+    covered = unary_union(gdf.geometry.tolist())
+    vmap = villages or {}
+    rows = []
+    for _, r in raw.iterrows():
+        code = str(r["VILLCODE"])
+        part = r.geometry.difference(covered)
+        # 只補真正未被 JSON 涵蓋的範圍；龍井塊幾乎整塊落在 JSON 龍井區內，
+        # difference 後僅剩不到 200 m² 的邊角碎屑，直接略過。
+        if part.is_empty or part.area < 2000.0:
+            continue
+        rows.append({"COUNTYNAME": str(r["COUNTYNAME"]).strip(),
+                     "TOWNNAME": str(r["TOWNNAME"]).strip(),
+                     "VILLNAME": vmap.get(code, ""),
+                     "geometry": part})
+    if not rows:
+        print("  臺中港港區：JSON 已完整涵蓋，無需補繪")
+        return gdf
+    add = gpd.GeoDataFrame(rows, geometry="geometry", crs=gdf.crs)
+    print("  臺中港港區補繪：" + "、".join(
+        f"{r['COUNTYNAME']}{r['TOWNNAME']}{r['VILLNAME']}"
+        f"（{r.geometry.area / 1e6:.2f} km²）"
+        for _, r in add.iterrows()))
+    out = gpd.GeoDataFrame(pd.concat([gdf, add], ignore_index=True),
+                           geometry="geometry", crs=gdf.crs)
+    return out
 
 
 def supplement_missing_towns(gdf, extra=EXTRA_TOWNS):
@@ -959,12 +1129,27 @@ def fix_exclave_village_towns(gdf, table=EXCLAVE_TOWN_FIX):
 
 
 def load_base_map(path=MAP_JSON):
-    """讀入 2012 村里界底圖（全臺 22 縣市），再把嘉義市換成 pre2010 村里層。
+    """讀入修復後 2012 村里界底圖（全臺 22 縣市），再把嘉義市換成 pre2010 村里層。
 
-    欄位 county/town/village（小寫）正規化為 COUNTYNAME/TOWNNAME/VILLNAME；
-    檔案無內建 CRS → 視為 EPSG:4326 再投影 EPSG:3826（同 Base_JSON/draw_json_map.py）。
+    底圖以 `Base_JSON/有效/twvillage2012.json` 為主體；**金門／連江**整層改用
+    106 年村里界 SHP（`replace_counties_from_shp`）並由 111 年 SHP 補烏坵鄉
+    （`supplement_missing_towns`）——與 2012 版同一作法（2026-12-10 使用者指定），
+    確保東引、無名礁石與金馬附圖版面都和 2012 版一致。宜蘭頭城龜山里之龜山島
+    由 `add_gueishan_island()` 取 106 年 SHP 離岸部件補回。欄位 county/town/village
+    （小寫）正規化為 COUNTYNAME/TOWNNAME/VILLNAME；無內建 CRS → 視為 EPSG:4326
+    再投影 EPSG:3826。
     """
-    gdf = _norm_geo_columns(gpd.read_file(path), path)
+    gdf = _norm_geo_columns(_read_geojson(path), path)
+    # 2026-12-09：軍事基地圖斑強制留白——objectid_1 在後續流程会被裁掉，
+    # 故在欄位裁剪前先改名。只對 (縣市, objectid_1) 命中者生效。
+    if "objectid_1" in gdf.columns:
+        for county, oid in MILITARY_BLANK_MARKERS:
+            m = (gdf["COUNTYNAME"].astype(str).str.strip() == county) \
+                & (gdf["objectid_1"].astype(str).str.strip() == oid)
+            if int(m.sum()):
+                print(f"  軍事基地強制留白：{county} objectid_1={oid} {int(m.sum())} 筆"
+                      f"（{gdf.loc[m, 'VILLNAME'].iloc[0]} → {MILITARY_BLANK_VILLNAME}）")
+                gdf.loc[m, "VILLNAME"] = MILITARY_BLANK_VILLNAME
     if gdf.crs is None:
         gdf.crs = "EPSG:4326"
     gdf = gdf.to_crs(TARGET_CRS)
@@ -978,15 +1163,40 @@ def load_base_map(path=MAP_JSON):
 
     # 海域圖斑（鄉鎮名帶「(海)」）一律剔除；無村里名者依 NAN_KEEP_COUNTIES 規則處理
     gdf["VILLNAME"] = gdf["VILLNAME"].replace({"NULL": "", "nan": "", "None": ""})
+
+    # 2026-12-09 使用者指定（沿用 Mayors/2026NineInOne/script/
+    # Draw_2026_Village_VoteRate_Map.py 的 HARBOR_INHERIT_VILL）：臺中港港區
+    # **畫出來**，依 2026 海岸線 SHP 兩塊港區分屬梧棲區／龍井區，並各自
+    # 繼承最近村里的得票與顏色：
+    #   66000140S01 梧棲港區 → 梧棲區草湳里
+    #   66000250S01 龍井港區 → 龍井區麗水里
+    # 2012 JSON 的 `VILLNAME=台中港` 圖斑僅涵蓋梧棲港區（3.43 km²），幾何與
+    # SHP 梧棲塊不完全一致；先移除，再以 SHP 兩塊港區補回（龍井塊在 JSON
+    # 麗水里內、difference 後不重複繪製，介面仍由麗水里呈現）。
+    port = (gdf["COUNTYNAME"].eq("臺中市")
+            & gdf["VILLNAME"].eq("台中港"))
+    if int(port.sum()):
+        print(f"  臺中港海域改由 SHP 港區圖斑補繪：移除 JSON 港區 {int(port.sum())} 筆"
+              f"（原 {gdf.loc[port, 'TOWNNAME'].iloc[0]}）")
+        gdf = gdf[~port].copy().reset_index(drop=True)
+    gdf = attach_taichung_port(gdf, villages=HARBOR_INHERIT_VILL)
+
     sea = gdf["TOWNNAME"].str.contains(r"[（(]海[）)]", regex=True, na=False)
     if int(sea.sum()):
         print(f"  剔除海域圖斑：{int(sea.sum())} 筆")
         gdf = gdf[~sea].copy().reset_index(drop=True)
     gdf = drop_nan_village_parts(gdf)
 
+    # 金門／連江：與 2012 版相同 —— 106 年村里界整層拼接 ＋ 111 年 SHP 補烏坵鄉
+    # （JSON 的金馬村里層偏粗、缺東引與大批無名礁石，換成 106 SHP 後附圖
+    #   的島礁數量、大小與位置都與 2012 版一致）
     gdf = replace_counties_from_shp(gdf, KINMEN_MATSU, SHP_106)
     gdf = supplement_missing_towns(gdf)
+
+    # 2026-12-10 使用者指定：JSON 缺龜山島 → 由 106 SHP 補離岸部件，使其可比對、填色
     gdf = add_gueishan_island(gdf)
+
+    # 2026-12-09：其餘縣市以有效版 JSON 為幾何來源；嘉義市村里層換 pre2010
     gdf = _apply_city_geojson(gdf, CITY_GEOJSON)
     gdf = repair_base_names(gdf)
     gdf = fix_exclave_village_towns(gdf)
@@ -1143,6 +1353,11 @@ def match_votes(gdf, by_key, by_town, cnt_by_key, idx):
         vk, unit = r["vill_core"], r["unit_core"]
         if not vk:
             return [np.nan] * len(PARTIES) + ["none", ""]
+        # ⓪ 2026-12-09 使用者指定：嘉義市東區志航里、希康里沿用東川里得票率
+        if ck == "嘉義市" and tk == "東" and vk in ("志航", "希康"):
+            rates = by_key.get((ck, tk, "東川"))
+            if rates is not None:
+                return list(rates) + ["alias:東川", "東川"]
         # ① 沿革合併後的行政單元（＝母里）或村里本身
         for key_v in ([unit] if unit and unit != vk else [vk]):
             rates = by_key.get((ck, tk, key_v))
@@ -1991,14 +2206,16 @@ def write_missing_report(gdf, vote_display, stats, md_path=MISSING_MD):
 
     L = ["# 全臺灣 2008 立法委員不分區（政黨票）得票率地圖 — 匹配稽核", ""]
     L += [f"- 產生時間：{time.strftime('%Y-%m-%d %H:%M:%S')}",
-          "- 底圖：`twvillage2012.json`（民國101年村里界）＋ **嘉義市改用 "
-          "`twVillage_pre2010.geo.json`**（民國99年前村里界 108 里）"
+          "- 底圖：`Base_JSON/有效/twvillage2012.json`（修復後 2012 村里界）＋ "
+          "**嘉義市村里細分層改用 `twVillage_pre2010.geo.json`**（108 里）；"
+          "**臺中港以 2026 海岸線 SHP 兩塊港區畫出（梧棲區草湳里／龍井區麗水里）**"
           f" → 本圖 {len(gdf)} 個村里圖斑",
           f"- 得票資料：`Data/2008不分区`（中選會原始 xls，12 個政黨）→ "
           f"{len(vote_display)} 個村里（多村里併列者已拆開）",
           f"- 匹配結果：精確 **{stats['exact']}**、沿革合併 **{stats['merged']}**、"
           f"跨里合併 **{stats['mergevote']}**、萬用字元 **{stats['wildcard']}**、"
           f"消去法 **{stats['elimination']}**、模糊 **{stats['fuzzy']}**、"
+          f"別名 **{stats['alias']}**（志航里／希康里←東川里）、"
           f"無資料 **{stats['none']}**（圖上留白）", ""]
 
     L += [f"## 1. 地圖上有村里圖斑、但對不上得票資料（{len(none_df)} 筆 → 留白）", ""]
@@ -2172,7 +2389,7 @@ def run_boundary_test():
     print("=" * 66)
     gdf = load_base_map()
     gdf = add_old_county(gdf)
-    gdf = resolve_cross_county_overlaps(gdf)
+    # 2026-12-09：跨縣市重疊不再以 111 SHP 仲裁，維持有效版 JSON 原始幾何
     gdf = strip_far_parts(gdf)
     counties = gdf.dissolve(by=["OLD_COUNTY"]).reset_index()
     counties = remove_ring_slits(counties)
@@ -2323,7 +2540,7 @@ def run_stats_only():
     # ---- ② 底圖 ----
     gdf = load_base_map()
     gdf = add_old_county(gdf)
-    gdf = resolve_cross_county_overlaps(gdf)
+    # 2026-12-09：跨縣市重疊不再以 111 SHP 仲裁，維持有效版 JSON 原始幾何
     gdf = strip_far_parts(gdf)
     print(f"  底圖村里圖斑：{len(gdf)}；2008 縣市：{gdf['OLD_COUNTY'].nunique()}")
 
@@ -2346,6 +2563,7 @@ def run_stats_only():
         "wildcard": int(mt.str.startswith("wildcard").sum()),
         "elimination": int(mt.str.startswith("elimination").sum()),
         "fuzzy": int(mt.str.startswith("fuzzy").sum()),
+        "alias": int(mt.str.startswith("alias").sum()),
         "town": int((mt == "town").sum()),
         "none": int((~has_data).sum()),
     }
@@ -2406,9 +2624,9 @@ def run_stats_only():
          f"- 產生時間：{time.strftime('%Y-%m-%d %H:%M:%S')}",
          "- 產生指令：`py scripts/atlarge/Draw_Taiwan_AtLarge_2008.py --stats`"
          "（只統計，**不產生任何圖片**）",
-         "- 底圖：`twvillage2012.json`（民國 101 年村里界）＋ 嘉義市改用 "
-         "`twVillage_pre2010.geo.json`（民國 99 年前 108 里）；"
-         "金門／連江改用 106 年村里界拼接",
+         "- 底圖：`Base_JSON/有效/twvillage2012.json`（修復後 2012 村里界）＋ "
+         "嘉義市村里細分層改用 `twVillage_pre2010.geo.json`（108 里）；"
+         "臺中港以 2026 海岸線 SHP 兩塊港區畫出（梧棲區草湳里／龍井區麗水里）",
          "- 得票資料：`Data/2008不分区`（中選會原始 xls，12 個政黨；多村里併列的投開票所已拆開）",
          "",
          "> **兩種統計單位不同**：本報告的「村里圖斑」＝底圖多邊形（畫得出來的），"
@@ -2427,6 +2645,7 @@ def run_stats_only():
           f"| 萬用字元 | {stats['wildcard']} | 來源 U+FFFD／底圖 ■、PUA 佔位符 |",
           f"| 消去法 | {stats['elimination']} | 村名整串是佔位符，同鄉鎮同長度唯一候選 |",
           f"| 異體字模糊 | {stats['fuzzy']} | 峯/峰、舘/館 … 單字異體 |",
+          f"| 別名 | {stats['alias']} | 嘉義市東區志航里／希康里 ← 東川里得票率 |",
           f"| 鄉鎮色填補 | {stats['town']} | 金門／連江／澎湖的空白島嶼 → 取所屬鄉鎮得票率 |",
           f"| 無資料（留白） | {n_blank} | 其中無村里名礁石 {len(rock_df)} 塊、"
           f"真正的無資料村里 {len(none_df)} 塊 |",
@@ -2624,11 +2843,7 @@ def main():
     gdf = load_base_map()
     gdf = add_old_county(gdf)
     print(f"  底圖村里圖斑：{len(gdf)}；2008 縣市：{gdf['OLD_COUNTY'].nunique()}")
-    if test_only:
-        # 離島三縣市彼此不相鄰，跨縣市重疊仲裁必然無事可做 → 跳過（省一次 111 年 SHP 讀取）
-        print("  跨縣市重疊清理：測試模式略過（離島三縣市互不相鄰）")
-    else:
-        gdf = resolve_cross_county_overlaps(gdf)
+    # 2026-12-09：跨縣市重疊不再以 111 SHP 仲裁，維持有效版 JSON 原始幾何
     gdf = strip_far_parts(gdf)
     if test_only:
         _m = gdf["COUNTYNAME"].isin(TEST_COUNTIES)
@@ -2647,11 +2862,13 @@ def main():
         "wildcard": int(mt.str.startswith("wildcard").sum()),
         "elimination": int(mt.str.startswith("elimination").sum()),
         "fuzzy": int(mt.str.startswith("fuzzy").sum()),
+        "alias": int(mt.str.startswith("alias").sum()),
         "none": int((mt == "none").sum()),
     }
     print(f"  精確 {stats['exact']}、沿革合併 {stats['merged']}、跨里合併 "
           f"{stats['mergevote']}、萬用字元 {stats['wildcard']}、消去法 "
-          f"{stats['elimination']}、模糊 {stats['fuzzy']}、無資料 {stats['none']}")
+          f"{stats['elimination']}、模糊 {stats['fuzzy']}、別名 {stats['alias']}、"
+          f"無資料 {stats['none']}")
 
     # ---- ④ 填色 ----
     gdf, has_data, min_win = pick_colors(gdf, rate_cols, cnt_by_key)
