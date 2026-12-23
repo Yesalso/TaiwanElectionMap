@@ -1,3 +1,4 @@
+# 系統與快取
 *.xlsx
 *.xls
 *.pdf
@@ -6,7 +7,7 @@
 __pycache__/
 *.pyc
 
-# 外部原始图资（下載取得，非本專案產出）
+# 外部原始圖資（下載取得，非本專案產出）
 /Base_JSON/
 
 # 看板除錯輸出與備份
@@ -22,12 +23,15 @@ __pycache__/
 
 # 數值中間檔
 *.npy
+*.npz
 
 # 本地工具記憶檔
 .workbuddy/
 
 # 其他專案的參考腳本（中國海南省村界，非本專案產出）
 /Empty_Map/Hainan_*.py
+/Empty_Map/Haikou/
+/Empty_Map/Hainan/
 
 # NewSolution 原始素材（外部取得，27 MB）
 /Video/NewSolution/png/
@@ -56,16 +60,14 @@ __pycache__/
 
 # Empty_Map 產出的大圖
 /Empty_Map/Taipei/*.png
-# �����c��ݙn
-*.bak_flood
-*.myflood_variant
-_tmp*.txt
-# �����c��ݙn
+
+# 暫存檔
 *.bak_flood
 *.myflood_variant
 _tmp*.txt
 
-# ���������زģ�Լ 105 MB������⣩
+# 影片配樂（大體積，本機保留，不入庫）
+/Video/*.mp3
 /Video/MP3/
 
 # 2022 九合一看板／影片專案：建置產物與大體積圖檔（本機保留，不入庫）
@@ -77,9 +79,6 @@ _tmp*.txt
 /Mayors/2026NineInOne/board/dist/
 /Mayors/2026NineInOne/Video2026/dist/
 
-# 影片配樂（大體積，本機保留，不入庫）
-/Video/*.mp3
-
 # 立法院看板：除錯暫存輸出（_tmp*、_asset_*）不入庫
 /LegislationYuan/1992-2024/video/dist/_tmp
 /LegislationYuan/1992-2024/video/dist/_tmp*
@@ -87,11 +86,15 @@ _tmp*.txt
 
 # 已隔離的過程檔案與舊版副本（本機保留，不入庫；詳見 invalid/README.md）
 /invalid/
+
 # 過程工作區與中間產物
 /gis_work/
 /work/
 * - 副本*
 *.bak_2026120*
+
+# 資料匯出前的舊版快照備份目錄
+**/_bak_before_*/
 
 # 外部原始圖資（大體積，本機保留，不入庫）
 /SHP&JSON/

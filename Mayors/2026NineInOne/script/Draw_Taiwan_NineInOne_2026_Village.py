@@ -8,7 +8,8 @@
 管線函式全部重用：底圖讀取／跨縣市重疊仲裁／線稿分層渲染／洪水填充／全套自檢）。
 本腳本只做「換屆換資料」差異：
 
-1. 底圖改為 **115 年版 NLSC 村里界** `VILLAGE_NLSC_1150817.shp`
+1. 底圖改為 **115 年版 NLSC 村里界（coastOSM WGS84 版）**
+   `SHP&JSON/coast115_osm/out/115/VILLAGE_NLSC_1150817_coastOSM_wgs84.shp`
    （與 2026 選舉同年度，同 Draw_2026_Village_VoteRate_Map.py 的選擇；
      各縣市分圖版即用它與得票資料精確對位）。
    軍事用地（清泉崗 66000120S02／岡山 64000190S01）按 VILLCODE 併回
@@ -92,7 +93,7 @@ import Draw_2026_County_VoteRate_Map as cm                   # 2026 政黨色階
 TARGET_CRS = base.TARGET_CRS
 
 # 底圖：115 年版 NLSC 村里界（同 Draw_2026_Village_VoteRate_Map.py）
-SHP_PATH = r"D:\Windows\Documents\村里界歷史圖資_111\115\VILLAGE_NLSC_1150817.shp"
+SHP_PATH = r"D:\Windows\TaiwanElection\SHP&JSON\coast115_osm\out\115\VILLAGE_NLSC_1150817_coastOSM_wgs84.shp"
 
 # 得票資料：村里彙總（同 Draw_2026_Village_VoteRate_Map.py）
 VOTE_XLSX = os.path.join(PROJECT_DIR, "data", "村里彙總",

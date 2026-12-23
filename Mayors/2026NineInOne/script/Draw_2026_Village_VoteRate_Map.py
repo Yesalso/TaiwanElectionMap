@@ -25,7 +25,8 @@
       歸屬者（花蓮縣 魏嘉賢＝無黨團結聯盟）可在 CAND_PARTY_OVERRIDE 指定，
       改走該黨色階（無黨團結聯盟＝紫色系），避免與同縣其他無黨籍村里同色
 
-村里界圖資：115 年版 NLSC 村里界 VILLAGE_NLSC_1150817.shp（與 2026 選舉同年度）
+村里界圖資：115 年版 NLSC 村里界（1150817，coastOSM WGS84 版，與 2026 選舉同年度）
+    SHP&JSON/coast115_osm/out/115/VILLAGE_NLSC_1150817_coastOSM_wgs84.shp
 政黨配色：沿用 Draw_2026_County_VoteRate_Map.py 的 RAMPS
     （35% 起每 5% 一階；領先者政黨→色系、領先得票率→深淺；無資料→純白）
 
@@ -86,7 +87,7 @@ import Draw_North4_President_2024 as n4     # 線稿工具／圖資清理
 import Draw_2026_County_VoteRate_Map as cm  # 2026 政黨色階
 
 # ===================== 路徑 =====================
-SHP_PATH = r"D:\Windows\Documents\村里界歷史圖資_111\115\VILLAGE_NLSC_1150817.shp"
+SHP_PATH = r"D:\Windows\TaiwanElection\SHP&JSON\coast115_osm\out\115\VILLAGE_NLSC_1150817_coastOSM_wgs84.shp"
 VOTE_XLSX = os.path.join(PROJECT_DIR, "data", "村里彙總",
                          "2026縣市長選舉_村里得票彙總.xlsx")
 OUT_DIR = os.path.join(PROJECT_DIR, "map", "village")

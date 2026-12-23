@@ -16,7 +16,7 @@
     第 1、2 名得票數完全相等 → 雙色對角斜線紋。
 
 輸出（覆寫原放大圖）：
-    Mayors/2026NineInOne/map/zoom/高雄市_市區12區_村里級.png
+    Mayors/2026NineInOne/map/zoom/旧高雄市_村里級.png
 
 執行：
     py Draw_Kaohsiung12_Village_2026.py
@@ -171,8 +171,9 @@ def main():
     dcm.build_county_map(
         COUNTY, shp, vill_rates, vill_votes, candidates, "village",
         towns_only=zr["towns"], out_sub="zoom",
-        out_stem=f"{COUNTY}_{zr['stem']}_村里級",
-        line_px=zr.get("line_px"))
+        out_stem=f"{zr['stem']}_村里級",
+        line_px=zr.get("line_px"),
+        meters_per_pixel=zr.get("meters_per_pixel"))
     print(f"  耗時 {__import__('time').time() - t0:.1f} 秒")
     print("==== 高雄市 12 區（村里彙總資料）完成 ====")
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>选举地图填色 · 纯前端</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./css/map.css">
+<link rel="stylesheet" href="./css/map.css?v=20261222c">
 </head>
 <body>
 
@@ -14,12 +14,18 @@
   <div class="seg" role="group" aria-label="选取层级">
     <button class="seg-btn active" id="scopeCounty" type="button">县市</button>
     <button class="seg-btn" id="scopeTown" type="button">乡镇</button>
+    <button class="seg-btn" id="scopeDistrict" type="button">立委选区</button>
+  </div>
+  <div class="seg era-seg hidden" id="districtEraWrap" role="group" aria-label="立法委员选区版本">
+    <button class="seg-btn era-btn active" data-era="2019" type="button" aria-pressed="true">立法委员 2019</button>
+    <button class="seg-btn era-btn" data-era="2016" type="button" aria-pressed="false">立法委员 2016</button>
+    <button class="seg-btn era-btn" data-era="2008" type="button" aria-pressed="false">立法委员 2008</button>
   </div>
   <label class="chkLabel" title="显示地名"><input type="checkbox" id="chkLabels" checked> 地名</label>
 </header>
 
 <!-- ===== 三栏工作台 ===== -->
-<div id="app">
+<div id="app" class="no-seat">
 
   <!-- 左栏：填色控制 -->
   <aside class="col col-left">
@@ -41,6 +47,35 @@
         <button class="chip-btn" id="btnApplySel" type="button" disabled>填入已选 <span id="selCount">0</span></button>
         <button class="chip-btn" id="btnClearSel" type="button" disabled>清除选择</button>
       </div>
+    </section>
+
+    <section class="ui-card">
+      <div class="card-top"><span class="eyebrow">05 · 已填色</span><span class="pill-soft" id="listBadge">0 笔</span></div>
+      <div class="list-tools">
+        <input type="text" id="listSearch" placeholder="筛选名称…" autocomplete="off">
+        <button class="mini-link" id="btnClearAll" type="button">全部清除</button>
+      </div>
+      <div id="fillList" class="fill-list"><div class="hint">尚无填色，点击地图开始。</div></div>
+    </section>
+
+    <section class="ui-card action-card">
+      <div class="card-top"><span class="eyebrow">06 · 输出</span><span class="pill-soft">下载</span></div>
+      <label class="field"><span>档名</span><input type="text" id="outName" value="选举地图填色"></label>
+      <label class="field scale-field"><span>导出比例尺（长边像素，最高 5500）</span>
+        <span class="scale-row">
+          <input type="range" id="exportScale" min="600" max="5500" step="50" value="5500">
+          <output id="exportScaleVal">5500 px</output>
+        </span>
+      </label>
+      <div class="out-btns">
+        <button class="btn primary sm" id="btnPng" type="button">→ PNG</button>
+        <button class="btn sm" id="btnSvg" type="button">→ SVG</button>
+        <button class="btn sm" id="btnJson" type="button">→ JSON</button>
+      </div>
+      <details class="json-details">
+        <summary>配置 JSON 预览</summary>
+        <pre id="jsonPreview"></pre>
+      </details>
     </section>
   </aside>
 
@@ -75,35 +110,24 @@
     </section>
   </main>
 
-  <!-- 右栏：区域清单 / 输出 -->
+  <!-- 右栏：席次看板 -->
   <aside class="col col-right">
-    <section class="ui-card">
-      <div class="card-top"><span class="eyebrow">03 · 已填色</span><span class="pill-soft" id="listBadge">0 笔</span></div>
-      <div class="list-tools">
-        <input type="text" id="listSearch" placeholder="筛选名称…" autocomplete="off">
-        <button class="mini-link" id="btnClearAll" type="button">全部清除</button>
+    <!-- 席次看板：半圆点阵 + 分区点阵，区域席次随地图填色实时统计 -->
+    <section class="ui-card seat-card hidden" id="seatCard" style="display:none">
+      <div class="card-top">
+        <span class="eyebrow">04 · 立委席次</span>
+        <span class="seat-actions">
+          <button class="mini-link" id="seatPng" type="button">→ PNG</button>
+          <button class="mini-link" id="seatSvgBtn" type="button">→ SVG</button>
+        </span>
       </div>
-      <div id="fillList" class="fill-list"><div class="hint">尚无填色，点击地图开始。</div></div>
+      <div class="seat-svg-wrap"><div id="seatSvg"></div></div>
     </section>
 
-    <section class="ui-card action-card">
-      <div class="card-top"><span class="eyebrow">04 · 输出</span><span class="pill-soft">下载</span></div>
-      <label class="field"><span>档名</span><input type="text" id="outName" value="选举地图填色"></label>
-      <label class="field scale-field"><span>导出比例尺（长边像素，最高 5500）</span>
-        <span class="scale-row">
-          <input type="range" id="exportScale" min="600" max="5500" step="50" value="5500">
-          <output id="exportScaleVal">5500 px</output>
-        </span>
-      </label>
-      <div class="out-btns">
-        <button class="btn primary sm" id="btnPng" type="button">→ PNG</button>
-        <button class="btn sm" id="btnSvg" type="button">→ SVG</button>
-        <button class="btn sm" id="btnJson" type="button">→ JSON</button>
-      </div>
-      <details class="json-details">
-        <summary>配置 JSON 预览</summary>
-        <pre id="jsonPreview"></pre>
-      </details>
+    <!-- 席次配置：仅在「立委选区」模式下显示 -->
+    <section class="ui-card seat-editor-card hidden" id="seatEditorCard" style="display:none">
+      <div class="card-top"><span class="eyebrow">03 · 席次配置</span></div>
+      <div id="seatEditor" class="seat-editor"></div>
     </section>
   </aside>
 </div>
@@ -112,7 +136,17 @@
 
 <!-- 静态地图数据（<script> 内嵌，file:// 双击即可用，无需服务器） -->
 <script src="./data/mapdata.js"></script>
-<script src="./js/colors.js"></script>
-<script src="./js/app.js"></script>
+<script src="./data/districts.js"></script>
+<script src="./data/district_pixels.js"></script>
+<script src="./data/districts_2016.js"></script>
+<script src="./data/district_pixels_2016.js"></script>
+<script src="./data/districts_2008.js"></script>
+<script src="./data/district_pixels_2008.js"></script>
+<script src="./data/label_layouts.js"></script>
+<script src="./data/label_layouts_2016.js"></script>
+<script src="./data/label_layouts_2008.js"></script>
+<script src="./js/colors.js?v=20261222c"></script>
+<script src="./js/seatboard.js?v=20261222c"></script>
+<script src="./js/app.js?v=20261222c"></script>
 </body>
 </html>

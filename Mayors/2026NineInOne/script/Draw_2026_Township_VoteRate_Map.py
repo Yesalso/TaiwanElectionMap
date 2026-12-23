@@ -3,12 +3,12 @@
 """
 2026 九合一選舉 —— 各鄉鎮市區「得票領先候選人所屬政黨」得票率地圖
 ====================================================================
-繪圖方式取自 LegislationYuan/1992-2024District/script/draw_county_maps_1992_2024.py
-（並套用同目錄 draw_legislator_maps_1992_2004.py 的鄉鎮級對照表做法）：
-    * 底圖：County/Colorful2.png（全台唯一色鄉鎮圖，鄉鎮界灰線與海岸線保留）
-    * 對照表：County/Name_Color_Correspondence.xlsx「Sheet1」
-              欄位：填充顏色 (HEX)、縣市、地名（共 368 鄉鎮市區）
-    * 以「底圖唯一色 → 填色」對照整張底圖重新著色，不做地理運算
+底圖：內政部 115 年村里界 SHP（1150817，coastOSM WGS84 版）
+    SHP&JSON/coast115_osm/out/115/VILLAGE_NLSC_1150817_coastOSM_wgs84.shp
+    以村里圖斑 dissolve 到鄉鎮市區作為填色單位；無村里名圖斑與遠海碎塊
+    依下方規則清理。版面沿用舊圖：主島置於右側、左側圖例下方堆疊
+    澎湖／金門（含右下烏坵小框）／連江三個附圖框，主島右上另保留
+    基隆外海三島小框。
 
 資料來源：
     Mayors/2026NineInOne/Get_data/2026九合一_县市得票/*_2026县市长选举.xlsx
@@ -29,9 +29,8 @@
       固定 35% 起、每 5% 一階、85% 以上為末階，兩張圖可直接互相比較。
 
 版面：所有文字（標題、政黨名、刻度）統一 #FCFCFC；政黨名不再用黨色。
-      邊界加粗：參考 Empty_Map/BlankMaps/generate_blank_maps.py 的 dilate
-      積分圖膨脹，縣市界白線 6px、鄉鎮市區界白線 2px（township22 設定）；
-      小島上的線會被挖掉，海岸線最後覆蓋。
+      縣市界白線 6px、鄉鎮市區界白線 2px、海岸線藍色 3px；
+      以洪水填充（油漆桶規則）填色，每塊區域整塊單色。
 
 輸出：
     Mayors/2026NineInOne/map/2026九合一_乡镇市区得票率地图.png
@@ -42,30 +41,101 @@
 import glob
 import os
 import re
+import sys
 import time
 import warnings
 from collections import OrderedDict
+from io import BytesIO
 
 import numpy as np
 import pandas as pd
+import geopandas as gpd
+from shapely.geometry import Polygon, MultiPolygon
+from shapely.ops import unary_union
+from shapely import affinity
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage as ndi
+import cv2
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 
 warnings.filterwarnings("ignore", message=r"Glyph .* missing from font")
+Image.MAX_IMAGE_PIXELS = None
+
+# ===================== 共用村里地圖模組（2024 總統村里圖） =====================
+_PREC_SCRIPTS = r"D:\Windows\TaiwanElection\Precident\2024Precident\scripts"
+if _PREC_SCRIPTS not in sys.path:
+    sys.path.insert(0, _PREC_SCRIPTS)
+import President2024_Common as nat          # 洪水填充／自檢
+import Draw_North4_President_2024 as n4     # 線稿工具／圖資清理
 
 # ===================== 路徑 =====================
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_DIR = os.path.dirname(BASE_DIR)
 ROOT_DIR = os.path.dirname(os.path.dirname(PROJECT_DIR))
-COUNTY_DIR = os.path.join(ROOT_DIR, "County")
 DATA_DIR = os.path.join(PROJECT_DIR, "Get_data", "2026九合一_县市得票")
 OUT_DIR = os.path.join(PROJECT_DIR, "map")
 
-BASE_PNG = os.path.join(COUNTY_DIR, "Colorful2.png")
-CORR_XLSX = os.path.join(COUNTY_DIR, "Name_Color_Correspondence.xlsx")
+SHP_PATH = r"D:\Windows\TaiwanElection\SHP&JSON\coast115_osm\out\115\VILLAGE_NLSC_1150817_coastOSM_wgs84.shp"
 OUT_PNG = os.path.join(OUT_DIR, "2026九合一_乡镇市区得票率地图.png")
 
 CANVAS_COLOR = "#323232"
+
+# ===================== SHP／幾何清理 =====================
+TARGET_CRS = "EPSG:3826"
+SHP_ENCODING = "utf-8"
+FAR_PART_MAX_KM = 100.0          # 主島群：逐部件剔除距本島 >100km 的碎塊
+HOLE_MIN_AREA_M2 = 10000.0       # 清除 dissolve 後 <1 公頃的微孔洞（小外島保留）
+
+# 「無村里名」圖斑：下列縣市保留（河川地、島礁、港區水域等），其餘剔除；
+# 軍事用地另外由 UNASSIGNED_REATTACH 按 VILLCODE 併回所屬鄉鎮。
+NAN_KEEP_COUNTIES = {"新北市", "金門縣", "連江縣", "澎湖縣", "新竹市"}
+UNASSIGNED_REATTACH = {
+    "66000120S02": ("臺中市", "清水區"),
+    "64000190S01": ("高雄市", "岡山區"),
+    "66000140S01": ("臺中市", "梧棲區"),
+    "66000250S01": ("臺中市", "龍井區"),
+}
+# 基隆市中正區北方三島（彭佳嶼／棉花嶼／花瓶嶼）：舊圖放在主島右上小框，
+# 另保留基隆嶼（S04）於主圖。
+NORTH_ISLET_CODES = {"10017010S01", "10017010S02", "10017010S03"}
+EXTRA_NAN_KEEP_CODES = NORTH_ISLET_CODES | {"10017010S04"}
+
+# ===================== 版面（沿用舊圖） =====================
+W_PX, H_PX = 3203, 4404
+DPI = 100
+THRESHOLD_VAL = 40
+TOWN_LINE_PX = 2
+COUNTY_LINE_PX = 6
+COAST_LINE_PX = 3
+
+LINE_RGB = (255, 255, 255)
+COAST_RGB = (0, 102, 204)
+CANVAS_RGB = (50, 50, 50)
+
+# 幾何縮放目標框（像素座標：x0,y0,x1,y1，原點左上、y 向下），由舊輸出量測。
+MAIN_BOX = (1093, 478, 3091, 4188)             # 主島群（含蘭嶼、綠島、小琉球等）
+NORTH_BOX_FRAME = (2905, 297, 3110, 569)       # 基隆北方三島小框外框
+NORTH_BOX_CONTENT = (2915, 316, 3076, 549)     # 小框內三島範圍
+PENGHU_FRAME = (232, 2011, 981, 2964)
+PENGHU_CONTENT = (392, 2106, 785, 2772)
+KINMEN_FRAME = (232, 2982, 888, 3541)
+KINMEN_CONTENT = (427, 3105, 785, 3503)
+WUQIU_OUTER_FRAME = (740, 3445, 888, 3541)
+WUQIU_INNER_FRAME = (748, 3453, 880, 3534)
+WUQIU_CONTENT = (801, 3483, 832, 3506)
+LIANJIANG_FRAME = (232, 3560, 1024, 4127)
+LIANJIANG_CONTENT = (370, 3613, 966, 4102)
+
+GROUP_TARGETS = {
+    "main": MAIN_BOX,
+    "northbox": NORTH_BOX_CONTENT,
+    "penghu": PENGHU_CONTENT,
+    "kinmen": KINMEN_CONTENT,
+    "wuqiu": WUQIU_CONTENT,
+    "lianjiang": LIANJIANG_CONTENT,
+}
 
 # ===================== 固定色階（與縣市圖一致） =====================
 LEVELS = [35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 100]
@@ -160,7 +230,7 @@ def norm_town_core(s):
     return core.translate(VARIANT_CHAR_MAP)
 
 
-# ===================== 版面（與縣市圖一致） =====================
+# ===================== 圖例版面（與縣市圖一致） =====================
 LEG_BOX = (151, 825, 1220, 1950)
 LEG_PAD = 10
 LEG_BOTTOM_PAD = 44
@@ -193,18 +263,6 @@ LEG_NAME_LINES = {
 }
 LEG_DISPLAY_NAME = {"無黨籍及未經政黨推薦": "無黨籍"}
 
-# ===================== 邊界加粗（參考 Empty_Map/BlankMaps/generate_blank_maps.py） =====================
-BLACK_T = 20            # 來源底圖黑線（縣市界）；輸出改為白線
-WHITE_T = 240           # 通道最小值 >= 240 視為白線（鄉鎮市區界）
-GRAY_T = 6              # max-min <= 6 才視為灰階（排除彩色填色）
-BLACK_W = 6             # 縣市界加粗至 6px
-WHITE_W = 2             # 22 縣市版鄉鎮界加粗至 2px（generate_blank_maps.py 的 township22 設定）
-SMALL_ISLAND_MAX = 3000 # land_core 連通元件 <= 3000px 視為小島，避免被粗線洗掉
-COAST_RGB = (0, 102, 204)
-LAND_GRAY_RGB = (127, 127, 127)
-SEA_RGB = (50, 50, 50)
-WHITE_RGB = (255, 255, 255)
-
 _FONT_PATH = None
 
 
@@ -223,67 +281,6 @@ def _font(size):
 def hex2rgb(hx):
     h = hx.lstrip("#")
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
-
-
-def rgb_key(arr):
-    a = arr.astype(np.int32)
-    return ((a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2])
-
-
-def dilate(mask, size):
-    """方形結構元素膨脹（積分圖，O(h·w)）；1px 線加粗到 size px。"""
-    h, w = mask.shape
-    m = mask.astype(np.int32)
-    ii = np.zeros((h + 1, w + 1), dtype=np.int32)
-    ii[1:, 1:] = m.cumsum(0).cumsum(1)
-    lo = -(size // 2) if size % 2 else -(size // 2) + 1
-    hi = size // 2
-    y0 = np.clip(np.arange(h) + lo, 0, h)
-    y1 = np.clip(np.arange(h) + hi + 1, 0, h)
-    x0 = np.clip(np.arange(w) + lo, 0, w)
-    x1 = np.clip(np.arange(w) + hi + 1, 0, w)
-    win = (ii[np.ix_(y1, x1)] - ii[np.ix_(y0, x1)]
-           - ii[np.ix_(y1, x0)] + ii[np.ix_(y0, x0)])
-    return win > 0
-
-
-def find_small_islands(land_core):
-    """在「彩色填色 + 原灰 + 白線」上標連通元件，面積過小者視為小島。
-    黑線不納入，跨海縣市界才能保持連續；小島上的粗線會被挖掉。"""
-    lab, _ = ndi.label(land_core, structure=ndi.generate_binary_structure(2, 1))
-    sizes = np.bincount(lab.ravel())
-    small_ids = np.flatnonzero((sizes > 0) & (sizes <= SMALL_ISLAND_MAX))
-    if small_ids.size == 0:
-        return np.zeros(land_core.shape, dtype=bool)
-    return np.isin(lab, small_ids)
-
-
-def thicken_boundaries(src, colored, white_w=WHITE_W):
-    """以原底圖的線條 mask 加粗縣市界／鄉鎮界；海岸線最後覆蓋回原藍色。"""
-    a = src.astype(np.int16)
-    coast = (a == np.array(COAST_RGB, dtype=np.int16)).all(axis=2)
-    gray_orig = (a == np.array(LAND_GRAY_RGB, dtype=np.int16)).all(axis=2)
-    sea = (a == np.array(SEA_RGB, dtype=np.int16)).all(axis=2)
-    grayish = (a.max(axis=2) - a.min(axis=2)) <= GRAY_T
-    black = grayish & (a.max(axis=2) <= BLACK_T)
-    white = grayish & (a.min(axis=2) >= WHITE_T)
-
-    fill0 = ~(coast | gray_orig | sea | black | white)
-    land_core = fill0 | gray_orig | white
-    small = find_small_islands(land_core)
-    black = black & ~small
-    white = white & ~small
-    black_d = dilate(black, BLACK_W) & ~small
-    white_d = dilate(white, white_w) & ~small
-
-    out = colored.copy()
-    out[white_d] = WHITE_RGB
-    out[black_d] = WHITE_RGB      # 縣市界與鄉鎮界同為白線，粗細區分層級
-    out[coast] = COAST_RGB
-    stats = {"black": (int(black.sum()), int(black_d.sum())),
-             "white": (int(white.sum()), int(white_d.sum())),
-             "small": int(small.any(axis=0).sum())}
-    return out, stats
 
 
 def get_color_by_value(val, stops):
@@ -504,20 +501,6 @@ def load_results():
     return results, [os.path.basename(p) for p in files], conflicts
 
 
-def load_correspondence():
-    """讀舊對照表 → list of (color_hex, county_core, town_core, name)。"""
-    df = pd.read_excel(CORR_XLSX, sheet_name="Sheet1")
-    towns = []
-    for _, row in df.iterrows():
-        hx = row.get("填充顏色 (HEX)")
-        if pd.isna(hx):
-            continue
-        county = norm_county(row.get("縣市"))
-        name = str(row.get("地名")).strip()
-        towns.append((str(hx).strip().upper(), county, norm_town_core(name), name))
-    return towns
-
-
 def assign_schemes(parties):
     used = set()
     scheme = {}
@@ -534,15 +517,278 @@ def assign_schemes(parties):
     return scheme
 
 
+# ===================== SHP 讀取／清理 =====================
+def _clean_tiny_holes_keep_islets(gdf, min_area=HOLE_MIN_AREA_M2):
+    """只移除面積 < min_area 的內環（洞）；小外島（外環）一律保留。"""
+    def _fix(geom):
+        if geom is None or geom.is_empty:
+            return geom
+        parts = list(geom.geoms) if hasattr(geom, "geoms") else [geom]
+        kept = []
+        for poly in parts:
+            if poly.geom_type != "Polygon":
+                continue
+            if poly.area <= 1e-6:
+                continue
+            holes = [r for r in poly.interiors if Polygon(r).area >= min_area]
+            if len(holes) == len(poly.interiors):
+                kept.append(poly)
+            else:
+                kept.append(Polygon(poly.exterior, holes))
+        if not kept:
+            return None
+        return kept[0] if len(kept) == 1 else MultiPolygon(kept)
+
+    out = gdf.copy()
+    out["geometry"] = out.geometry.apply(_fix)
+    return out[~out.geometry.isna() & ~out.geometry.is_empty].copy().reset_index(drop=True)
+
+
+def _strip_far_parts(raw, max_km=FAR_PART_MAX_KM):
+    """主島群逐部件剔除距本島 >max_km 的遠海碎塊；離島三縣市原樣保留。"""
+    inset_names = {"金門縣", "連江縣", "澎湖縣"}
+    main_mask = ~raw["COUNTYNAME"].isin(inset_names)
+    sub = raw[main_mask]
+    parts = []
+    for geom in sub.geometry:
+        parts.extend(list(geom.geoms) if hasattr(geom, "geoms") else [geom])
+    if not parts:
+        return raw
+    merged = unary_union(parts)
+    comps = list(merged.geoms) if hasattr(merged, "geoms") else [merged]
+    main = max(comps, key=lambda z: z.area)
+    max_m = max_km * 1000.0
+    n_far = 0
+
+    def _strip(geom):
+        nonlocal n_far
+        ps = list(geom.geoms) if hasattr(geom, "geoms") else [geom]
+        near = [p for p in ps if main.distance(p) <= max_m]
+        n_far += len(ps) - len(near)
+        if not near:
+            return None
+        return near[0] if len(near) == 1 else MultiPolygon(near)
+
+    main_gdf = raw[main_mask].copy()
+    main_gdf["geometry"] = main_gdf.geometry.apply(_strip)
+    main_gdf = main_gdf[main_gdf.geometry.notna() & ~main_gdf.geometry.is_empty]
+    out = gpd.GeoDataFrame(
+        pd.concat([main_gdf, raw[~main_mask]], ignore_index=True),
+        geometry="geometry", crs=raw.crs)
+    print(f"  離島碎塊清理（逐部件）：剔除 {n_far} 塊（距本島 > {max_km:.0f} km）")
+    return out
+
+
+def _assign_group(r):
+    c, t, code = r["COUNTYNAME"], r["TOWNNAME"], r["VILLCODE"]
+    if c == "澎湖縣":
+        return "penghu"
+    if c == "金門縣":
+        return "wuqiu" if t == "烏坵鄉" else "kinmen"
+    if c == "連江縣":
+        return "lianjiang"
+    if code in NORTH_ISLET_CODES:
+        return "northbox"
+    return "main"
+
+
+def load_shp_base():
+    """讀新 SHP → 篩選無村里名圖斑／併回軍事用地／剔除遠海碎塊。"""
+    raw = gpd.read_file(SHP_PATH, encoding=SHP_ENCODING)
+    if raw.crs is None:
+        raw = raw.set_crs("EPSG:4326")
+    raw = raw.to_crs(TARGET_CRS)
+
+    raw["COUNTYNAME"] = raw["COUNTYNAME"].astype(str).str.strip()
+    raw["TOWNNAME"] = raw["TOWNNAME"].astype(str).str.strip()
+    raw["VILLCODE"] = raw["VILLCODE"].fillna("").astype(str).str.strip()
+    raw["VILLNAME"] = raw["VILLNAME"].fillna("").astype(str).str.strip()
+    raw["geometry"] = raw.geometry.buffer(0)
+    raw = raw[~raw.geometry.isna() & ~raw.geometry.is_empty].copy()
+    n_raw = len(raw)
+
+    # 軍事用地按 VILLCODE 併回所屬鄉鎮（新 SHP 只含部分代碼，找不到就略過）
+    for code, (cname, tname) in UNASSIGNED_REATTACH.items():
+        m = raw["VILLCODE"] == code
+        if m.any():
+            raw.loc[m, "COUNTYNAME"] = cname
+            raw.loc[m, "TOWNNAME"] = tname
+            raw.loc[m, "VILLNAME"] = ""
+
+    # 無村里名圖斑：僅保留指定縣市與指定島嶼／軍事用地
+    is_nan = raw["VILLNAME"] == ""
+    keep = (~is_nan) | raw["COUNTYNAME"].isin(NAN_KEEP_COUNTIES) \
+        | raw["VILLCODE"].isin(EXTRA_NAN_KEEP_CODES) \
+        | raw["VILLCODE"].isin(UNASSIGNED_REATTACH)
+    n_drop = int((is_nan & ~keep).sum())
+    if n_drop:
+        dropped = raw[is_nan & ~keep]
+        summary = "、".join(f"{c}{int(n)}" for c, n in
+                            dropped.groupby("COUNTYNAME").size().items())
+        print(f"  無村里名圖斑剔除：{n_drop} 筆（{summary}）")
+    raw = raw[keep].copy()
+
+    raw = _strip_far_parts(raw)
+    raw["_group"] = raw.apply(_assign_group, axis=1)
+    print(f"  底圖：{os.path.basename(SHP_PATH)} 共 {n_raw} 筆村里圖斑"
+          f" → 清理後 {len(raw)} 筆")
+    return raw
+
+
+def _clean_pixel_geom(geom, min_area=2.0):
+    """像素座標階段：剔除面積過小（次像素）的外島與孔洞，避免殘留白點。"""
+    if geom is None or geom.is_empty:
+        return geom
+    parts = list(geom.geoms) if hasattr(geom, "geoms") else [geom]
+    kept = []
+    for poly in parts:
+        if poly.geom_type != "Polygon" or poly.area < min_area:
+            continue
+        holes = [r for r in poly.interiors if Polygon(r).area >= min_area]
+        kept.append(poly if len(holes) == len(poly.interiors)
+                    else Polygon(poly.exterior, holes))
+    if not kept:
+        return None
+    return kept[0] if len(kept) == 1 else MultiPolygon(kept)
+
+
+def build_townships(raw):
+    """各版面群組 dissolve 到鄉鎮市區、清理、縮放平移到像素座標。"""
+    group_towns = []
+    for gname, target in GROUP_TARGETS.items():
+        sub = raw[raw["_group"] == gname]
+        if not len(sub):
+            print(f"  ⚠️ 版面群組 {gname} 無圖斑")
+            continue
+        towns = sub.dissolve(by=["COUNTYNAME", "TOWNNAME"], as_index=False)
+        towns = n4.remove_ring_slits(towns, verbose=False)
+        towns = _clean_tiny_holes_keep_islets(towns)
+
+        minx, miny, maxx, maxy = towns.total_bounds
+        x0, y0, x1, y1 = target
+        gw, gh = maxx - minx, maxy - miny
+        tw, th = x1 - x0, y1 - y0
+        scale = min(tw / gw, th / gh)
+        ox = x0 + (tw - gw * scale) / 2.0
+        oy = y0 + (th - gh * scale) / 2.0
+        # x' = scale*x + xoff ; y' = scale*y + yoff（y 向上，row = H - y）
+        params = [scale, 0.0, 0.0, scale,
+                  ox - minx * scale,
+                  H_PX - oy - maxy * scale]
+        towns["geometry"] = towns.geometry.apply(
+            lambda g: _clean_pixel_geom(affinity.affine_transform(g, params)))
+        towns = towns[towns.geometry.notna() & ~towns.geometry.is_empty].copy()
+        towns = towns.drop(columns=["_group"], errors="ignore")
+        towns = towns.set_crs(None, allow_override=True)
+        group_towns.append(towns)
+        print(f"  版面 {gname:<9s}: {len(towns):3d} 個鄉鎮市區，"
+              f"比例 {scale * 1000:.3f} px/km")
+
+    all_towns = gpd.GeoDataFrame(
+        pd.concat(group_towns, ignore_index=True), geometry="geometry", crs=None)
+    # 同一鄉鎮跨群組者（基隆市中正區：主圖＋北方三島小框）合併為一列
+    all_towns = all_towns.dissolve(by=["COUNTYNAME", "TOWNNAME"], as_index=False)
+    all_towns = all_towns.reset_index(drop=True)
+    return all_towns
+
+
+def assign_fills(towns, results, scheme, stops_all):
+    fills, no_data = [], []
+    matched = set()
+    for _, r in towns.iterrows():
+        county = norm_county(r["COUNTYNAME"])
+        core = norm_town_core(r["TOWNNAME"])
+        key = (county, TOWN_ALIAS.get((county, core), core))
+        rec = results.get(key)
+        if rec is None:
+            fills.append(CANVAS_COLOR)
+            no_data.append(f"{r['COUNTYNAME']}{r['TOWNNAME']}")
+        else:
+            matched.add(key)
+            fills.append(get_color_by_value(
+                rec["rate"], stops_all[scheme[rec["party"]]]))
+    out = towns.copy()
+    out["fill_hex"] = fills
+    return out, matched, no_data
+
+
+# ===================== 線稿／外框成像 =====================
+def _extract_line_geoms(g):
+    if g is None or g.is_empty:
+        return []
+    if g.geom_type == "LineString":
+        return [g]
+    if g.geom_type == "MultiLineString":
+        return list(g.geoms)
+    if g.geom_type == "GeometryCollection":
+        out = []
+        for part in g.geoms:
+            out.extend(_extract_line_geoms(part))
+        return out
+    return []
+
+
+def compute_internal_county_lines(counties):
+    """只取相鄰縣市共用的邊界線段（不含海岸線）。"""
+    names = list(counties["COUNTYNAME"])
+    geoms = {n: g for n, g in zip(names, counties.geometry)}
+    lines = []
+    for i in range(len(names)):
+        gi = geoms[names[i]]
+        for j in range(i + 1, len(names)):
+            gj = geoms[names[j]]
+            if not gi.intersects(gj):
+                continue
+            inter = gi.boundary.intersection(gj.boundary)
+            for ln in _extract_line_geoms(inter):
+                if ln.length > 1e-6:
+                    lines.append(ln)
+    return lines
+
+
+def render_lines_mask(line_geoms, lw_px, w_px=W_PX, h_px=H_PX,
+                      dpi=DPI, threshold=THRESHOLD_VAL):
+    """matplotlib 繪線 → 閾值二值化，回傳 bool 線遮罩。"""
+    if not line_geoms:
+        return np.zeros((h_px, w_px), dtype=bool)
+    fig = plt.figure(figsize=(w_px / dpi, h_px / dpi), dpi=dpi)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, w_px)
+    ax.set_ylim(0, h_px)
+    ax.set_facecolor("white")
+    lw = lw_px * 72.0 / dpi
+    gpd.GeoSeries(line_geoms).plot(ax=ax, color="black", linewidth=lw)
+    ax.axis("off")
+    buf = BytesIO()
+    plt.savefig(buf, format="png", dpi=dpi, pad_inches=0,
+                bbox_inches=None, facecolor="white")
+    plt.close(fig)
+    buf.seek(0)
+    img = cv2.imdecode(np.frombuffer(buf.getvalue(), np.uint8), cv2.IMREAD_COLOR)
+    buf.close()
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    _, tmask = cv2.threshold(gray, threshold, 255, cv2.THRESH_BINARY_INV)
+    return tmask > 0
+
+
+def rect_border_mask(rect, thickness):
+    x0, y0, x1, y1 = rect
+    m = np.zeros((H_PX, W_PX), dtype=bool)
+    m[y0:y0 + thickness, x0:x1 + 1] = True
+    m[y1 - thickness + 1:y1 + 1, x0:x1 + 1] = True
+    m[y0:y1 + 1, x0:x0 + thickness] = True
+    m[y0:y1 + 1, x1 - thickness + 1:x1 + 1] = True
+    return m
+
+
 def main():
+    t0 = time.time()
     print("=" * 62)
     print("  2026 九合一選舉 各鄉鎮市區得票率地圖")
     print("=" * 62)
 
     results, files, conflicts = load_results()
-    towns = load_correspondence()
-    print(f"  讀入 {len(files)} 個資料檔，{len(results)} 個鄉鎮市區；"
-          f"底圖對照表 {len(towns)} 個鄉鎮市區")
+    print(f"  讀入 {len(files)} 個資料檔，{len(results)} 個鄉鎮市區")
     if conflicts:
         print(f"  ※ 同黨加總會改寫領先者的鄉鎮 {len(conflicts)} 個；"
               f"本圖仍以單一候選人為準：")
@@ -553,50 +799,69 @@ def main():
     scheme = assign_schemes([r["party"] for r in results.values()])
     stops_all = {k: list(zip(LEVELS, colors)) for k, colors in RAMPS.items()}
 
-    # ------------- 對照表 → 底圖色 → 填色 -------------
-    color2fill = {}
-    matched = set()
-    no_data = []
-    for hx, county, core, disp in towns:
-        key = (county, core)
-        rec = results.get(key)
-        if rec is None:
-            fill = CANVAS_COLOR
-            no_data.append(f"{county}{disp}")
-        else:
-            matched.add(key)
-            fill = get_color_by_value(rec["rate"], stops_all[scheme[rec["party"]]])
-        color2fill[hex2rgb(hx)] = hex2rgb(fill)
+    # ------------- SHP 底圖 → 鄉鎮市區幾何 -------------
+    raw = load_shp_base()
+    towns = build_townships(raw)
+    print(f"  底圖鄉鎮市區數：{len(towns)}")
 
+    towns, matched, no_data = assign_fills(towns, results, scheme, stops_all)
     orphan = sorted(set(results) - matched)
-    print(f"  對照表成功配對 {len(matched)} 個；無資料 {len(no_data)} 個")
+    print(f"  成功配對 {len(matched)} 個；無資料 {len(no_data)} 個")
     if no_data:
         print(f"  ※ 無資料（填底色）: {'、'.join(no_data[:20])}"
               f"{' …' if len(no_data) > 20 else ''}")
     if orphan:
-        print(f"  ※ 資料有但底圖對照表找不到（不著色）: {orphan[:20]}")
+        print(f"  ※ 資料有但底圖找不到（不著色）: {orphan[:20]}")
 
-    # ------------- 底圖重著色 -------------
-    arr = np.array(Image.open(BASE_PNG).convert("RGB"))
-    key = rgb_key(arr)
-    uniq, inv = np.unique(key.ravel(), return_inverse=True)
-    new_uniq = uniq.copy()
-    for i, u in enumerate(uniq):
-        c = ((int(u) >> 16) & 255, (int(u) >> 8) & 255, int(u) & 255)
-        f = color2fill.get(c)
-        if f is not None:
-            new_uniq[i] = (f[0] << 16) | (f[1] << 8) | f[2]
-    out_key = new_uniq[inv].reshape(key.shape)
-    out_arr = np.empty(arr.shape, dtype=np.uint8)
-    out_arr[..., 0] = (out_key >> 16) & 255
-    out_arr[..., 1] = (out_key >> 8) & 255
-    out_arr[..., 2] = out_key & 255
-    out_arr, line_stats = thicken_boundaries(arr, out_arr, WHITE_W)
-    print(f"  邊界加粗           : 縣市界白線 {line_stats['black'][0]}→{line_stats['black'][1]}px"
-          f"（{BLACK_W}px）；鄉鎮白線 {line_stats['white'][0]}→{line_stats['white'][1]}px"
-          f"（{WHITE_W}px）")
-    base = Image.fromarray(out_arr).convert("RGB")
-    W, H = base.size
+    # ------------- 縣市界線（只取內部共用邊界） -------------
+    counties = towns.dissolve(by="COUNTYNAME", as_index=False)
+    county_lines = compute_internal_county_lines(counties)
+    outer = unary_union(towns.geometry)
+    coast_lines = _extract_line_geoms(outer.boundary)
+    print(f"  縣市界幾何：{len(county_lines)} 段；海岸線：{len(coast_lines)} 段")
+
+    # ------------- 線稿遮罩 -------------
+    print(f"  鄉鎮市區界 {TOWN_LINE_PX}px、縣市界 {COUNTY_LINE_PX}px、"
+          f"海岸線 {COAST_LINE_PX}px（matplotlib + 閾值二值化）…")
+    town_mask = n4.render_line_layer(
+        towns, W_PX, H_PX, 0, W_PX, 0, H_PX,
+        TOWN_LINE_PX, TOWN_LINE_PX, DPI, THRESHOLD_VAL)
+    county_mask = render_lines_mask(county_lines, COUNTY_LINE_PX)
+    coast_mask = render_lines_mask(coast_lines, COAST_LINE_PX)
+
+    # 鄉鎮線稿含外輪廓白邊，寬度略大於藍色海岸線而露出白點；先剔除海岸線
+    # 附近的白線像素，讓海岸只留乾淨的藍線。
+    coast_cover = ndi.binary_dilation(coast_mask, iterations=2)
+    town_mask &= ~coast_cover
+
+    frame_mask = (rect_border_mask(PENGHU_FRAME, 2)
+                  | rect_border_mask(KINMEN_FRAME, 2)
+                  | rect_border_mask(WUQIU_OUTER_FRAME, 2)
+                  | rect_border_mask(WUQIU_INNER_FRAME, 1)
+                  | rect_border_mask(LIANJIANG_FRAME, 2)
+                  | rect_border_mask(NORTH_BOX_FRAME, 2))
+    lines_mask = town_mask | county_mask | coast_mask | frame_mask
+    print(f"  界線層：鄉鎮 {int(town_mask.sum())} px、縣市 {int(county_mask.sum())} px、"
+          f"海岸 {int(coast_mask.sum())} px、外框 {int(frame_mask.sum())} px")
+
+    # ------------- 洪水填充 -------------
+    print("  填色（洪水填充／油漆桶規則，填色單位＝鄉鎮市區）…")
+    records = towns[["COUNTYNAME", "TOWNNAME", "fill_hex"]].copy()
+    records = gpd.GeoDataFrame(records, geometry=towns.geometry.values, crs=None)
+    arr, ncomp, comp = nat.flood_fill_layer(
+        records, lines_mask, W_PX, H_PX, 0, H_PX, 1.0, 1.0)
+
+    # 區域外（lut 0）＝畫布底色；再依序畫白界線、藍海岸、白外框
+    white_bg = (arr[..., 0] == 255) & (arr[..., 1] == 255) & (arr[..., 2] == 255)
+    arr[white_bg] = CANVAS_RGB
+    arr[town_mask] = LINE_RGB
+    arr[county_mask] = LINE_RGB
+    arr[coast_mask] = COAST_RGB
+    arr[frame_mask] = LINE_RGB
+
+    _nc, _nbad = nat.check_region_single_color(arr, ncomp, comp)
+    print(f"  油漆桶不變式：非線區域 {_nc} 塊，非單色區域 {_nbad} 塊（應為 0）")
+    del comp
 
     # ------------- 標題與圖例 -------------
     win_cnt = {}
@@ -618,8 +883,7 @@ def main():
                    "在各鄉鎮市區領先之候選人得票比例圖"]
     legend_img = build_legend_img(legend_parties, scheme, title_lines, stops_all)
 
-    final_img = Image.new("RGB", (W, H), hex2rgb(CANVAS_COLOR))
-    final_img.paste(base, (0, 0))
+    final_img = Image.fromarray(arr, mode="RGB")
     final_img.paste(legend_img, (LEG_BOX[0], LEG_BOX[1]))
 
     os.makedirs(OUT_DIR, exist_ok=True)
@@ -634,9 +898,10 @@ def main():
                 raise
             time.sleep(0.8)
 
-    print(f"  輸出: {OUT_PNG}  ({W}×{H}px)")
+    print(f"  輸出: {OUT_PNG}  ({W_PX}×{H_PX}px)")
     print(f"     圖例: 錨點 {LEG_BOX[0]},{LEG_BOX[1]}，"
           f"{legend_img.width}×{legend_img.height}px")
+    print(f"  總耗時 {time.time() - t0:.1f}s")
     print("=" * 62)
 
 

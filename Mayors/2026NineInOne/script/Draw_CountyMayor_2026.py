@@ -11,8 +11,8 @@
   2026 開票資料只到「鄉鎮市區」層級，村里圖沿用所屬鄉鎮填色（資料粒度限制）。
   其餘繪圖邏輯（SHP/線寬/色階/平票斜紋/軍事用地/放大圖）完全不變。
 
-底圖：內政部 115 年村里界 SHP（最新圖資）
-      D:\\Windows\\Documents\\村里界歷史圖資_111\\115\\VILLAGE_NLSC_1150817.shp
+底圖：內政部 115 年村里界 SHP（1150817，coastOSM WGS84 版）
+      D:\\Windows\\TaiwanElection\\SHP&JSON\\coast115_osm\\out\\115\\VILLAGE_NLSC_1150817_coastOSM_wgs84.shp
 配色：Precident\\color.txt（6 組政黨色階；檔頭註解會自動忽略）
 
 繪圖邏輯（沿用 Draw_Region_Maps_AllYears.py，只改資料來源與填色組別）：
@@ -36,8 +36,8 @@
   - 鄉鎮級：Mayors/2026NineInOne/map/town/<縣市>_鄉鎮級.png
   - 村里級：Mayors/2026NineInOne/map/village/<縣市>_村里級.png
 另加「局部放大圖」（2026-11-28，見 ZOOM_REGIONS）：
-  - 高雄市：市區 12 區（鹽埕/鼓山/左營/楠梓/三民/新興/前金/苓雅/前鎮/旗津/小港/鳳山）
-    單獨出一張，map/zoom/高雄市_市區12區_村里級.png
+  - 高雄市：市區 11 區（鹽埕/鼓山/左營/楠梓/三民/新興/前金/苓雅/前鎮/旗津/小港）
+    單獨出一張，map/zoom/旧高雄市_村里級.png（1px=10m）
     理由：全縣市圖上這 12 區合起來只有西南角數十像素，看不出各區勝負
     線寬：村里界 1px／鄉鎮市區界 4px／縣市界·海岸線 6px（由 ZOOM_REGIONS.line_px 指定）
 
@@ -103,7 +103,7 @@ DATA_DIR = r"D:\Windows\TaiwanElection\Mayors\2026NineInOne\Get_data\2026九合�
 MAP_DIR = os.path.join(ROOT_DIR, "map")
 # color.txt 沿用總統線配色
 COLOR_TXT = r"D:\Windows\TaiwanElection\Precident\color.txt"
-SHP_PATH = r"D:\Windows\Documents\村里界歷史圖資_111\115\VILLAGE_NLSC_1150817.shp"
+SHP_PATH = r"D:\Windows\TaiwanElection\SHP&JSON\coast115_osm\out\115\VILLAGE_NLSC_1150817_coastOSM_wgs84.shp"
 SHP_ENCODING = "UTF-8"
 TARGET_CRS = "EPSG:3826"
 
@@ -203,8 +203,8 @@ MIN_SIMILARITY = 0.5
 # 需求（2026-11-28）：高雄市在「全縣市圖」上幅員南北近百公里，市區 12 區全擠在
 # 西南角，合起來只有幾十像素寬，分不出各區由誰領先、顏色深淺也看不出來。
 # 因此除原本的「鄉鎮級／村里級」兩張全縣市圖外，再為這 12 區單獨出一張放大圖。
-#   12 區 ＝ 原高雄市直轄市 11 區（鹽埕/鼓山/左營/楠梓/三民/新興/前金/苓雅/前鎮/
-#          旗津/小港）＋ 鳳山區（與市區連成一體的生活圈）
+#   11 區 ＝ 原高雄市直轄市 11 區（鹽埕/鼓山/左營/楠梓/三民/新興/前金/苓雅/前鎮/
+#          旗津/小港）；鳳山區不列入
 #
 # 只影響清單內的縣市；未列出的縣市照舊只出兩張全縣市圖。
 #   towns  ：要畫的鄉鎮市區（帶不帶「鄉鎮市區」尾字都可以，比對前會先正規化去尾字）
@@ -220,12 +220,13 @@ MIN_SIMILARITY = 0.5
 ZOOM_REGIONS = {
     "高雄市": {
         "towns": ["鹽埕區", "鼓山區", "左營區", "楠梓區", "三民區", "新興區",
-                  "前金區", "苓雅區", "前鎮區", "旗津區", "小港區", "鳳山區"],
-        "stem": "市區12區",
+                  "前金區", "苓雅區", "前鎮區", "旗津區", "小港區"],
+        "stem": "旧高雄市",
         # 需求（12:56）：村里級，村里界 1px、鄉鎮市區界 4px
         "levels": ("village",),
         "line_px": {"village": 1, "town": 4, "outer": 6},
-        "note": "原高雄市直轄市 11 區＋鳳山區",
+        "meters_per_pixel": 10.0,
+        "note": "原高雄市直轄市 11 區（不含鳳山區），1px=10m",
     },
 }
 
@@ -817,12 +818,14 @@ def _cand_group(name, candidates, group_map):
 
 # ===================== 繪製單一（縣市 × 層級）=====================
 def build_county_map(county, shp, rates, votes, candidates, level,
-                     towns_only=None, out_sub=None, out_stem=None, line_px=None):
+                     towns_only=None, out_sub=None, out_stem=None, line_px=None,
+                     meters_per_pixel=None):
     """level = 'town' 或 'village'。
 
     towns_only：只畫這些鄉鎮市區（局部放大圖用；None＝全縣市）。
     out_sub / out_stem：自訂輸出子目錄與檔名主幹（預設 map/town|village/<縣市>_<層級>）。
     line_px：自訂線寬 {'village':px,'town':px,'outer':px}，None＝沿用比例表。
+    meters_per_pixel：自訂比例尺（m/px），None＝沿用 METERS_PER_PIXEL。
     """
     county_canon = canon_county(county)
     cand_groups = {name: CAND_PARTY.get(name) for name in candidates}
@@ -982,7 +985,8 @@ def build_county_map(county, shp, rates, votes, candidates, level,
     minx, maxx = minx - pad_x, maxx + pad_x
     miny, maxy = miny - pad_y, maxy + pad_y
     geo_w_m, geo_h_m = maxx - minx, maxy - miny
-    scale = max(geo_w_m / MAX_PX, geo_h_m / MAX_PX, METERS_PER_PIXEL) / SCALE_UP
+    _mpp = meters_per_pixel if meters_per_pixel else METERS_PER_PIXEL
+    scale = max(geo_w_m / MAX_PX, geo_h_m / MAX_PX, _mpp) / SCALE_UP
     w_px = int(math.ceil(geo_w_m / scale))
     h_px = int(math.ceil(geo_h_m / scale))
     sx, sy = w_px / geo_w_m, h_px / geo_h_m
@@ -1102,8 +1106,9 @@ def main():
                     build_county_map(county, shp, _rates, town_votes, candidates, lv,
                                      towns_only=zr["towns"],
                                      out_sub="zoom",
-                                     out_stem=f"{county}_{zr['stem']}_{_lbl}",
-                                     line_px=zr.get("line_px"))
+                                     out_stem=f"{zr['stem']}_{_lbl}",
+                                     line_px=zr.get("line_px"),
+                                     meters_per_pixel=zr.get("meters_per_pixel"))
             elif zoom_only:
                 print(f"  （{county} 不在 ZOOM_REGIONS，無放大圖可出）")
         except Exception as e:
