@@ -21,9 +21,7 @@
 | 配乐影片 | 看板 PNG → 交叉淡化 → 音画同源时间轴 → 4K MP4（2026 版含片头免责声明、单曲 BGM） | `Mayors/2026NineInOne/Video2026/`、`Video/` |
 | 纯静态填色工作台 | 浏览器内点选区填色、政党色系 × 得票率色阶、导出 PNG／SVG／JSON | `AutoDrawMap/webfill/`（立委选区三版）、`AutoDrawMap/webfill_hainan/`（海南市县／乡镇／选区） |
 | 配置驱动绘图引擎 | 一份 JSON／dataclass 配置即可出纯地图，支持空白底图、多县市合并、年代与底图预设 | `AutoDrawMap/autodrawmap/` |
-| 互动预测页 | 基隆市长选举的政治光谱加权推估（单档 HTML） | `predict/index.html` |
-
-仓库入库约 1,370 个文件、约 260 MiB（以 2026-12-25 计；原始图资、素材、建置产物与个人清理区不入库，见「仓库结构与本地工作区」）。
+仓库入库约 1,360 个文件、约 260 MiB（以 2026-12-25 计；原始图资、素材与建置产物不入库）。
 
 ## 覆盖的选举
 
@@ -38,7 +36,6 @@
 | 立法委员（早期） | 1948 第一届、1969–1989、1992–2004、2001 乡镇级 | 历史底图、合成看板与政党得票率地图 |
 | 台湾省长 | 1994 | 全台乡镇级 |
 | 台北市长 | 1994–2022（8 届） | 开票看板与配乐影片 |
-| 基隆市长（预测） | 2026 | 光谱分群加权互动页 |
 
 ## 仓库结构与本地工作区
 
@@ -58,8 +55,6 @@ TaiwanElection/
 ├── Video/                开票看板与配乐影片引擎（src/、docs/ 入库；素材与产物不入库）
 ├── maps/County/          全台乡镇级成品图与跨届比较图
 ├── Shared/               共用色票（Color.txt）与文字渲染模组
-├── study/                Python 后端学习计划、讲义与「唯一色底图换色法」课程
-├── predict/              基隆市长光谱加权预测互动页
 ├── txt/                  各县市绘图脚本原型（.txt 内容实为 Python）
 └── README.md
 ```
@@ -68,12 +63,11 @@ TaiwanElection/
 
 | 目录 | 大小（约） | 内容 |
 |---|---:|---|
-| `invalid/` | 1.1 GiB | 已隔离的备份、暂存、旧版与清理区（`hainan_process_20261222`、`mayors_board_tmp_20261224`、`hcm_process_20261206`、`png2/` 等）；含 `清理报告_20261224.md`，不入库 |
 | `SHP&JSON/` | 467 MiB | 海岸线／村里界工程：`coast115_osm`（106／108／111／115 四套套用 OSM 海岸线的村里界）、`coast111_115`、`coast106_115`、`coast108_115`、`Hainan`（海南岛 327 乡镇界最终成果）、`repair`、`coastline` 等 |
 | `Base_JSON/` | 389 MiB | GeoJSON 图资与 `drawcore.py` 光栅化引擎（2012 村里界、2010 前村里界、新竹海岸线试点等） |
 | 原始表格与素材 | — | `YouTube` 以外的 `*.xls(x)`、`Video/assets`、`Video/dist`、`Mayors/*/board/dist`、看板与影片产物等 |
 
-> 新 clone 只会拿到程序、文档与已入库的地图 PNG；要重跑底图相关脚本，需自行准备 `Base_JSON/`、`SHP&JSON/` 与内政部村里界历史图资。运行时生成物统一落到各自 `dist/`、`output/` 或 `invalid/`，均不入库。
+> 新 clone 只会拿到程序、文档与已入库的地图 PNG；要重跑底图相关脚本，需自行准备 `Base_JSON/`、`SHP&JSON/` 与内政部村里界历史图资。运行时生成物统一落到各自 `dist/`、`output/` 等目录，均不入库。
 
 ## 近期进展（2026-11 ～ 2026-12）
 
@@ -81,7 +75,6 @@ TaiwanElection/
 - **AutoDrawMap 引擎**：`autodrawmap/` 把「读表 → 名称匹配 → 底图 dissolve → 线稿栅格化 → 洪水填充 → 自检」拆成模块，支持 `twvillage2012.json` 与 `coast115_osm` 106／108／111／115 底图预设；`webfill/` 提供立委选区 2019／2016／2008 三版填色工作台（含右上角蓝绿比例半圆饼图）。
 - **海南填色与底图**：`AutoDrawMap/webfill_hainan/` 为纯静态三栏填色页，覆盖 19 个市县级、326 个乡镇（按最新手绘界线切分后 329 个可填色单元）与 66 个示范选区，支持 PNG／SVG／JSON 导出；`SHP&JSON/Hainan/out/Final/Hainan_town_new.shp` 为 327 行乡镇界最终成果。
 - **海岸线与村里界修复**：`SHP&JSON/coast115_osm/` 以 OSM 海岸线对齐 106／108／111／115 四套村里界，处理飞地、尖刺、微内环、乡镇内环细缝等问题，逐项记录在 `03_报告文档/`（该目录不入库）。
-- **空间整理**：2026-12-24 将 24 项、271.91 MiB 的过程文件移入 `invalid/`；2026-12-25 将 `LegislationYuan/` 内 486 张图片（191.16 MiB）移到 `invalid/png2/` 待确认删除。清理细节与后续空间回收建议见 `invalid/清理報告_20261224.md`（本机）。
 
 ## 资料流
 
@@ -224,14 +217,6 @@ python src\tools\make_video.py
 
 `Video/src/engine/` 是所有场次共用的 Canvas 引擎，`src/boards/<id>/meta.json` 是一届选举的唯一人工设定；新增一场＝加一个 `meta.json`＋素材，程式零改动。产物统一落 `dist/`，可整包删除重建。2026 版在共用引擎上新增英文版 `boards_en` 与照片合成；影片合成以音画同源时间轴、xfade/acrossfade 同步转场、片头免责声明与单曲 BGM 为规则。操作手册见 [`Video/docs/`](Video/docs/)。
 
-### `study/` —— 学习讲义
-
-[`study/00_总路线图_学完能做什么.md`](study/00_总路线图_学完能做什么.md) 是 24 天学习路线图；`第01天_唯一色底图换色法.md` 为逐行精讲讲义（含 Day 1 实作脚本与成果）；另附 Python 后端开发学习计划（详细版、重启版、繁体版）。
-
-### `predict/` —— 光谱加权预测
-
-`Keelong.md` 是资料（8 个政治光谱群 × 各候选人渗透率），`index.html` 直接解析 Markdown 表格，用纯 SVG 画环形扇形；改数字不必改程式。
-
 ## 绘图与工程惯例
 
 这些规则是全项目共通、也是改图前必读的红线：
@@ -243,7 +228,6 @@ python src\tools\make_video.py
 5. **聚合顺序**：同一个村里有多个投开票所时，**先加总票数、再算得票率**，不平均百分比。
 6. **每一环都要自检**：资料层三层加总对帐；图层「油漆桶单色不变式＋独立几何逐像素比对＋允许色检查」；看板 `verify_layout.py` 逐场断言；影片用波形 MAE 验音画对位；渲染器以 SHA256 manifest 做逐位元组回归。
 7. **禁 simplify**：边界几何不做简化，只做 `make_valid`、去零面积碎片与填平微小孔洞（孔洞是栅格化散点的元凶）。
-8. **过程隔离**：备份、旧版、暂存与待删文件统一进 `invalid/`（gitignore），保留清单可还原，不污染主目录。
 
 ## 新增一届选举的 SOP
 
@@ -278,15 +262,12 @@ python src\tools\make_video.py
 | [`Precident/2016Precident/scripts/README.md`](Precident/2016Precident/scripts/README.md) | 选县市、挑图资、回针修复与出图检查清单 |
 | [`County/README_立委不分區資料整理與地圖製作.md`](County/README_立委不分區資料整理與地圖製作.md) | 「唯一色底图换色」的模板复刻流程 |
 | [`Get_data/经验总结_爬虫与环境.md`](Get_data/经验总结_爬虫与环境.md) | 老 ASP 网站爬取、编码与环境问题 |
-| [`study/00_总路线图_学完能做什么.md`](study/00_总路线图_学完能做什么.md) | 24 天学习路线图与能力阶梯 |
-| `invalid/清理報告_20261224.md`（本机） | 空间清理明细、隔离清单与后续回收建议 |
 
 ## 已知限制
 
-- **大量资料不在版控内**：`Base_JSON/`、`SHP&JSON/`、`invalid/`、`Video/assets/`、`Video/data/`、`Video/dist/`、`Mayors/*/board/dist/`、`*.xls(x)`、`*.pdf`、`*.jpg`、`*.mp3`（`Video/` 下）等皆被 `.gitignore` 排除；新 clone 只会拿到程式、文件与已入库的地图 PNG。
+- **大量资料不在版控内**：`Base_JSON/`、`SHP&JSON/`、`Video/assets/`、`Video/data/`、`Video/dist/`、`Mayors/*/board/dist/`、`*.xls(x)`、`*.pdf`、`*.jpg`、`*.mp3`（`Video/` 下）等皆被 `.gitignore` 排除；新 clone 只会拿到程式、文件与已入库的地图 PNG。
 - **绝对路径**：多支绘图脚本把村里界 SHP、Python 执行档写死在 `D:\Windows\...`，换机器需先改档头常数。
 - **2026 看板占位数据**：`Mayors/2026NineInOne/board/README.md` 注明票数、投票率与地图仍沿用 2022 占位（候选人、选举人数已为真实资料）；正式开票后需替换重建。
-- **2026-12 图片隔离**：`LegislationYuan/` 的 486 张图片（191.16 MiB）已在本机移至 `invalid/png2/` 待确认删除；若需使用请从该目录还原，完整清单见 `invalid/png2/清單_LegislationYuan圖片_20261225.json`。
 - **资料与图资的时点差异**：选举年的村里名称未必与所选图资版本一致（改制、合并、改名），已用异体字映射与模糊匹配处理，剩余案例逐案列在该届「无资料与未匹配村里」报告，使用成品前建议先读该报告。
 - **比例尺与记忆体**：全台村里图动辄 6000×12000 px，`MAX_SAFE_PX`／`MAX_PX` 是防爆记忆体的保险，调整前先看该脚本注解。
 - **文件简繁混用**：历史文件与部分 README 仍为繁体或繁简混排；本 README 与新增文件以简体中文为准，路径与档名保留原字符。

@@ -84,9 +84,6 @@ _tmp*.txt
 /LegislationYuan/1992-2024/video/dist/_tmp*
 /LegislationYuan/1992-2024/video/dist/_asset_*
 
-# 已隔離的過程檔案與舊版副本（本機保留，不入庫；詳見 invalid/README.md）
-/invalid/
-
 # 過程工作區與中間產物
 /gis_work/
 /work/
