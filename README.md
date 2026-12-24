@@ -5,9 +5,9 @@
 项目成品多为维基百科未收录的原创内容，尤其是**村里层级**的总统票、政党票、区域立委选区与县市长地图。
 
 <p align="center">
-  <img src="Precident/2024Precident/maps/%E5%85%A8%E8%87%BA%E7%81%A32024%E5%B9%B4%E7%B8%BD%E7%B5%B1%E5%89%AF%E7%B8%BD%E7%B5%B1%E9%81%B8%E8%88%89_%E5%BE%97%E7%A5%A8%E7%8E%87%E5%9C%B0%E5%9C%96.png" width="30%" alt="2024 总统副总统选举得票率地图">
-  <img src="maps/County/2024%E5%B9%B4%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E9%81%B8%E8%88%89_%E5%BE%97%E7%A5%A8%E7%8E%87%E5%9C%B0%E5%9C%96.png" width="30%" alt="2024 立法委员选举得票率地图">
-  <img src="Mayors/2022NineInOne/map/2022%E7%B8%A3%E5%B8%82%E9%95%B7%E9%81%B8%E8%88%89_%E9%84%89%E9%8E%AE%E5%B8%82%E5%8D%80%E5%BE%97%E7%A5%A8%E7%8E%87.png" width="30%" alt="2022 县市长选举乡镇市区得票率地图">
+  <img src="LegislationYuan/2012-2024/map/%E5%85%A8%E8%87%BA%E7%81%A32024%E5%B9%B4%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E4%B8%8D%E5%88%86%E5%8D%80%E9%81%B8%E8%88%89_%E6%94%BF%E9%BB%A8%E7%A5%A8%E5%BE%97%E7%A5%A8%E7%8E%87%E5%9C%B0%E5%9C%96.png" width="30%" alt="2024 立法委员不分区（政党票）得票率地图">
+  <img src="LegislationYuan/2024DistrictLegislator/maps/DoubleTaipei_District2024.png" width="30%" alt="2024 区域立法委员（双北）得票率地图">
+  <img src="LegislationYuan/2024DistrictLegislator/maps/Kaohsiung_District2024.png" width="30%" alt="2024 区域立法委员（高雄）得票率地图">
 </p>
 
 ## 这个项目产出什么
@@ -21,7 +21,7 @@
 | 配乐影片 | 看板 PNG → 交叉淡化 → 音画同源时间轴 → 4K MP4（2026 版含片头免责声明、单曲 BGM） | `Mayors/2026NineInOne/Video2026/`、`Video/` |
 | 纯静态填色工作台 | 浏览器内点选区填色、政党色系 × 得票率色阶、导出 PNG／SVG／JSON | `AutoDrawMap/webfill/`（立委选区三版）、`AutoDrawMap/webfill_hainan/`（海南市县／乡镇／选区） |
 | 配置驱动绘图引擎 | 一份 JSON／dataclass 配置即可出纯地图，支持空白底图、多县市合并、年代与底图预设 | `AutoDrawMap/autodrawmap/` |
-仓库入库约 1,200 个文件、约 258 MiB（以 2026-12-25 计；原始图资、素材、建置产物与说明文档均不入库）。
+仓库入库约 1,210 个文件、约 263 MiB（以 2026-12-25 计；原始图资、素材、建置产物与说明文档均不入库）。
 
 ## 覆盖的选举
 
