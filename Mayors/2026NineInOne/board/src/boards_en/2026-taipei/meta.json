@@ -1,0 +1,182 @@
+{
+  "id": "2026-taipei",
+  "meta": {
+    "election": "2026 Nine-in-One Elections",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "臺北長",
+    "officeEn": "County Magistrate / Mayor of 臺北市",
+    "county": "臺北市",
+    "countyShort": "臺北",
+    "electorate": 2031431,
+    "turnout": 72.14,
+    "validVotes": 1454408,
+    "invalidVotes": 11090,
+    "castVotes": 1465498,
+    "dataNote": "真實開票結果：臺北市 中選會各縣市彙總（fetch_cec_2026.py）；主圖＝村里級得票地圖＋輔圖＝鄉鎮級得票地圖",
+    "header": {
+      "role": "Incumbent",
+      "name": "Chiang Wan-an",
+      "party": "KMT",
+      "partyShort": "KMT",
+      "stats": [
+        {
+          "label": "Turnout",
+          "value": "72.14%"
+        },
+        {
+          "label": "Valid votes",
+          "value": "1,454,408"
+        },
+        {
+          "label": "Invalid votes",
+          "value": "11,090"
+        },
+        {
+          "label": "Electorate",
+          "value": "2,031,431"
+        }
+      ],
+      "photoSrc": "assets/incumbent/臺北市.png"
+    },
+    "lang": "en",
+    "countyEn": "Taipei City"
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "郭璽",
+      "nameEn": "Kuo Hsi",
+      "party": "台灣麻將最大黨",
+      "partyShort": "OTH",
+      "partyEn": "Taiwan Mahjong Greatest Party",
+      "number": 1,
+      "votes": 2547,
+      "pct": 0.18,
+      "elected": false,
+      "color": "#E8384F",
+      "share": 0.17
+    },
+    {
+      "key": "c2",
+      "name": "林志成",
+      "nameEn": "Lin Chih-cheng",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 2,
+      "votes": 1035,
+      "pct": 0.07,
+      "elected": false,
+      "share": 0.07
+    },
+    {
+      "key": "c3",
+      "name": "沈伯洋",
+      "nameEn": "Puma Shen",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "partyEn": "Democratic Progressive Party",
+      "number": 3,
+      "votes": 664586,
+      "pct": 45.69,
+      "elected": false,
+      "share": 45.35
+    },
+    {
+      "key": "c4",
+      "name": "蕭文乾",
+      "nameEn": "Wen Hsiao",
+      "party": "臺灣SoR無法黨",
+      "partyShort": "OTH",
+      "partyEn": "FoRmosan SoR Party",
+      "number": 4,
+      "votes": 1664,
+      "pct": 0.11,
+      "elected": false,
+      "color": "#7B4FD1",
+      "share": 0.11
+    },
+    {
+      "key": "c5",
+      "name": "蔣萬安",
+      "nameEn": "Chiang Wan-an",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "partyEn": "Kuomintang",
+      "number": 5,
+      "votes": 781665,
+      "pct": 53.74,
+      "elected": true,
+      "share": 53.34
+    },
+    {
+      "key": "c6",
+      "name": "唐新民",
+      "nameEn": "Tarng Hsin-min",
+      "party": "三勢團結促進聯盟",
+      "partyShort": "OTH",
+      "partyEn": "Third Force Alliances",
+      "number": 6,
+      "votes": 2911,
+      "pct": 0.2,
+      "elected": false,
+      "color": "#F2A104",
+      "share": 0.2
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "src": "assets/legend_nat.png",
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "inner": 0,
+      "opacity": 1,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 579.8,
+      "y": 281.7,
+      "w": 752.4,
+      "h": 986.2
+    },
+    "map2": {
+      "x": 1323.2,
+      "y": 281.4,
+      "w": 642.1,
+      "h": 840.7,
+      "enabled": true,
+      "allowWithLegend": true
+    },
+    "minors": {
+      "nameSize": 28,
+      "subSize": 17,
+      "pctSize": 40,
+      "votesSize": 28,
+      "votesCjkSize": 16,
+      "maxTextW": 280,
+      "votesBase": 154,
+      "smallMax": 1
+    },
+    "chip": {
+      "w": 520,
+      "h": 112,
+      "y": 922,
+      "nameSize": 56,
+      "markRatio": 1.0,
+      "padX": 12,
+      "gap": 12
+    },
+    "name": {
+      "y": 1118
+    }
+  }
+}

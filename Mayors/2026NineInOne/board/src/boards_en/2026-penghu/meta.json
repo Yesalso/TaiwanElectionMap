@@ -1,0 +1,180 @@
+{
+  "id": "2026-penghu",
+  "meta": {
+    "election": "2026 Nine-in-One Elections",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "澎湖長",
+    "officeEn": "County Magistrate / Mayor of 澎湖縣",
+    "county": "澎湖縣",
+    "countyShort": "澎湖",
+    "electorate": 92310,
+    "turnout": 57.08,
+    "validVotes": 51688,
+    "invalidVotes": 1003,
+    "castVotes": 52691,
+    "dataNote": "真實開票結果：澎湖縣 中選會各縣市彙總（fetch_cec_2026.py）；主圖＝村里級得票地圖＋輔圖＝鄉鎮級得票地圖",
+    "header": {
+      "role": "Acting",
+      "name": "Lin Chieh-hsing",
+      "party": "Independent",
+      "partyShort": "IND",
+      "stats": [
+        {
+          "label": "Turnout",
+          "value": "57.08%"
+        },
+        {
+          "label": "Valid votes",
+          "value": "51,688"
+        },
+        {
+          "label": "Invalid votes",
+          "value": "1,003"
+        },
+        {
+          "label": "Electorate",
+          "value": "92,310"
+        }
+      ],
+      "photoSrc": "assets/incumbent/澎湖縣.png"
+    },
+    "lang": "en",
+    "countyEn": "Penghu County"
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "許智富",
+      "nameEn": "Hsu Chih-fu",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 1,
+      "votes": 2106,
+      "pct": 4.07,
+      "elected": false,
+      "share": 4.0
+    },
+    {
+      "key": "c2",
+      "name": "周倪安",
+      "nameEn": "Chou Ni-an",
+      "party": "台灣團結聯盟",
+      "partyShort": "OTH",
+      "partyEn": "Taiwan Solidarity Party",
+      "number": 2,
+      "votes": 790,
+      "pct": 1.53,
+      "elected": false,
+      "color": "#5B8C3A",
+      "share": 1.5
+    },
+    {
+      "key": "c3",
+      "name": "葉竹林",
+      "nameEn": "Yeh Chu-lin",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 3,
+      "votes": 10313,
+      "pct": 19.95,
+      "elected": false,
+      "share": 19.57
+    },
+    {
+      "key": "c4",
+      "name": "吳淑瑾",
+      "nameEn": "Wu Shu-chin",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "partyEn": "Democratic Progressive Party",
+      "number": 4,
+      "votes": 16198,
+      "pct": 31.34,
+      "elected": false,
+      "share": 30.74
+    },
+    {
+      "key": "c5",
+      "name": "陳振中",
+      "nameEn": "Chen Chen-chung",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "partyEn": "Kuomintang",
+      "number": 5,
+      "votes": 21832,
+      "pct": 42.24,
+      "elected": true,
+      "share": 41.43
+    },
+    {
+      "key": "c6",
+      "name": "陳盡川",
+      "nameEn": "Chen Chin-chuan",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 6,
+      "votes": 449,
+      "pct": 0.87,
+      "elected": false,
+      "share": 0.85
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "src": "assets/legend_nat.png",
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "inner": 0,
+      "opacity": 1,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 732.3,
+      "y": 273.2,
+      "w": 584.0,
+      "h": 999.2
+    },
+    "map2": {
+      "x": 1307.9,
+      "y": 272.8,
+      "w": 520.2,
+      "h": 847.4,
+      "enabled": true,
+      "allowWithLegend": true
+    },
+    "minors": {
+      "nameSize": 28,
+      "subSize": 17,
+      "pctSize": 40,
+      "votesSize": 28,
+      "votesCjkSize": 16,
+      "maxTextW": 280,
+      "votesBase": 154,
+      "smallMax": 1
+    },
+    "chip": {
+      "w": 520,
+      "h": 112,
+      "y": 922,
+      "nameSize": 56,
+      "markRatio": 1.0,
+      "padX": 12,
+      "gap": 12
+    },
+    "name": {
+      "y": 1118
+    }
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "id": "2026-hualien",
+  "meta": {
+    "election": "2026 Nine-in-One Elections",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "花蓮長",
+    "officeEn": "County Magistrate / Mayor of 花蓮縣",
+    "county": "花蓮縣",
+    "countyShort": "花蓮",
+    "electorate": 264472,
+    "turnout": 64.26,
+    "validVotes": 166961,
+    "invalidVotes": 2993,
+    "castVotes": 169954,
+    "dataNote": "真實開票結果：花蓮縣 中選會各縣市彙總（fetch_cec_2026.py）；主圖＝村里級得票地圖＋輔圖＝鄉鎮級得票地圖",
+    "header": {
+      "role": "Incumbent",
+      "name": "Hsu Chen-wei",
+      "party": "KMT",
+      "partyShort": "KMT",
+      "stats": [
+        {
+          "label": "Turnout",
+          "value": "64.26%"
+        },
+        {
+          "label": "Valid votes",
+          "value": "166,961"
+        },
+        {
+          "label": "Invalid votes",
+          "value": "2,993"
+        },
+        {
+          "label": "Electorate",
+          "value": "264,472"
+        }
+      ],
+      "photoSrc": "assets/incumbent/花蓮縣.png"
+    },
+    "lang": "en",
+    "countyEn": "Hualien County"
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "魏嘉賢",
+      "nameEn": "Wei Chia-hsien",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 1,
+      "votes": 41006,
+      "pct": 24.56,
+      "elected": false,
+      "share": 24.13
+    },
+    {
+      "key": "c2",
+      "name": "張峻",
+      "nameEn": "Chang Chun",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 2,
+      "votes": 62548,
+      "pct": 37.46,
+      "elected": false,
+      "share": 36.8
+    },
+    {
+      "key": "c3",
+      "name": "游淑貞",
+      "nameEn": "Yu Shu-chen",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "partyEn": "Kuomintang",
+      "number": 3,
+      "votes": 62786,
+      "pct": 37.61,
+      "elected": true,
+      "share": 36.94
+    },
+    {
+      "key": "c4",
+      "name": "羅佩秦",
+      "nameEn": "Lo Pei-chin",
+      "party": "台灣工黨",
+      "partyShort": "OTH",
+      "partyEn": "Labor Party",
+      "number": 4,
+      "votes": 621,
+      "pct": 0.37,
+      "elected": false,
+      "color": "#C1121F",
+      "share": 0.37
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "src": "assets/legend_nat.png",
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "inner": 0,
+      "opacity": 1,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 1179.7,
+      "y": 256.3,
+      "w": 576.5,
+      "h": 1017.5
+    },
+    "map2": {
+      "x": 603.1,
+      "y": 271.0,
+      "w": 553.8,
+      "h": 977.3,
+      "enabled": true,
+      "allowWithLegend": true
+    },
+    "minors": {
+      "nameSize": 28,
+      "subSize": 17,
+      "pctSize": 40,
+      "votesSize": 28,
+      "votesCjkSize": 16,
+      "maxTextW": 280,
+      "votesBase": 154
+    },
+    "chip": {
+      "w": 520,
+      "h": 112,
+      "y": 922,
+      "nameSize": 56,
+      "markRatio": 1.0,
+      "padX": 12,
+      "gap": 12
+    },
+    "name": {
+      "y": 1118
+    }
+  }
+}

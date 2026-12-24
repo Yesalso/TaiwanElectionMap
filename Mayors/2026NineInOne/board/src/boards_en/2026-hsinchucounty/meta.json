@@ -1,0 +1,139 @@
+{
+  "id": "2026-hsinchucounty",
+  "meta": {
+    "election": "2026 Nine-in-One Elections",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "新竹長",
+    "officeEn": "County Magistrate / Mayor of 新竹縣",
+    "county": "新竹縣",
+    "countyShort": "新竹縣",
+    "electorate": 479908,
+    "turnout": 64.69,
+    "validVotes": 304057,
+    "invalidVotes": 6378,
+    "castVotes": 310435,
+    "dataNote": "真實開票結果：新竹縣 中選會各縣市彙總（fetch_cec_2026.py）；主圖＝村里級得票地圖＋輔圖＝鄉鎮級得票地圖",
+    "header": {
+      "role": "Incumbent",
+      "name": "Yang Wen-ke",
+      "party": "KMT",
+      "partyShort": "KMT",
+      "stats": [
+        {
+          "label": "Turnout",
+          "value": "64.69%"
+        },
+        {
+          "label": "Valid votes",
+          "value": "304,057"
+        },
+        {
+          "label": "Invalid votes",
+          "value": "6,378"
+        },
+        {
+          "label": "Electorate",
+          "value": "479,908"
+        }
+      ],
+      "photoSrc": "assets/incumbent/新竹縣.png"
+    },
+    "lang": "en",
+    "countyEn": "Hsinchu County"
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "鄭朝方",
+      "nameEn": "Cheng Chao-fang",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "partyEn": "Democratic Progressive Party",
+      "number": 1,
+      "votes": 174384,
+      "pct": 57.35,
+      "elected": true,
+      "share": 56.17
+    },
+    {
+      "key": "c2",
+      "name": "徐欣瑩",
+      "nameEn": "Hsu Hsin-ying",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "partyEn": "Kuomintang",
+      "number": 2,
+      "votes": 122785,
+      "pct": 40.38,
+      "elected": false,
+      "share": 39.55
+    },
+    {
+      "key": "c3",
+      "name": "朱定瑀",
+      "nameEn": "Chu Ting-yu",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 3,
+      "votes": 6888,
+      "pct": 2.27,
+      "elected": false,
+      "share": 2.22
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "src": "assets/legend_nat.png",
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "inner": 0,
+      "opacity": 1,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 577.2,
+      "y": 312.4,
+      "w": 901.3,
+      "h": 1049.8
+    },
+    "map2": {
+      "x": 1403.1,
+      "y": 314.6,
+      "w": 561.4,
+      "h": 654.0,
+      "enabled": true,
+      "allowWithLegend": true
+    },
+    "minors": {
+      "nameSize": 28,
+      "subSize": 17,
+      "pctSize": 40,
+      "votesSize": 28,
+      "votesCjkSize": 16,
+      "maxTextW": 280,
+      "votesBase": 154
+    },
+    "chip": {
+      "w": 520,
+      "h": 112,
+      "y": 922,
+      "nameSize": 56,
+      "markRatio": 1.0,
+      "padX": 12,
+      "gap": 12
+    },
+    "name": {
+      "y": 1118
+    }
+  }
+}

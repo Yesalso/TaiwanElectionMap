@@ -336,27 +336,37 @@
           pW = Math.round(pH * 1.34);   /* 與 CandidateLayer 同步（去掉「✓」後的牌匾尺寸） */
           pGap = Math.round(nm.size * 0.22);
         }
-        var maxNameW = Math.min(nm.maxW || 492, conf.card.w) - (pW ? pW + pGap : 0);
-        var sp = nm.spacing || 0;
-        sc.font = NT.Utils.font(nm.size, 900);
-        var naturalW = NT.Utils.measureSpaced(sc, dispName, sp);
-        var nameScale = naturalW <= maxNameW ? 1 : Math.max(0.4, maxNameW / naturalW);
-        var nameSize = nm.size * nameScale;
-        var nameSpacing = sp * nameScale;
-        sc.font = NT.Utils.font(nameSize, 900);
-        var nameStr = dispName;
-        var nameW = NT.Utils.measureSpaced(sc, nameStr, nameSpacing);
-        if (nameW > maxNameW) {
-          nameStr = NT.Utils.fitText(sc, nameStr, maxNameW, nameSpacing);
-          nameW = NT.Utils.measureSpaced(sc, nameStr, nameSpacing);
-        }
-        var markSize = c.elected ? nm.size * (nm.markRatio || 0.9) : 0;
+        var markSize = c.elected ? Math.round(nm.size * (nm.markRatio || 0.9)) : 0;
         var gap = c.elected ? (nm.markGap || 30) : 0;
-        var groupW = pW + (pW ? pGap : 0) + nameW + markSize + gap;
-        add('name', {
-          x: conf.cx - groupW / 2, y: nm.y - nm.size,
-          w: groupW, h: nm.size * 1.25
-        });
+        if (NT.Utils.isEn && NT.Utils.isEn()) {
+          /* 英文版姓名可能兩行並與當選章／席次牌整組置中，最大寬度就是色卡寬。 */
+          var totalW = Math.min(nm.maxW || 492, conf.card.w || 452);
+          add('name', {
+            x: conf.cx - totalW / 2, y: nm.y - nm.size,
+            w: totalW, h: nm.size * 1.25
+          });
+        } else {
+          var maxNameW = Math.min(nm.maxW || 492, conf.card.w)
+            - (pW ? pW + pGap : 0) - (markSize ? markSize + gap : 0);
+          var sp = nm.spacing || 0;
+          sc.font = NT.Utils.font(nm.size, 900);
+          var naturalW = NT.Utils.measureSpaced(sc, dispName, sp);
+          var nameScale = naturalW <= maxNameW ? 1 : Math.max(0.4, maxNameW / naturalW);
+          var nameSize = nm.size * nameScale;
+          var nameSpacing = sp * nameScale;
+          sc.font = NT.Utils.font(nameSize, 900);
+          var nameStr = dispName;
+          var nameW = NT.Utils.measureSpaced(sc, nameStr, nameSpacing);
+          if (nameW > maxNameW) {
+            nameStr = NT.Utils.fitText(sc, nameStr, maxNameW, nameSpacing);
+            nameW = NT.Utils.measureSpaced(sc, nameStr, nameSpacing);
+          }
+          var groupW = pW + (pW ? pGap : 0) + nameW + markSize + gap;
+          add('name', {
+            x: conf.cx - groupW / 2, y: nm.y - nm.size,
+            w: groupW, h: nm.size * 1.25
+          });
+        }
 
         var pctW = textWidth(sc, c.pctText() + '%', conf.pct.size, 900, NT.FONT_NUM, 0);
         add('pct', {

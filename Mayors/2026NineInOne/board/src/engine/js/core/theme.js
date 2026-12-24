@@ -50,6 +50,10 @@
     ? NT.FONT_STACK                       /* 上面已經排到最前面了，別重複疊一層 */
     : '"Noto Sans UI Black",' + NT.FONT_STACK;
 
+  /* 英文版看板：政黨名稱與候選人姓名改用 Times New Roman。
+     ★ 只有字型（family）換掉，數字仍走 FONT_NUM / FONT_DISPLAY_NUM。 */
+  NT.FONT_EN = '"Times New Roman", Times, "Liberation Serif", serif';
+
   /**
    * Theme —— 色彩 / 尺寸 / 政黨樣式
    */

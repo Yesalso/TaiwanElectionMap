@@ -25,8 +25,10 @@
     this.key = raw.key;
     this.slot = slot || null;
     this.name = raw.name;
-    /* 資料檔欄位為 snake_case，這裡同時接受 camelCase，避免欄位改名時靜默失效 */
+    /* 英文看板：顯示用英文名（nameEn），照片合成等管線仍用原始中文名（rawName） */
+    this.rawName = raw.name;
     this.nameEn = raw.nameEn || raw.name_en || '';
+    if (NT.lang === 'en' && this.nameEn) this.name = this.nameEn;
     this.party = raw.party;
     this.partyShort = raw.partyShort || raw.party_short || '';
     this.partyEn = raw.partyEn || raw.party_en || '';
@@ -55,6 +57,8 @@
        姓名要印黨主席而不是黨名 —— 黨名已經在政黨標籤（chip）上）。
        沒宣告時主卡照舊印 name，22 場縣市長看板不受影響。 */
     this.leader = raw.leader || null;
+    this.leaderEn = raw.leaderEn || '';
+    if (NT.lang === 'en' && this.leaderEn) this.leader = this.leaderEn;
     /* 小卡副行替代字（2026-10-29 同上）—— 政黨當候選人時 partyDisplay() 會與
        姓名重複（都是黨名），改由資料層指定一行次要資訊，例如「候選 23 人」。
        沒宣告時走原本的 partyDisplay()，市長／總統看板不受影響。 */
@@ -63,6 +67,9 @@
        卡片保留四行的高度節奏但不印字；用 `||` 會把空字串吃成 null，
        於是又退回 partyDisplay()（＝黨名），變成一行重複的黨名。 */
     this.sub = (raw.sub === undefined || raw.sub === null) ? null : raw.sub;
+    if (NT.lang === 'en' && raw.subEn !== undefined && raw.subEn !== null) {
+      this.sub = raw.subEn;
+    }
     /* 小卡帶的排位（2026-11-28：全國看板需求）——
        第 3 名起的小卡預設「依得票數」排。全國場的候選人是政黨，票數大小
        不等於政治份量（民眾黨只推 1 人、票數比無黨籍少，但版面上要排第 3），
@@ -156,6 +163,7 @@
 
   /** 看板上實際印出來的政黨名 */
   Candidate.prototype.partyDisplay = function () {
+    if (NT.lang === 'en' && this.partyEn) return this.partyEn;
     var p = this.party || '';
     if (PARTY_DISPLAY[p]) return PARTY_DISPLAY[p];
     /* 官方全稱偶有增補（例如「無黨籍及未經政黨推薦之候選人」），
@@ -188,6 +196,7 @@
     if (!raw) throw new Error('缺少選舉資料（window.BOARD 未載入）');
     this.raw = raw;
     this.meta = raw.meta;
+    NT.lang = (raw.meta && raw.meta.lang === 'en') ? 'en' : 'zh';
 
     var list = normalizeCandidates(raw.candidates).map(function (c) {
       return new Candidate(c, c.slot);

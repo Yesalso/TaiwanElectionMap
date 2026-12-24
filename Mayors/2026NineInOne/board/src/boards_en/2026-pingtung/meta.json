@@ -1,0 +1,126 @@
+{
+  "id": "2026-pingtung",
+  "meta": {
+    "election": "2026 Nine-in-One Elections",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "屏東長",
+    "officeEn": "County Magistrate / Mayor of 屏東縣",
+    "county": "屏東縣",
+    "countyShort": "屏東",
+    "electorate": 670027,
+    "turnout": 67.44,
+    "validVotes": 440972,
+    "invalidVotes": 10918,
+    "castVotes": 451890,
+    "dataNote": "真實開票結果：屏東縣 中選會各縣市彙總（fetch_cec_2026.py）；主圖＝村里級得票地圖＋輔圖＝鄉鎮級得票地圖",
+    "header": {
+      "role": "Incumbent",
+      "name": "Chou Chun-mi",
+      "party": "DPP",
+      "partyShort": "DPP",
+      "stats": [
+        {
+          "label": "Turnout",
+          "value": "67.44%"
+        },
+        {
+          "label": "Valid votes",
+          "value": "440,972"
+        },
+        {
+          "label": "Invalid votes",
+          "value": "10,918"
+        },
+        {
+          "label": "Electorate",
+          "value": "670,027"
+        }
+      ],
+      "photoSrc": "assets/incumbent/屏東縣.png"
+    },
+    "lang": "en",
+    "countyEn": "Pingtung County"
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "蘇清泉",
+      "nameEn": "Su Ching-chuan",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "partyEn": "Kuomintang",
+      "number": 1,
+      "votes": 169953,
+      "pct": 38.54,
+      "elected": false,
+      "share": 37.61
+    },
+    {
+      "key": "c2",
+      "name": "周春米",
+      "nameEn": "Chou Chun-mi",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "partyEn": "Democratic Progressive Party",
+      "number": 2,
+      "votes": 271019,
+      "pct": 61.46,
+      "elected": true,
+      "share": 59.97
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "src": "assets/legend_nat.png",
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "inner": 0,
+      "opacity": 1,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 691.8,
+      "y": 255.3,
+      "w": 600.3,
+      "h": 1158.4
+    },
+    "map2": {
+      "x": 1283.1,
+      "y": 269.9,
+      "w": 585.7,
+      "h": 1130.2,
+      "enabled": true,
+      "allowWithLegend": true
+    },
+    "minors": {
+      "nameSize": 28,
+      "subSize": 17,
+      "pctSize": 40,
+      "votesSize": 28,
+      "votesCjkSize": 16,
+      "maxTextW": 280,
+      "votesBase": 154
+    },
+    "chip": {
+      "w": 520,
+      "h": 112,
+      "y": 922,
+      "nameSize": 56,
+      "markRatio": 1.0,
+      "padX": 12,
+      "gap": 12
+    },
+    "name": {
+      "y": 1118
+    }
+  }
+}

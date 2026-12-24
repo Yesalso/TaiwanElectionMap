@@ -1,0 +1,152 @@
+{
+  "id": "2026-taitung",
+  "meta": {
+    "election": "2026 Nine-in-One Elections",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "臺東長",
+    "officeEn": "County Magistrate / Mayor of 臺東縣",
+    "county": "臺東縣",
+    "countyShort": "臺東",
+    "electorate": 176528,
+    "turnout": 65.05,
+    "validVotes": 112213,
+    "invalidVotes": 2620,
+    "castVotes": 114833,
+    "dataNote": "真實開票結果：臺東縣 中選會各縣市彙總（fetch_cec_2026.py）；主圖＝村里級得票地圖＋輔圖＝鄉鎮級得票地圖",
+    "header": {
+      "role": "Incumbent",
+      "name": "Jao Ching-ling",
+      "party": "KMT",
+      "partyShort": "KMT",
+      "stats": [
+        {
+          "label": "Turnout",
+          "value": "65.05%"
+        },
+        {
+          "label": "Valid votes",
+          "value": "112,213"
+        },
+        {
+          "label": "Invalid votes",
+          "value": "2,620"
+        },
+        {
+          "label": "Electorate",
+          "value": "176,528"
+        }
+      ],
+      "photoSrc": "assets/incumbent/臺東縣.png"
+    },
+    "lang": "en",
+    "countyEn": "Taitung County"
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "李吳穎智",
+      "nameEn": "Li Wu Ying-chih",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 1,
+      "votes": 1374,
+      "pct": 1.22,
+      "elected": false,
+      "share": 1.2
+    },
+    {
+      "key": "c2",
+      "name": "陳瑩",
+      "nameEn": "Chen Ying",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "partyEn": "Democratic Progressive Party",
+      "number": 2,
+      "votes": 40832,
+      "pct": 36.39,
+      "elected": false,
+      "share": 35.56
+    },
+    {
+      "key": "c3",
+      "name": "王志偉",
+      "nameEn": "Wang Chih-wei",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 3,
+      "votes": 1162,
+      "pct": 1.04,
+      "elected": false,
+      "share": 1.01
+    },
+    {
+      "key": "c4",
+      "name": "吳秀華",
+      "nameEn": "Wu Hsiu-hua",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "partyEn": "Kuomintang",
+      "number": 4,
+      "votes": 68845,
+      "pct": 61.35,
+      "elected": true,
+      "share": 59.95
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "src": "assets/legend_nat.png",
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "inner": 0,
+      "opacity": 1,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 788.0,
+      "y": 272.4,
+      "w": 544.0,
+      "h": 999.0
+    },
+    "map2": {
+      "x": 1275.7,
+      "y": 272.2,
+      "w": 488.6,
+      "h": 847.6,
+      "enabled": true,
+      "allowWithLegend": true
+    },
+    "minors": {
+      "nameSize": 28,
+      "subSize": 17,
+      "pctSize": 40,
+      "votesSize": 28,
+      "votesCjkSize": 16,
+      "maxTextW": 280,
+      "votesBase": 154
+    },
+    "chip": {
+      "w": 520,
+      "h": 112,
+      "y": 922,
+      "nameSize": 56,
+      "markRatio": 1.0,
+      "padX": 12,
+      "gap": 12
+    },
+    "name": {
+      "y": 1118
+    }
+  }
+}

@@ -492,6 +492,37 @@
           Object.assign(Layout[k], overrides[k]);
         }
       });
+      /* ★ 英文版全國看板：左右主卡的得票率／票數放大（meta.layout.candidate）。
+         只覆寫左右兩份（pct / votes 等子物件），中文看板沒有這個鍵就不執行。 */
+      if (overrides.candidate) {
+        ['left', 'right'].forEach(function (k) {
+          var dst = Layout[k];
+          if (!dst) return;
+          Object.keys(overrides.candidate).forEach(function (f) {
+            var ov = overrides.candidate[f];
+            if (ov && typeof ov === 'object' && dst[f] && typeof dst[f] === 'object') {
+              Object.assign(dst[f], ov);
+            } else {
+              dst[f] = ov;
+            }
+          });
+        });
+      }
+      /* ★ 英文版政黨列（色卡下方的徽章＋黨名＋席次牌）：主卡的 chip 是左右共用
+         同一個物件，逐場用 meta.layout.chip 覆寫寬度／高度／字級／徽章比例。
+         只有英文版 boards_en 會寫這個鍵，中文看板完全不受影響。 */
+      if (overrides.chip) {
+        ['left', 'right'].forEach(function (k) {
+          if (Layout[k] && Layout[k].chip) Object.assign(Layout[k].chip, overrides.chip);
+        });
+      }
+      /* ★ 2026-12-24：英文版可再用 meta.layout.name 覆寫主卡姓名行（例如整體下移，
+         與上方照片色卡留出距離）；只寫 y 時其餘欄位不動。 */
+      if (overrides.name) {
+        ['left', 'right'].forEach(function (k) {
+          if (Layout[k] && Layout[k].name) Object.assign(Layout[k].name, overrides.name);
+        });
+      }
     }
   } catch (e) { /* 版面覆寫失敗不該毀掉整塊看板 */ }
 

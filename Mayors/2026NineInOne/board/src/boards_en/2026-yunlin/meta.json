@@ -1,0 +1,152 @@
+{
+  "id": "2026-yunlin",
+  "meta": {
+    "election": "2026 Nine-in-One Elections",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "雲林長",
+    "officeEn": "County Magistrate / Mayor of 雲林縣",
+    "county": "雲林縣",
+    "countyShort": "雲林",
+    "electorate": 551747,
+    "turnout": 67.31,
+    "validVotes": 362450,
+    "invalidVotes": 8908,
+    "castVotes": 371358,
+    "dataNote": "真實開票結果：雲林縣 中選會各縣市彙總（fetch_cec_2026.py）；主圖＝村里級得票地圖＋輔圖＝鄉鎮級得票地圖",
+    "header": {
+      "role": "Incumbent",
+      "name": "Chang Li-shan",
+      "party": "KMT",
+      "partyShort": "KMT",
+      "stats": [
+        {
+          "label": "Turnout",
+          "value": "67.31%"
+        },
+        {
+          "label": "Valid votes",
+          "value": "362,450"
+        },
+        {
+          "label": "Invalid votes",
+          "value": "8,908"
+        },
+        {
+          "label": "Electorate",
+          "value": "551,747"
+        }
+      ],
+      "photoSrc": "assets/incumbent/雲林縣.png"
+    },
+    "lang": "en",
+    "countyEn": "Yunlin County"
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "吳炳輝",
+      "nameEn": "Wu Ping-hui",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 1,
+      "votes": 3110,
+      "pct": 0.86,
+      "elected": false,
+      "share": 0.84
+    },
+    {
+      "key": "c2",
+      "name": "張嘉郡",
+      "nameEn": "Alice Chang",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "partyEn": "Kuomintang",
+      "number": 2,
+      "votes": 178188,
+      "pct": 49.16,
+      "elected": false,
+      "share": 47.98
+    },
+    {
+      "key": "c3",
+      "name": "劉建國",
+      "nameEn": "Liu Chien-kuo",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "partyEn": "Democratic Progressive Party",
+      "number": 3,
+      "votes": 178338,
+      "pct": 49.2,
+      "elected": true,
+      "share": 48.02
+    },
+    {
+      "key": "c4",
+      "name": "林佳瑜",
+      "nameEn": "Lin Chia-yu",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 4,
+      "votes": 2814,
+      "pct": 0.78,
+      "elected": false,
+      "share": 0.76
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "src": "assets/legend_nat.png",
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "inner": 0,
+      "opacity": 1,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 564.7,
+      "y": 186.0,
+      "w": 1403.9,
+      "h": 883.8
+    },
+    "map2": {
+      "x": 987.3,
+      "y": 744.7,
+      "w": 933.3,
+      "h": 587.5,
+      "enabled": true,
+      "allowWithLegend": true
+    },
+    "minors": {
+      "nameSize": 28,
+      "subSize": 17,
+      "pctSize": 40,
+      "votesSize": 28,
+      "votesCjkSize": 16,
+      "maxTextW": 280,
+      "votesBase": 154
+    },
+    "chip": {
+      "w": 520,
+      "h": 112,
+      "y": 922,
+      "nameSize": 56,
+      "markRatio": 1.0,
+      "padX": 12,
+      "gap": 12
+    },
+    "name": {
+      "y": 1118
+    }
+  }
+}

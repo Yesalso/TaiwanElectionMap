@@ -104,3 +104,6 @@ _tmp*.txt
 *.log
 logs_*/
 logs_*.txt
+
+# 海南 webfill：原始 SHP 圖資（本機保留；可由 SHP&JSON/Hainan 重建 data/）
+/AutoDrawMap/webfill_hainan/boundaries-*.shp

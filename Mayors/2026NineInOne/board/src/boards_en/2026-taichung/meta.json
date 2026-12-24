@@ -1,0 +1,140 @@
+{
+  "id": "2026-taichung",
+  "meta": {
+    "election": "2026 Nine-in-One Elections",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "臺中長",
+    "officeEn": "County Magistrate / Mayor of 臺中市",
+    "county": "臺中市",
+    "countyShort": "臺中",
+    "electorate": 2376502,
+    "turnout": 65.05,
+    "validVotes": 1531654,
+    "invalidVotes": 14291,
+    "castVotes": 1545945,
+    "dataNote": "真實開票結果：臺中市 中選會各縣市彙總（fetch_cec_2026.py）；主圖＝村里級得票地圖＋輔圖＝鄉鎮級得票地圖",
+    "header": {
+      "role": "Incumbent",
+      "name": "Lu Shiow-yen",
+      "party": "KMT",
+      "partyShort": "KMT",
+      "stats": [
+        {
+          "label": "Turnout",
+          "value": "65.05%"
+        },
+        {
+          "label": "Valid votes",
+          "value": "1,531,654"
+        },
+        {
+          "label": "Invalid votes",
+          "value": "14,291"
+        },
+        {
+          "label": "Electorate",
+          "value": "2,376,502"
+        }
+      ],
+      "photoSrc": "assets/incumbent/臺中市.png"
+    },
+    "lang": "en",
+    "countyEn": "Taichung City"
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "何欣純",
+      "nameEn": "Ho Hsin-chun",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "partyEn": "Democratic Progressive Party",
+      "number": 1,
+      "votes": 776311,
+      "pct": 50.68,
+      "elected": true,
+      "share": 50.22
+    },
+    {
+      "key": "c2",
+      "name": "洪麗華",
+      "nameEn": "Hung Li-hua",
+      "party": "司法正義黨",
+      "partyShort": "OTH",
+      "partyEn": "Law Justice Party",
+      "number": 2,
+      "votes": 14113,
+      "pct": 0.92,
+      "elected": false,
+      "color": "#D6408B",
+      "share": 0.91
+    },
+    {
+      "key": "c3",
+      "name": "江啟臣",
+      "nameEn": "Johnny Chiang",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "partyEn": "Kuomintang",
+      "number": 3,
+      "votes": 741230,
+      "pct": 48.39,
+      "elected": false,
+      "share": 47.95
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "src": "assets/legend_nat.png",
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "inner": 0,
+      "opacity": 1,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 500.7,
+      "y": 672.0,
+      "w": 1503.1,
+      "h": 729.7
+    },
+    "map2": {
+      "x": 761.3,
+      "y": 216.0,
+      "w": 1176.7,
+      "h": 571.3,
+      "enabled": true,
+      "allowWithLegend": true
+    },
+    "minors": {
+      "nameSize": 28,
+      "subSize": 17,
+      "pctSize": 40,
+      "votesSize": 28,
+      "votesCjkSize": 16,
+      "maxTextW": 280,
+      "votesBase": 154
+    },
+    "chip": {
+      "w": 520,
+      "h": 112,
+      "y": 922,
+      "nameSize": 56,
+      "markRatio": 1.0,
+      "padX": 12,
+      "gap": 12
+    },
+    "name": {
+      "y": 1118
+    }
+  }
+}

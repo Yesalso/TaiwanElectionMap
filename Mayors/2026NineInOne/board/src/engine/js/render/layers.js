@@ -92,6 +92,147 @@
   };
   NT.Marks = Marks;
 
+  /* ---------------------------------------------------------------------
+     英文版排版工具
+     - 只有「國民黨／民進黨」的政黨全名（Kuomintang /
+       Democratic Progressive Party）用「首字母大寫、其餘小寫縮為 0.52×」
+       的放大規則：大寫照原字級、小寫保留小寫字形但字級縮小；
+     - 其餘英文（其他政黨名、候選人姓名、黨主席姓名…）一律同一字級正常排版。
+     - 政黨名稱與候選人姓名使用 Times New Roman（NT.FONT_EN）；
+       數字仍走 NT.FONT_NUM / NT.FONT_DISPLAY_NUM，不在此更換。
+     --------------------------------------------------------------------- */
+  function isCapsPartyName(text) {
+    var t = String(text == null ? '' : text).trim().replace(/\s+/g, ' ');
+    /* ★ 2026-12-24（需求）：國民黨 Kuomintang 不再走「首字母放大」規則，
+       改為正常字級大小；只有民進黨 Democratic Progressive Party 保留小型大寫。 */
+    if (t === 'Democratic Progressive Party') return true;
+    /* 折行後的片段（例如「Democratic」／「Progressive Party」）也要沿用同一套
+       首字母放大規則，否則民進黨黨名折成兩行後會退回普通字級。 */
+    return /^(Democratic|Progressive|Party)(\s+(Democratic|Progressive|Party))*$/.test(t);
+  }
+
+  function enFamily(family) {
+    return family || NT.FONT_EN;
+  }
+
+  function charFontSize(ch, size) {
+    if (ch === ' ') return size * 0.52;
+    if (/[a-z]/.test(ch)) return size * 0.52;
+    if (/[A-Z0-9]/.test(ch)) return size;
+    return size * 0.52;                         /* 連字號、撇號等 */
+  }
+
+  function smallCapsWidth(ctx, text, size, weight, family, spacing) {
+    var fam = enFamily(family);
+    var chars = String(text).split('');
+    var total = 0;
+    for (var i = 0; i < chars.length; i++) {
+      var ch = chars[i];
+      if (ch === ' ') {
+        ctx.font = U.font(size * 0.52, weight, fam);
+        total += ctx.measureText(' ').width * 0.9;
+      } else {
+        ctx.font = U.font(charFontSize(ch, size), weight, fam);
+        total += ctx.measureText(ch).width;
+      }
+      if (i < chars.length - 1) total += (spacing || 0);
+    }
+    return total;
+  }
+
+  function drawSmallCaps(ctx, text, x, y, size, weight, color, spacing, align, shadow, family) {
+    var fam = enFamily(family);
+    var chars = String(text).split('');
+    ctx.save();
+    ctx.fillStyle = color || '#fff';
+    ctx.textBaseline = 'alphabetic';
+    var total = smallCapsWidth(ctx, text, size, weight, fam, spacing);
+    var cursor = x;
+    if (align === 'center') cursor = x - total / 2;
+    else if (align === 'right') cursor = x - total;
+    if (shadow) {
+      ctx.shadowColor = shadow.color;
+      ctx.shadowBlur = shadow.blur || 0;
+      ctx.shadowOffsetX = shadow.x || 0;
+      ctx.shadowOffsetY = shadow.y || 0;
+    }
+    for (var i = 0; i < chars.length; i++) {
+      var ch = chars[i];
+      if (ch !== ' ') {
+        var fs = charFontSize(ch, size);
+        ctx.font = U.font(fs, weight, fam);
+        ctx.fillText(ch, cursor, y);
+        cursor += ctx.measureText(ch).width;
+      } else {
+        ctx.font = U.font(size * 0.52, weight, fam);
+        cursor += ctx.measureText(' ').width * 0.9;
+      }
+      cursor += (spacing || 0);
+    }
+    ctx.restore();
+    return total;
+  }
+
+  /** 英文文字寬度：只有 KMT／DPP 黨名走混字級量測，其餘一般量測。 */
+  function enTextWidth(ctx, text, size, weight, spacing, family) {
+    var fam = enFamily(family);
+    if (isCapsPartyName(text)) {
+      return smallCapsWidth(ctx, text, size, weight, fam, spacing || 0);
+    }
+    ctx.save();
+    ctx.font = U.font(size, weight, fam);
+    var w = U.measureSpaced(ctx, String(text), spacing || 0);
+    ctx.restore();
+    return w;
+  }
+
+  /** 英文文字繪製：KMT／DPP 黨名走混字級，其餘一般字級（預設 Times New Roman）。 */
+  function drawEnText(ctx, text, x, y, size, weight, color, spacing, align, shadow, family) {
+    var fam = enFamily(family);
+    if (isCapsPartyName(text)) {
+      return drawSmallCaps(ctx, text, x, y, size, weight, color, spacing, align, shadow, fam);
+    }
+    return U.text(ctx, String(text), {
+      x: x, y: y, size: size, weight: weight, family: fam,
+      color: color || '#fff', align: align || 'left', baseline: 'alphabetic',
+      spacing: spacing || 0, shadow: shadow
+    });
+  }
+
+  /** 找一組字級讓英文文字塞進 maxW（單行或指定行數，按空格折行）。 */
+  function fitSmallCapsLines(ctx, text, maxW, maxSize, minSize, maxLines, spacing, weight, family) {
+    var wgt = weight || 700;
+    var words = String(text).trim().split(/\s+/);
+    var best = null;
+    for (var sz = maxSize; sz >= minSize; sz--) {
+      var lines = [], cur = '';
+      for (var i = 0; i < words.length; i++) {
+        var cand = cur ? (cur + ' ' + words[i]) : words[i];
+        var cw = enTextWidth(ctx, cand, sz, wgt, spacing || 0, family);
+        if (!cur || cw <= maxW) cur = cand;
+        else { lines.push(cur); cur = words[i]; }
+      }
+      if (cur) lines.push(cur);
+      var maxLine = 0;
+      for (var j = 0; j < lines.length; j++) {
+        maxLine = Math.max(maxLine, enTextWidth(ctx, lines[j], sz, wgt, spacing || 0, family));
+      }
+      best = { lines: lines, size: sz, width: maxLine };
+      if (lines.length <= maxLines) return best;
+    }
+    return best;
+  }
+
+  /** 一般英文字串：從 size 往下找，直到寬度 <= maxW（不回傳省略號）。 */
+  function fitPlainSize(ctx, text, maxW, size, weight, spacing, minSize) {
+    var s = size;
+    while (s > (minSize || 16)) {
+      if (enTextWidth(ctx, text, s, weight, spacing, null) <= maxW) break;
+      s -= 1;
+    }
+    return s;
+  }
+
   /* =====================================================================
      頁眉用的小工具：混字級單行（rich line）與日期字串拆解
      ===================================================================== */
@@ -318,7 +459,16 @@
          全國場只有「總計」一組數字，標籤也要用繁體（無效票／選舉人數），
          而 22 場縣市長看板的標籤沿用原字串、輸出不受影響。 */
     var rows = (meta.header && meta.header.stats && meta.header.stats.length)
-      ? meta.header.stats : [
+      ? meta.header.stats : (U_.isEn() ? [
+        { label: 'Turnout', value: meta.turnout != null
+            ? meta.turnout.toFixed(2) + '%' : '—' },
+        { label: 'Valid votes', value: meta.validVotes != null
+            ? U_.group(meta.validVotes) : '—' },
+        { label: 'Invalid votes', value: meta.invalidVotes != null
+            ? U_.group(meta.invalidVotes) : '—' },
+        { label: 'Electorate', value: meta.electorate != null
+            ? U_.group(meta.electorate) : '—' }
+      ] : [
         { label: '投票率', value: meta.turnout != null
             ? meta.turnout.toFixed(2) + '%' : '—' },
         { label: '有效票', value: meta.validVotes != null
@@ -327,23 +477,36 @@
             ? U_.voteWan(meta.invalidVotes) + ' 票' : '—' },
         { label: '选举人数', value: meta.electorate != null
             ? U_.voteWan(meta.electorate) + ' 人' : '—' }
-      ];
+      ]);
     var dateParts = splitDate(meta.date);          /* {m:'11', d:'26'} */
     var dayFamily = db.day.family || NT.FONT_DISPLAY_NUM;
-    var yearSegs = [
-      { text: String(meta.year), size: db.year.size, weight: db.year.weight,
-        family: NT.FONT_DISPLAY_NUM, color: '#fff', gapAfter: db.year.gap },
-      { text: '年', size: db.year.cjkSize, weight: db.year.cjkWeight, color: '#fff' }
-    ];
-    var daySegs = [
-      { text: dateParts.m, size: db.day.size, weight: db.day.weight,
-        family: dayFamily, color: '#fff', gapAfter: db.day.gap },
-      { text: '月', size: db.day.cjkSize, weight: db.day.cjkWeight,
-        color: '#fff', gapAfter: db.day.gap * 2.0 },
-      { text: dateParts.d, size: db.day.size, weight: db.day.weight,
-        family: dayFamily, color: '#fff', gapAfter: db.day.gap },
-      { text: '日', size: db.day.cjkSize, weight: db.day.cjkWeight, color: '#fff' }
-    ];
+    var yearSegs, daySegs;
+    if (U_.isEn()) {
+      /* 英文版：年份不帶「年」、投票日直接用 meta.dateEn（如「28 Nov」） */
+      yearSegs = [
+        { text: String(meta.year), size: db.year.size, weight: db.year.weight,
+          family: NT.FONT_DISPLAY_NUM, color: '#fff' }
+      ];
+      daySegs = [
+        { text: meta.dateEn || meta.date || '', size: db.day.size,
+          weight: db.day.weight, color: '#fff' }
+      ];
+    } else {
+      yearSegs = [
+        { text: String(meta.year), size: db.year.size, weight: db.year.weight,
+          family: NT.FONT_DISPLAY_NUM, color: '#fff', gapAfter: db.year.gap },
+        { text: '年', size: db.year.cjkSize, weight: db.year.cjkWeight, color: '#fff' }
+      ];
+      daySegs = [
+        { text: dateParts.m, size: db.day.size, weight: db.day.weight,
+          family: dayFamily, color: '#fff', gapAfter: db.day.gap },
+        { text: '月', size: db.day.cjkSize, weight: db.day.cjkWeight,
+          color: '#fff', gapAfter: db.day.gap * 2.0 },
+        { text: dateParts.d, size: db.day.size, weight: db.day.weight,
+          family: dayFamily, color: '#fff', gapAfter: db.day.gap },
+        { text: '日', size: db.day.cjkSize, weight: db.day.cjkWeight, color: '#fff' }
+      ];
+    }
 
     var yM = measureRich(ctx, yearSegs, db.year.gap, db.year.gapAfter);
     var dM = measureRich(ctx, daySegs, db.day.gap, db.day.gapAfter);
@@ -403,12 +566,13 @@
     var boxX = db.cx - boxW / 2;
 
     /* ---------------- 左：國旗（白卡，填滿卡片） ----------------
-       九合一看板左上固定放國旗（總統看板同款）；縣徽改放最右側。 */
+       九合一看板左上固定放國旗（總統看板同款）；縣徽改放最右側。
+       ★ 英文版：要求移除左上國旗、標題左移，因此不載入／不繪製國旗。 */
     var sealConf = H.seal;
     var sealGap = sealConf.gap || 0;
     var sealH = boxH * (sealConf.hRatio === undefined ? 1 : sealConf.hRatio);
     var sealY = db.y + (boxH - sealH) / 2;
-    var seal = this.assets.rocFlag || this.assets.citySeal;
+    var seal = U_.isEn() ? null : (this.assets.rocFlag || this.assets.citySeal);
     var sealBox = null;
     if (seal && seal.width) {
       var sealW = sealH * seal.width / seal.height;
@@ -427,7 +591,7 @@
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(seal, sealBox.x, sealBox.y, sealBox.w, sealBox.h);
       ctx.restore();
-    } else {
+    } else if (!U_.isEn()) {
       var r = sealH * 0.30;
       sealBox = { x: sealConf.x, y: sealY, w: sealH, h: sealH };
       Marks.voteMark(ctx, sealBox.x + sealH / 2, sealY + sealH / 2,
@@ -436,15 +600,28 @@
     this.assets.sealRect = sealBox;
 
     /* ---------------- 左中：標題（讓開國旗卡片） ---------------- */
-    var ltX = sealBox ? (sealBox.x + sealBox.w + sealGap) : H.leftText.x;
+    var ltX = U_.isEn() ? H.leftText.x
+      : (sealBox ? (sealBox.x + sealBox.w + sealGap) : H.leftText.x);
+    /* 英文版標題較長：先量寬，放不進「國旗右緣 → 日期圓盤左緣」之間就等比縮字級 */
+    var titleSize = H.leftText.size;
+    if (U_.isEn()) {
+      var availTitle = boxX - ltX - 24;
+      ctx.save();
+      ctx.font = U_.font(titleSize, H.leftText.weight);
+      var rawTitleW = U_.measureSpaced(ctx, meta.election, H.leftText.spacing);
+      ctx.restore();
+      if (rawTitleW > availTitle && rawTitleW > 0) {
+        titleSize = Math.max(28, Math.floor(titleSize * availTitle / rawTitleW));
+      }
+    }
     var nameM = measureRich(ctx, [{
-      text: meta.election, size: H.leftText.size, weight: H.leftText.weight
+      text: meta.election, size: titleSize, weight: H.leftText.weight
     }], 0, 0);
     var blockCY = db.y + boxH / 2;
     var titleBaseY = blockCY + (nameM.ascent - nameM.descent) / 2;
     U_.text(ctx, meta.election, {
       x: ltX, y: titleBaseY,
-      size: H.leftText.size, weight: H.leftText.weight,
+      size: titleSize, weight: H.leftText.weight,
       color: T.BG.text, baseline: 'alphabetic',
       spacing: H.leftText.spacing,
       shadow: { color: 'rgba(0,0,0,0.5)', blur: 14, y: 4 }
@@ -457,9 +634,10 @@
          全國場的標題已經是「2026年九合一選舉」，再頂一行「全國」是多餘的；
          但 meta.county 仍要是「全國」（PNG 檔名、清單、rail 都靠它）。 */
     var lc = H.leftText.county || null;
-    if (lc && meta.county && meta.countyLine !== false) {
+    var countyText = (U_.isEn() && meta.countyEn) ? meta.countyEn : meta.county;
+    if (lc && countyText && meta.countyLine !== false) {
       var lcSize = lc.size || Math.round(H.leftText.size * 0.6);
-      U_.text(ctx, meta.county, {
+      U_.text(ctx, countyText, {
         x: ltX, y: titleBaseY + (lc.gap || 0) + lcSize * 0.82,
         size: lcSize, weight: lc.weight || 700,
         color: lc.color || 'rgba(255,255,255,0.85)',
@@ -609,27 +787,57 @@
             incPhoto.width * cs, incPhoto.height * cs);
           ctx.restore();
         }
-        ctx.save();
-        ctx.strokeStyle = U_.alpha(incTheme.light, 0.9);
-        ctx.lineWidth = 2.5;
-        U_.roundRectPath(ctx, px, inc.card.y, inc.card.w, inc.card.h, inc.card.radius);
-        ctx.stroke();
-        ctx.restore();
+        /* ★ 英文版：照片外框（亮線描邊）移除，只保留圓角照片／底色。 */
+        if (!U_.isEn()) {
+          ctx.save();
+          ctx.strokeStyle = U_.alpha(incTheme.light, 0.9);
+          ctx.lineWidth = 2.5;
+          U_.roundRectPath(ctx, px, inc.card.y, inc.card.w, inc.card.h, inc.card.radius);
+          ctx.stroke();
+          ctx.restore();
+        }
       }
 
-      var roleLabel = (hdr && hdr.role !== undefined) ? hdr.role : '時任縣市長';
-      U_.text(ctx, roleLabel, {
-        x: inc.textRight, y: inc.line1Y, size: inc.line1Size, weight: 700,
-        color: T.BG.textFaint, align: 'right', baseline: 'middle', spacing: 6
-      });
-      U_.text(ctx, incName, {
-        x: inc.textRight, y: inc.line2Y, size: inc.line2Size, weight: 900,
-        color: '#fff', align: 'right', baseline: 'middle'
-      });
-      U_.text(ctx, incParty, {
-        x: inc.textRight, y: inc.line3Y, size: inc.line3Size, weight: 700,
-        color: U_.alpha(incTheme.light, 0.95), align: 'right', baseline: 'middle'
-      });
+      if (U_.isEn()) {
+        /* 英文版：右側文字改為「Incumbent／姓名／政黨全名」，
+           限制在圖例右緣到 textRight 之間，縮字＋必要時折行，不壓圖例。 */
+        var legendRight = (L.legend && !L.legend.disabled)
+          ? (L.legend.x + (L.legend.w || 0)) : 0;
+        var incAvail = Math.max(120, inc.textRight - (legendRight ? legendRight + 24 : 24));
+        var roleLabelEn = (hdr && hdr.role) ? String(hdr.role)
+          .replace(/\s+(Mayor|Magistrate|President)$/i, '') : 'Incumbent';
+        U_.text(ctx, roleLabelEn, {
+          x: inc.textRight, y: inc.line1Y - 4, size: 22, weight: 700,
+          color: T.BG.textFaint, align: 'right', baseline: 'middle', spacing: 4
+        });
+        var nmSizeEn = fitPlainSize(ctx, incName, incAvail, inc.line2Size, 900, 0, 22);
+        drawEnText(ctx, incName, inc.textRight,
+          inc.line2Y - 4 + nmSizeEn * 0.35, nmSizeEn, 900, '#fff', 0, 'right', null);
+        var pLay = fitSmallCapsLines(ctx, incParty, incAvail, 26, 16, 2, 1);
+        if (pLay) {
+          var pLineH = pLay.size * 1.12;
+          var pTop = 178 - pLay.lines.length * pLineH / 2;
+          for (var pi = 0; pi < pLay.lines.length; pi++) {
+            drawEnText(ctx, pLay.lines[pi], inc.textRight,
+              pTop + pi * pLineH + pLay.size * 0.80, pLay.size, 700,
+              U_.alpha(incTheme.light, 0.95), 1, 'right');
+          }
+        }
+      } else {
+        var roleLabel = (hdr && hdr.role !== undefined) ? hdr.role : '時任縣市長';
+        U_.text(ctx, roleLabel, {
+          x: inc.textRight, y: inc.line1Y, size: inc.line1Size, weight: 700,
+          color: T.BG.textFaint, align: 'right', baseline: 'middle', spacing: 6
+        });
+        U_.text(ctx, incName, {
+          x: inc.textRight, y: inc.line2Y, size: inc.line2Size, weight: 900,
+          color: '#fff', align: 'right', baseline: 'middle'
+        });
+        U_.text(ctx, incParty, {
+          x: inc.textRight, y: inc.line3Y, size: inc.line3Size, weight: 700,
+          color: U_.alpha(incTheme.light, 0.95), align: 'right', baseline: 'middle'
+        });
+      }
     }
   };
 
@@ -920,8 +1128,38 @@
     var cp = conf.chip;
     var chipX = cx - cp.w / 2;
 
+    /* 全國看板席次牌：改放在政黨列右側（如 [10] 在 Democratic Progressive Party 右邊），
+       高度 0.64×姓名字級、寬高比 1.34，與參考圖一致。 */
+    var nm = conf.name;
+    var hasSeat = c.seats !== null && c.seats !== undefined;
+    var seatW = 0, seatH = 0, seatGap = 0, baseSeatW = 0;
+    if (hasSeat) {
+      var baseSeatH = Math.round(nm.size * 0.64);
+      baseSeatW = Math.round(baseSeatH * 1.34);
+      /* ★ 2026-12-24（需求）：英文版全國看板席次牌的水平寬度固定為
+         meta.layout.chip.seatW（版面座標 160px ＝ 4K 出圖 240px），
+         高度沿用原本的 1.34 寬高比。中文版仍走原倍率。 */
+      if (U.isEn() && cp.seatW) {
+        seatW = Math.round(cp.seatW);
+        seatH = Math.round(seatW / 1.34);
+      } else {
+        var seatScale = U.isEn() ? 1.25 : 1;
+        seatH = Math.round(nm.size * 0.64 * seatScale);
+        seatW = Math.round(seatH * 1.34);
+      }
+      seatGap = Math.round(nm.size * 0.18);
+    }
+
+    /* 英文版全國看板（有席次牌）：一列排開
+       - 左卡（賴清德）：[黨徽] [單行黨名] [席次牌]（席次牌靠內側右緣）
+       - 右卡（鄭麗文）：[席次牌] [黨徽] [單行黨名]（席次牌靠內側左緣）
+       黨名一律單行、放不下就縮字（不折行）；其他場次／中文版維持原邏輯。 */
+    var enSeatLayout = U.isEn() && hasSeat;
     var markW = cp.h * (cp.markRatio === undefined ? 0.42 : cp.markRatio);
-    var gap1 = 20;
+    /* ★ 2026-12-24：英文版逐場在 meta.layout.chip 覆寫水平內距 padX 與元素間距 gap；
+       中文看板沒有這兩個鍵，沿用原值（左右各 24px、間距 20/14px）。 */
+    var chipPadX = cp.padX === undefined ? 24 : cp.padX;
+    var gap1 = cp.gap === undefined ? (enSeatLayout ? 14 : 20) : cp.gap;
     /* 推薦政黨段（2026-10-19 個案：無黨籍候選人由某政黨背書，如 1996 林洋港
        ＝新黨支持）。有推薦且不是自己同黨時，標籤變成
        「[政黨徽章] 政黨名  [推薦徽章] 新黨支持」，推薦徽章略小、
@@ -936,17 +1174,55 @@
     ctx.font = U.font(recLabelSize, 700);
     var recLabelW = recKey ? ctx.measureText(recLabel).width : 0;
     ctx.restore();
-    /* 膠囊左右各留 24px 內距，扣掉徽章與間隔（含推薦段），才是黨名可用寬度 */
-    var labelMax = cp.w - 48 - markW - gap1 - recMarkW - recGap - recLabelW;
+    /* 膠囊左右各留 chipPadX（預設 24px）內距，扣掉徽章與間隔（含推薦段與右側席次牌），
+       才是黨名可用寬度 */
+    var labelMax = cp.w - chipPadX * 2 - markW - gap1 - recMarkW - recGap - recLabelW
+      - (hasSeat ? baseSeatW + seatGap : 0);
+    var isRightCard = conf.cx > L.W / 2;
+    var emblemX = 0, labelX = 0, enBadgeX = 0;
+    if (enSeatLayout) {
+      var innerPad = chipPadX;
+      if (isRightCard) {
+        enBadgeX = chipX + innerPad;
+        emblemX = enBadgeX + seatW + gap1;
+        labelX = emblemX + markW + gap1;
+        labelMax = chipX + cp.w - innerPad - labelX;
+      } else {
+        emblemX = chipX + innerPad;
+        labelX = emblemX + markW + gap1;
+        enBadgeX = chipX + cp.w - innerPad - seatW;
+        labelMax = enBadgeX - gap1 - labelX;
+      }
+    }
     var partyLabel = c.partyDisplay();
-    ctx.save();
-    ctx.font = U.font(cp.nameSize, 900);
-    partyLabel = U.fitText(ctx, partyLabel, Math.max(labelMax, 40), 0);
-    var nameW = ctx.measureText(partyLabel).width;
-    ctx.restore();
+    var partyLinesEn = null, partySizeEn = cp.nameSize, nameW = 0;
+    if (U.isEn()) {
+      /* 英文版：政黨全名（Kuomintang / Democratic Progressive Party）用小型大寫；
+         一律優先單行、放不下就從 cp.nameSize 往下縮字（不折行），
+         真的縮到最小仍塞不下（極長小黨名）才退回兩行。 */
+      var pfit = fitSmallCapsLines(ctx, partyLabel, Math.max(labelMax, 40),
+        cp.nameSize, 10, 1, 0, 900);
+      if (pfit.lines.length > 1) {
+        pfit = fitSmallCapsLines(ctx, partyLabel, Math.max(labelMax, 40),
+          cp.nameSize, 16, 2, 0, 900);
+      }
+      partyLinesEn = pfit.lines;
+      partySizeEn = pfit.size;
+      for (var pli = 0; pli < partyLinesEn.length; pli++) {
+        nameW = Math.max(nameW, enTextWidth(ctx, partyLinesEn[pli], partySizeEn, 900, 0, null));
+      }
+    } else {
+      ctx.save();
+      ctx.font = U.font(cp.nameSize, 900);
+      partyLabel = U.fitText(ctx, partyLabel, Math.max(labelMax, 40), 0);
+      nameW = ctx.measureText(partyLabel).width;
+      ctx.restore();
+    }
 
     var total = markW + gap1 + nameW + recMarkW + recGap + recLabelW;
-    var sx = chipX + (cp.w - total) / 2;
+    /* 有席次牌時：政黨徽章靠左、黨名接在後面，席次牌靠右（見下方）；否則維持整組置中 */
+    var sx = enSeatLayout ? emblemX : (hasSeat ? chipX + 24 : chipX + (cp.w - total) / 2);
+    var partyTextX = enSeatLayout ? labelX : sx + markW + gap1;
 
     /* 徽章：使用者提供的政黨圖（assets/party_*.png）。
        ★ 圓外已經透明 —— 由 tools/build_board.py 的靜態素材透明化處理
@@ -971,14 +1247,25 @@
       x: sx, y: markY, w: markW, h: markW,
       source: (this.assets.partyMarkSource || {})[c.partyKey] || 'fallback'
     };
-    U.text(ctx, partyLabel, {
-      x: sx + markW + gap1, y: cp.y + cp.h / 2, size: cp.nameSize, weight: 900,
-      color: '#fff', baseline: 'middle'
-    });
+    if (U.isEn()) {
+      /* 政黨名各行列：整組在標籤帶內垂直置中（字級 40 / 兩行 34 都依同一規則） */
+      var pLineH = partySizeEn * 1.12;
+      var pMid = cp.y + cp.h / 2;
+      var pBase = pMid - (partyLinesEn.length - 1) * pLineH / 2 + partySizeEn * 0.33;
+      for (var pj = 0; pj < partyLinesEn.length; pj++) {
+        drawEnText(ctx, partyLinesEn[pj], partyTextX,
+          pBase + pj * pLineH, partySizeEn, 900, '#fff', 0, 'left');
+      }
+    } else {
+      U.text(ctx, partyLabel, {
+        x: partyTextX, y: cp.y + cp.h / 2, size: cp.nameSize, weight: 900,
+        color: '#fff', baseline: 'middle'
+      });
+    }
 
     /* 推薦政黨段：小徽章 + 「推薦」二字，排在政黨名之後 */
     if (recKey) {
-      var recSx = sx + markW + gap1 + nameW + recGap;
+      var recSx = partyTextX + nameW + recGap;
       var recMarkY = cp.y + (cp.h - recMarkW) / 2;
       var recMark = (this.assets.partyMarks || {})[recKey];
       if (recMark) {
@@ -997,83 +1284,99 @@
       });
     }
 
-    /* ------------------------- 3. 當選標誌 + 姓名 -------------------------
-       當選者在姓名左側貼上當選標誌（使用者提供的圖，不是打勾），
-       並且把「標誌 + 姓名」整組置中，避免偏一邊。
-       ★ 九合一：姓名超長（如「谷辣斯．尤達卡 Kolas Yotaka」）會撐寬壓到
-         右側區級圖。先**縮小字號**塞進 maxNameW（下限 0.4 倍）；仍超才
-         fitText 截斷兜底。 */
-    var nm = conf.name;
-    /* ★ 2026-10-29 全國看板：candidates 是政黨 → 姓名行印**黨主席**（c.leader），
-       席次則是一塊獨立的牌匾畫在姓名左邊（像參考圖「259 ✓ 岸田文雄」）。
-       色卡本身是照片位，不再放任何數字。沒有 c.leader / c.seats 的場次走原路徑。 */
-    var dispName = c.leader || c.name;
-    var pW = 0, pH = 0, pGap = 0;
-    if (c.seats !== null && c.seats !== undefined) {
-      /* ★ 2026-10-29：去掉「✓」之後牌匾不必留位給勾，改成「牌高 0.86×姓名字級、
-         寬 1.34×牌高」，數字可以放到 1.05×牌高（原本 0.78）。
-         牌變高變寬一點，姓名可用寬度會少 1x 個 px —— 由 nameScale 自動吸收。 */
-      pH = Math.round(nm.size * 0.86);
-      pW = Math.round(pH * 1.34);
-      pGap = Math.round(nm.size * 0.22);
-    }
-    /* 姓名可用寬度＝min(原本上限, 色卡寬) − 席次牌寬：整組（牌 + 姓名）不得超出色卡 */
-    var maxNameW = Math.min(nm.maxW || 492, (conf.card && conf.card.w) || 452)
-      - (pW ? pW + pGap : 0);
-    var sp = nm.spacing || 0;
-    ctx.save();
-    ctx.font = U.font(nm.size, 900);
-    var naturalW = U.measureSpaced(ctx, dispName, sp);
-    ctx.restore();
-    var nameScale = naturalW <= maxNameW ? 1 : Math.max(0.4, maxNameW / naturalW);
-    var nameSize = nm.size * nameScale;
-    var nameSpacing = sp * nameScale;               /* 字距隨字號等比縮 */
-    ctx.save();
-    ctx.font = U.font(nameSize, 900);
-    var nameText = dispName;
-    var nameW = U.measureSpaced(ctx, nameText, nameSpacing);
-    if (nameW > maxNameW) {
-      nameText = U.fitText(ctx, nameText, maxNameW, nameSpacing);
-      nameW = U.measureSpaced(ctx, nameText, nameSpacing);
-    }
-    ctx.restore();
-
-    var markSize = c.elected ? nm.size * (nm.markRatio || 0.9) : 0;
-    var gap = c.elected ? (nm.markGap || 30) : 0;
-    var groupW = pW + (pW ? pGap : 0) + nameW + markSize + gap;
-    var gx = cx - groupW / 2;
-
-    /* 席次牌：姓名左邊的獨立牌匾（政黨色底 + 席次 + 打勾）
-       ★ 2026-10-29 第五版（使用者要求）：不畫外框、改成**直角矩形**、
-         不印「席」字、數字放大到 0.78×牌高（原本 0.62 且要擠一個「席」）。 */
-    if (pW) {
-      var py = nm.y - nm.size * 0.38 - pH / 2;      /* 對齊姓名的視覺中心 */
+    /* 全國看板席次牌：畫在政黨列（徽章＋黨名）的最右側，不是姓名左邊。
+       與參考圖一致：左邊政黨徽章、中間黨名、右邊席次數字牌。 */
+    if (hasSeat) {
+      /* 英文版全國看板：左卡席次牌靠右（內側）、右卡靠左（內側）；
+         中文／其他場次維持原置中放大方式。 */
+      var bx = enSeatLayout ? enBadgeX
+        : (chipX + cp.w - 24 - baseSeatW / 2) - seatW / 2;
+      var by = cp.y + (cp.h - seatH) / 2;
       ctx.save();
       ctx.shadowColor = U.alpha(th.main, 0.55);
       ctx.shadowBlur = 26;
       ctx.shadowOffsetY = 8;
       ctx.fillStyle = th.main;
-      ctx.fillRect(gx, py, pW, pH);
+      ctx.fillRect(bx, by, seatW, seatH);
       ctx.restore();
-      seatBadge(ctx, gx, py, pW, pH, c.seats, {
-        numSize: pH * 1.05, cjk: false,
+      seatBadge(ctx, bx, by, seatW, seatH, c.seats, {
+        numSize: seatH * 1.05, cjk: false,
         plaque: true, ink: th.dark
       });
     }
 
-    if (c.elected && this.assets.electedMark) {
-      /* 對齊 CJK 字身框的視覺中心（baseline 往上約 0.38em） */
-      Marks.stamp(ctx, this.assets.electedMark,
-        gx + pW + (pW ? pGap : 0) + markSize / 2, nm.y - nm.size * 0.38, markSize);
+    /* ------------------------- 3. 姓名 -------------------------
+       ★ 全國看板的席次牌已移到政黨列右側（見上），姓名列不再放牌匾，
+         因此英文黨主席姓名（如 Lai Ching-te）可完整使用色卡寬度、字級放到最大。
+       ★ 九合一：姓名超長（如「谷辣斯．尤達卡 Kolas Yotaka」）會撐寬壓到
+         右側區級圖。先**縮小字號**塞進 maxNameW（下限 0.4 倍）；仍超才
+         fitText 截斷兜底。 */
+    /* ★ 2026-10-29 全國看板：candidates 是政黨 → 姓名行印**黨主席**（c.leader）。
+       色卡本身是照片位，不再放任何數字。 */
+    var dispName = c.leader || c.name;
+    /* 姓名可用寬度＝min(原本上限, 色卡寬)：整組不得超出色卡 */
+    var isEn = U.isEn();
+    var maxNameW = Math.min(nm.maxW || 492, (conf.card && conf.card.w) || 452);
+    var sp = nm.spacing || 0;
+    var nameSize = nm.size, nameSpacing = sp;
+    var nameText = dispName;
+    var nameLines = [dispName], wrapped = false;
+    var nameW = 0;
+
+    if (isEn) {
+      /* 英文版（Times New Roman、一般字級）：姓名一律單行，不換行；
+         寬度超過 maxNameW 時等比縮小字級塞進色卡（完整顯示、不截斷）。 */
+      nameText = String(dispName).replace(/\s+/g, ' ').trim();
+      nameLines = [nameText];
+      var singleW = enTextWidth(ctx, nameText, nm.size, 900, sp, null);
+      nameSize = singleW <= maxNameW ? nm.size : nm.size * maxNameW / singleW;
+      nameSpacing = sp * nameSize / nm.size;
+      nameW = enTextWidth(ctx, nameText, nameSize, 900, nameSpacing, null);
+    } else {
+      ctx.save();
+      ctx.font = U.font(nm.size, 900);
+      var naturalW = U.measureSpaced(ctx, dispName, sp);
+      ctx.restore();
+      var nameScale = naturalW <= maxNameW ? 1 : Math.max(0.4, maxNameW / naturalW);
+      nameSize = nm.size * nameScale;
+      nameSpacing = sp * nameScale;
+      ctx.save();
+      ctx.font = U.font(nameSize, 900);
+      nameW = U.measureSpaced(ctx, nameText, nameSpacing);
+      if (nameW > maxNameW) {
+        nameText = U.fitText(ctx, nameText, maxNameW, nameSpacing);
+        nameW = U.measureSpaced(ctx, nameText, nameSpacing);
+      }
+      ctx.restore();
     }
 
-    U.text(ctx, nameText, {
-      x: gx + pW + (pW ? pGap : 0) + markSize + gap, y: nm.y,
-      size: nameSize, weight: 900,
-      color: '#fff', align: 'left', baseline: 'alphabetic',
-      spacing: nameSpacing,
-      shadow: { color: 'rgba(0,0,0,0.65)', blur: 22, y: 6 }
-    });
+    var groupW = nameW;
+    var gx = cx - groupW / 2;
+    /* 兩行姓名時，文字仍以兩行整體的視覺中心往上下排（英文版兩行塊略下移，
+       讓第一行上緣不碰到政黨標籤） */
+    var nameCenterY = wrapped
+      ? (isEn ? (nm.y - nm.size * 0.23) : (nm.y - nm.size * 0.38 + 4))
+      : (nm.y - nm.size * 0.38);
+    var nameLineH = nameSize * 1.02;
+    var nameBase1 = wrapped
+      ? (nameCenterY - nameLineH / 2 + nameSize * 0.36) : nm.y;
+
+    var nameX = gx;
+    if (isEn) {
+      for (var nli = 0; nli < nameLines.length; nli++) {
+        drawEnText(ctx, nameLines[nli], nameX,
+          nameBase1 + nli * nameLineH, nameSize, 900, '#fff', nameSpacing,
+          'left', { color: 'rgba(0,0,0,0.65)', blur: 22, y: 6 });
+      }
+    } else {
+      U.text(ctx, nameText, {
+        x: nameX, y: nm.y,
+        size: nameSize, weight: 900,
+        color: '#fff', align: 'left', baseline: 'alphabetic',
+        spacing: nameSpacing,
+        shadow: { color: 'rgba(0,0,0,0.65)', blur: 22, y: 6 }
+      });
+    }
 
     /* ------------------------- 3.5 副手行（有宣告才畫） -------------------------
        參考樣板的「Vice: 姓名（政黨）」：「副手：」小一級用暗色、姓名白字、
@@ -1081,16 +1384,50 @@
        市長選舉（無 vice 資料）整行跳過，版面與既有輸出完全不變。 */
     if (c.vice) drawViceLine(ctx, c, cx, conf.vice);
 
-    /* ------------------------- 4. 得票率 ------------------------- */
+    /* ------------------------- 4. 得票率 + 當選標誌（右側） -------------------------
+       當選標誌貼在得票率右邊（不再貼姓名左邊）；兩者當成一組置中色卡。
+       若「得票率 + 標誌」比色卡寬，得票率先縮一級字，沿用原本允許的左右出血。 */
+    var pctText = c.pctText() + '%';
+    var pctSize = conf.pct.size;
+    var hasPctMark = !!(c.elected && this.assets.electedMark);
+    var pctMarkSize = hasPctMark ? Math.round(pctSize * 0.62) : 0;
+    var pctMarkGap = hasPctMark ? Math.round(pctSize * 0.15) : 0;
+    ctx.save();
+    ctx.font = U.font(pctSize, 900, NT.FONT_NUM);
+    var pctW = ctx.measureText(pctText).width;
+    /* ★ 英文版：得票率字級固定用 conf.pct.size（與沒有當選標誌的候選人相同）；
+       當選標誌只是接在右側、整組置中，不再為了塞進色卡而縮小得票率。
+       非英文版維持原本的塞入縮字邏輯。 */
+    if (hasPctMark && !U.isEn()) {
+      var pctAllowed = (conf.card && conf.card.w) || 452;
+      var pctMaxW = pctAllowed - pctMarkSize - pctMarkGap - 16;
+      if (pctW > pctMaxW) {
+        pctSize = pctSize * pctMaxW / pctW;
+        ctx.font = U.font(pctSize, 900, NT.FONT_NUM);
+        pctW = ctx.measureText(pctText).width;
+      }
+    }
+    var pctMt = ctx.measureText(pctText);
+    ctx.restore();
+    var pctStartX = cx - (pctW + (hasPctMark ? pctMarkSize + pctMarkGap : 0)) / 2;
     ctx.save();
     ctx.shadowColor = U.alpha(th.light, 0.5);
     ctx.shadowBlur = 36;
     ctx.shadowOffsetY = 7;
-    U.text(ctx, c.pctText() + '%', {
-      x: cx, y: conf.pct.y, size: conf.pct.size, weight: 900,
-      family: NT.FONT_NUM, color: th.light, align: 'center', baseline: 'alphabetic'
+    U.text(ctx, pctText, {
+      x: hasPctMark ? pctStartX : cx, y: conf.pct.y, size: pctSize, weight: 900,
+      family: NT.FONT_NUM, color: th.light,
+      align: hasPctMark ? 'left' : 'center', baseline: 'alphabetic'
     });
     ctx.restore();
+    if (hasPctMark) {
+      var pctCenterY = conf.pct.y -
+        ((pctMt.actualBoundingBoxAscent || pctSize * 0.72) -
+         (pctMt.actualBoundingBoxDescent || 0)) / 2;
+      Marks.stamp(ctx, this.assets.electedMark,
+        pctStartX + pctW + pctMarkGap + pctMarkSize / 2,
+        pctCenterY, pctMarkSize);
+    }
 
     /* ------------------------- 5. 得票數（數字大、萬/票小） ------------------------- */
     drawVotes(ctx, c, cx, conf.votes, 'center',
@@ -1213,6 +1550,9 @@
 
   /** 量「一行文字」在某字級下的寬度（含字距）。 */
   function lineWidth(ctx, text, size, weight, spacing, family) {
+    if (U.isEn()) {
+      return enTextWidth(ctx, String(text), size, weight, spacing || 0, family);
+    }
     ctx.save();
     ctx.font = U.font(size, weight, family);
     var w = U.measureSpaced(ctx, text, spacing || 0);
@@ -1236,6 +1576,8 @@
 
   /** 把一行字塞進 maxW：塞得下原樣回傳，塞不下才逐字刪（極端情況的保險）。 */
   function fitLine(ctx, text, size, weight, spacing, maxW) {
+    /* 英文版：不截斷、不加省略號；寬度已由 capFactor 整張卡縮字收斂。 */
+    if (U.isEn()) return String(text);
     ctx.save();
     ctx.font = U.font(size, weight);
     var s = (maxW === null || maxW === undefined
@@ -1265,7 +1607,7 @@
    */
   function capFactor(widest, maxW) {
     if (!maxW || widest <= maxW) return 1;
-    return Math.max(0.7, maxW / widest);
+    return Math.max(U.isEn() ? 0.35 : 0.7, maxW / widest);
   }
 
   /* ---------------------------------------------------------------------
@@ -1520,7 +1862,7 @@
     var colW = Math.max(wName, wSub, wPct, wVotes);
     /* 文字自然寬超過上限 → 整張卡縮字級（不截字） */
     var cap = capFactor(colW, m.maxTextW);
-    if (cap < 1 && (depth || 0) < 3) {
+    if (cap < 1 && (depth || 0) < (U.isEn() ? 6 : 3)) {
       return this.specSmall(ctx, c, m, fit * cap, (depth || 0) + 1);
     }
     /* 方塊尺寸：有席次條時加高到小卡帶（寬度不變 —— 照片位保持 92 寬，
@@ -1588,26 +1930,44 @@
     for (li = 0; li < nameLines.length; li++) {
       wName = Math.max(wName, lineWidth(ctx, nameLines[li], nS, 900, 2 * fit));
     }
+    /* 英文版：姓名過長時只縮姓名本身（單行、不換行），其餘欄位維持原字級；
+       非英文版（中文）維持整張卡等比縮字。 */
+    var nName = nS, wNameUsed = wName;
+    if (U.isEn() && b.maxTextW && wName > b.maxTextW) {
+      nName = nS * b.maxTextW / wName;
+      wNameUsed = b.maxTextW;
+    }
     var wSub = lineWidth(ctx, sub, sS, 700, 1 * fit);
     var wParty = showParty ? lineWidth(ctx, party, ptS, 700, 1 * fit) : 0;
     var wPct = lineWidth(ctx, pct, pS, 900, 0, NT.FONT_NUM);
     var wVotes = votesLineWidth(ctx, c, vS, vC);
-    var colW = Math.max(wName, wSub, wParty, wPct, wVotes);
+    var colW = Math.max(wNameUsed, wSub, wParty, wPct, wVotes);
     var cap = capFactor(colW, b.maxTextW);
-    if (cap < 1 && (depth || 0) < 3) {
+    if (cap < 1 && (depth || 0) < (U.isEn() ? 6 : 3)) {
       return this.specBig(ctx, c, m, fit * cap, (depth || 0) + 1);
+    }
+    var stackH;
+    if (U.isEn()) {
+      var nlBig = nameLines.length;
+      var nameBlockH = nlBig * nName + (nlBig - 1) * b.lineGap1 * fit;
+      stackH = nameBlockH + fit * (b.lineGap1 + b.subSize
+        + (showParty ? b.lineGap2 + b.partySize : 0)
+        + b.stackGap + b.pctSize + b.votesGap + b.votesSize);
+    } else {
+      stackH = bigStackHeight(b, fit, showParty, nameLines.length);
     }
     return {
       kind: 'big', c: c, fit: fit, colW: colW,
       blockH: blkH, blockW: blkW,
-      stackH: bigStackHeight(b, fit, showParty, nameLines.length),
+      stackH: stackH,
       w: b.padL + blkW + b.blockGap + colW + b.padR,
       name: c.name, nameLines: nameLines,
       sub: sub, party: party, showParty: showParty, pct: pct,
+      nName: nName,
       nS: nS, sS: sS, ptS: ptS, pS: pS, vS: vS, vC: vC,
       gap1: b.lineGap1 * fit, gap2: b.lineGap2 * fit,
       stackGap: b.stackGap * fit, votesGap: b.votesGap * fit,
-      wName: wName, wSub: wSub, wParty: wParty, wPct: wPct, wVotes: wVotes
+      wName: wNameUsed, wNameRaw: wName, wSub: wSub, wParty: wParty, wPct: wPct, wVotes: wVotes
     };
   };
 
@@ -1636,7 +1996,7 @@
     var rows = [], maxNameW = 0, maxVotesW = 0;
     for (i = 0; i < n; i++) {
       var c = list[i];
-      var votes = U.voteWan(c.votes) + '票';
+      var votes = U.voteWan(c.votes) + (U.isEn() ? '' : '票');
       var nw = lineWidth(ctx, c.name, size, 900, 1 * fit);
       var vw = lineWidth(ctx, votes, size, 700, 0, NT.FONT_NUM);
       if (nw > maxNameW) maxNameW = nw;
@@ -1646,7 +2006,7 @@
     var colW = dashW + (o.dash ? o.dashGap * fit : 0)
              + maxNameW + o.colGap * fit + maxVotesW;
     var cap = capFactor(colW, m.othersMaxTextW || o.maxTextW);
-    if (cap < 1 && (depth || 0) < 3) {
+    if (cap < 1 && (depth || 0) < (U.isEn() ? 6 : 3)) {
       return this.specOthers(ctx, list, m, fit * cap, (depth || 0) + 1);
     }
     return {
@@ -1721,7 +2081,7 @@
       if (sp.kind === 'small') this.drawSmall(ctx, sp, x, y, m);
       else this.drawOthers(ctx, sp, x, y, m);
       rects.push({
-        name: sp.kind === 'others' ? 'others' : 'small:' + sp.c.name,
+        name: sp.kind === 'others' ? 'others' : 'small:' + (sp.c.rawName || sp.c.name),
         rect: { x: x, y: (sp.kind === 'others' ? y + m.h - sp.h : y),
                 w: sp.w, h: (sp.kind === 'others' ? sp.h : m.h) },
         scale: sp.fit
@@ -1729,7 +2089,7 @@
       x -= gap;
     }
     this.drawBig(ctx, big, bigX, bigY, m);
-    rects.push({ name: 'big:' + minors[0].name,
+    rects.push({ name: 'big:' + (minors[0].rawName || minors[0].name),
                  rect: { x: bigX, y: bigY, w: big.w, h: b.h }, scale: big.fit });
 
     /* 供 verify_layout 用：每張卡的實際矩形（L7 互不相交、L8 都在帶內、L9 不壓地圖） */
@@ -1746,15 +2106,27 @@
                c.usesLowPctPhoto() ? this.assets.lowPct : null, c.seats);
 
     var tx = x + m.padL + bw + m.blockGap;
-    U.text(ctx, fitLine(ctx, s.name, s.nS, 900, 2 * fit, s.colW), {
-      x: tx, y: y + m.nameCy, size: s.nS, weight: 900,
-      color: '#fff', baseline: 'middle', spacing: 2 * fit
-    });
-    U.text(ctx, fitLine(ctx, s.sub, s.sS, 700, 1 * fit, s.colW), {
-      x: tx, y: y + m.subCy, size: s.sS, weight: 700,
-      color: m.subInk || (c.vice ? T.BG.textDim : T.BG.textFaint),
-      baseline: 'middle', spacing: 1 * fit
-    });
+    var nameDraw = fitLine(ctx, s.name, s.nS, 900, 2 * fit, s.colW);
+    if (U.isEn()) {
+      drawEnText(ctx, nameDraw, tx, y + m.nameCy + s.nS * 0.36,
+        s.nS, 900, '#fff', 2 * fit, 'left');
+    } else {
+      U.text(ctx, nameDraw, {
+        x: tx, y: y + m.nameCy, size: s.nS, weight: 900,
+        color: '#fff', baseline: 'middle', spacing: 2 * fit
+      });
+    }
+    var subDraw = fitLine(ctx, s.sub, s.sS, 700, 1 * fit, s.colW);
+    if (U.isEn()) {
+      drawEnText(ctx, subDraw, tx, y + m.subCy + s.sS * 0.36,
+        s.sS, 700, m.subInk || (c.vice ? T.BG.textDim : T.BG.textFaint), 1 * fit, 'left');
+    } else {
+      U.text(ctx, subDraw, {
+        x: tx, y: y + m.subCy, size: s.sS, weight: 700,
+        color: m.subInk || (c.vice ? T.BG.textDim : T.BG.textFaint),
+        baseline: 'middle', spacing: 1 * fit
+      });
+    }
     /* ★ 第 4 名以後：得票率與得票數一律灰色（不再沿用政黨色），
        與「其他候選人」清單格的票數灰階一致；第 3 名高卡仍用政黨色。 */
     U.text(ctx, s.pct, {
@@ -1782,27 +2154,44 @@
     /* 姓名：超長名拆成多行（s.nameLines），逐行直排；行間與「姓名→副手」
        共用 lineGap1（與 bigStackHeight 的姓名塊算法一致，堆疊高度對得齊）。 */
     var nameLines = s.nameLines || [s.name], ni;
+    var nFont = (U.isEn() && s.nName) ? s.nName : s.nS;
     for (ni = 0; ni < nameLines.length; ni++) {
-      U.text(ctx, nameLines[ni], {
-        x: tx, y: top + s.nS / 2, size: s.nS, weight: 900,
-        color: '#fff', baseline: 'middle', spacing: 2 * s.fit
-      });
-      top += s.nS + s.gap1;
+      if (U.isEn()) {
+        drawEnText(ctx, nameLines[ni], tx, top + nFont / 2 + nFont * 0.36,
+          nFont, 900, '#fff', 2 * s.fit, 'left');
+      } else {
+        U.text(ctx, nameLines[ni], {
+          x: tx, y: top + nFont / 2, size: nFont, weight: 900,
+          color: '#fff', baseline: 'middle', spacing: 2 * s.fit
+        });
+      }
+      top += nFont + s.gap1;
     }
 
-    U.text(ctx, fitLine(ctx, s.sub, s.sS, 700, 1 * s.fit, s.colW), {
-      x: tx, y: top + s.sS / 2, size: s.sS, weight: 700,
-      color: m.subInk || (c.vice ? T.BG.textDim : T.BG.textFaint), baseline: 'middle',
-      spacing: 1 * s.fit
-    });
+    var subBig = fitLine(ctx, s.sub, s.sS, 700, 1 * s.fit, s.colW);
+    if (U.isEn()) {
+      drawEnText(ctx, subBig, tx, top + s.sS / 2 + s.sS * 0.36,
+        s.sS, 700, m.subInk || (c.vice ? T.BG.textDim : T.BG.textFaint), 1 * s.fit, 'left');
+    } else {
+      U.text(ctx, subBig, {
+        x: tx, y: top + s.sS / 2, size: s.sS, weight: 700,
+        color: m.subInk || (c.vice ? T.BG.textDim : T.BG.textFaint), baseline: 'middle',
+        spacing: 1 * s.fit
+      });
+    }
     top += s.sS;
 
     if (s.showParty) {
       top += s.gap2;
-      U.text(ctx, s.party, {
-        x: tx, y: top + s.ptS / 2, size: s.ptS, weight: 700,
-        color: T.BG.textFaint, baseline: 'middle', spacing: 1 * s.fit
-      });
+      if (U.isEn()) {
+        drawEnText(ctx, s.party, tx, top + s.ptS / 2 + s.ptS * 0.36,
+          s.ptS, 700, T.BG.textFaint, 1 * s.fit, 'left');
+      } else {
+        U.text(ctx, s.party, {
+          x: tx, y: top + s.ptS / 2, size: s.ptS, weight: 700,
+          color: T.BG.textFaint, baseline: 'middle', spacing: 1 * s.fit
+        });
+      }
       top += s.ptS;
     }
 
@@ -1845,10 +2234,16 @@
           color: T.BG.textFaint, baseline: 'middle'
         });
       }
-      U.text(ctx, fitLine(ctx, r.name, s.size, 900, 1 * fit, s.colW), {
-        x: lx, y: cy, size: s.size, weight: 900,
-        color: '#fff', baseline: 'middle', spacing: 1 * fit
-      });
+      var rowName = fitLine(ctx, r.name, s.size, 900, 1 * fit, s.colW);
+      if (U.isEn()) {
+        drawEnText(ctx, rowName, lx, cy + s.size * 0.36,
+          s.size, 900, '#fff', 1 * fit, 'left');
+      } else {
+        U.text(ctx, rowName, {
+          x: lx, y: cy, size: s.size, weight: 900,
+          color: '#fff', baseline: 'middle', spacing: 1 * fit
+        });
+      }
       U.text(ctx, r.votes, {
         x: rx, y: cy, size: s.size, weight: 700, family: NT.FONT_NUM,
         color: T.BG.textDim, baseline: 'middle', align: 'right'

@@ -1,0 +1,139 @@
+{
+  "id": "2026-keelung",
+  "meta": {
+    "election": "2026 Nine-in-One Elections",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "基隆長",
+    "officeEn": "County Magistrate / Mayor of 基隆市",
+    "county": "基隆市",
+    "countyShort": "基隆",
+    "electorate": 310951,
+    "turnout": 63.38,
+    "validVotes": 194905,
+    "invalidVotes": 2164,
+    "castVotes": 197069,
+    "dataNote": "真實開票結果：基隆市 中選會各縣市彙總（fetch_cec_2026.py）；主圖＝村里級得票地圖＋輔圖＝鄉鎮級得票地圖",
+    "header": {
+      "role": "Incumbent",
+      "name": "Hsieh Kuo-liang",
+      "party": "KMT",
+      "partyShort": "KMT",
+      "stats": [
+        {
+          "label": "Turnout",
+          "value": "63.38%"
+        },
+        {
+          "label": "Valid votes",
+          "value": "194,905"
+        },
+        {
+          "label": "Invalid votes",
+          "value": "2,164"
+        },
+        {
+          "label": "Electorate",
+          "value": "310,951"
+        }
+      ],
+      "photoSrc": "assets/incumbent/基隆市.png"
+    },
+    "lang": "en",
+    "countyEn": "Keelung City"
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "童子瑋",
+      "nameEn": "Tung Tzu-wei",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "partyEn": "Democratic Progressive Party",
+      "number": 1,
+      "votes": 92790,
+      "pct": 47.61,
+      "elected": false,
+      "share": 47.09
+    },
+    {
+      "key": "c2",
+      "name": "魏造文",
+      "nameEn": "Wei Tsao-wen",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 2,
+      "votes": 2200,
+      "pct": 1.13,
+      "elected": false,
+      "share": 1.12
+    },
+    {
+      "key": "c3",
+      "name": "謝國樑",
+      "nameEn": "George Hsieh",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "partyEn": "Kuomintang",
+      "number": 3,
+      "votes": 99915,
+      "pct": 51.26,
+      "elected": true,
+      "share": 50.7
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "src": "assets/legend_nat.png",
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "inner": 0,
+      "opacity": 1,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 962.5,
+      "y": 276.7,
+      "w": 1019.0,
+      "h": 765.6
+    },
+    "map2": {
+      "x": 595.2,
+      "y": 916.6,
+      "w": 641.6,
+      "h": 482.1,
+      "enabled": true,
+      "allowWithLegend": true
+    },
+    "minors": {
+      "nameSize": 28,
+      "subSize": 17,
+      "pctSize": 40,
+      "votesSize": 28,
+      "votesCjkSize": 16,
+      "maxTextW": 280,
+      "votesBase": 154
+    },
+    "chip": {
+      "w": 520,
+      "h": 112,
+      "y": 922,
+      "nameSize": 56,
+      "markRatio": 1.0,
+      "padX": 12,
+      "gap": 12
+    },
+    "name": {
+      "y": 1118
+    }
+  }
+}

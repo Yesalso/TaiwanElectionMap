@@ -27,12 +27,19 @@
    * 一萬票（含）以下維持純數字。
    */
   Utils.voteWan = function (n) {
+    /* 英文版（meta.lang === 'en'）：西式千分位、不寫「萬」 */
+    if (NT.lang === 'en') return Utils.group(n);
     var v = Math.round(n);
     if (Math.abs(v) <= 10000) return String(v);
     var wan = Math.trunc(v / 10000);
     var rest = Math.abs(v % 10000);
     if (rest === 0) return wan + '萬';
     return wan + '萬' + ('000' + rest).slice(-4);
+  };
+
+  /** 是否英文看板（由 ElectionModel 依 meta.lang 設定） */
+  Utils.isEn = function () {
+    return NT.lang === 'en';
   };
 
   /**
@@ -42,6 +49,8 @@
    *              {text:"9302",num:true},{text:"票",num:false}]
    */
   Utils.voteParts = function (n, unit) {
+    /* 英文版：整串西式千分位數字、不附「票」 */
+    if (NT.lang === 'en') return [{ text: Utils.group(n), num: true }];
     var s = Utils.voteWan(n) + (unit === undefined ? '票' : unit);
     var parts = [];
     for (var i = 0; i < s.length; i++) {

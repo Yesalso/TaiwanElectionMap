@@ -1,0 +1,166 @@
+{
+  "id": "2026-kaohsiung",
+  "meta": {
+    "election": "2026 Nine-in-One Elections",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "高雄長",
+    "officeEn": "County Magistrate / Mayor of 高雄市",
+    "county": "高雄市",
+    "countyShort": "高雄",
+    "electorate": 2307917,
+    "turnout": 64.33,
+    "validVotes": 1464871,
+    "invalidVotes": 19731,
+    "castVotes": 1484602,
+    "dataNote": "真實開票結果：高雄市 中選會各縣市彙總（fetch_cec_2026.py）；主圖＝村里級得票地圖＋輔圖＝鄉鎮級得票地圖",
+    "header": {
+      "role": "Incumbent",
+      "name": "Chen Chi-mai",
+      "party": "DPP",
+      "partyShort": "DPP",
+      "stats": [
+        {
+          "label": "Turnout",
+          "value": "64.33%"
+        },
+        {
+          "label": "Valid votes",
+          "value": "1,464,871"
+        },
+        {
+          "label": "Invalid votes",
+          "value": "19,731"
+        },
+        {
+          "label": "Electorate",
+          "value": "2,307,917"
+        }
+      ],
+      "photoSrc": "assets/incumbent/高雄市.png"
+    },
+    "lang": "en",
+    "countyEn": "Kaohsiung City"
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "張靜",
+      "nameEn": "Chang Ching",
+      "party": "司法改革黨",
+      "partyShort": "OTH",
+      "partyEn": "Judicial Revolution Party",
+      "number": 1,
+      "votes": 7245,
+      "pct": 0.49,
+      "elected": false,
+      "color": "#A45A2A",
+      "share": 0.49
+    },
+    {
+      "key": "c2",
+      "name": "王肇民",
+      "nameEn": "Wang Chao-min",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 2,
+      "votes": 5564,
+      "pct": 0.38,
+      "elected": false,
+      "share": 0.37
+    },
+    {
+      "key": "c3",
+      "name": "柯志恩",
+      "nameEn": "Ko Chih-en",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "partyEn": "Kuomintang",
+      "number": 3,
+      "votes": 670728,
+      "pct": 45.79,
+      "elected": false,
+      "share": 45.18
+    },
+    {
+      "key": "c4",
+      "name": "洪方隆",
+      "nameEn": "Hung Fang-lung",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 4,
+      "votes": 6452,
+      "pct": 0.44,
+      "elected": false,
+      "share": 0.43
+    },
+    {
+      "key": "c5",
+      "name": "賴瑞隆",
+      "nameEn": "Lai Jui-lung",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "partyEn": "Democratic Progressive Party",
+      "number": 5,
+      "votes": 774882,
+      "pct": 52.9,
+      "elected": true,
+      "share": 52.19
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "src": "assets/legend_nat.png",
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "inner": 0,
+      "opacity": 1,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 594.6,
+      "y": 241.1,
+      "w": 724.2,
+      "h": 896.0
+    },
+    "map2": {
+      "x": 1348.0,
+      "y": 325.7,
+      "w": 587.2,
+      "h": 726.7,
+      "enabled": true,
+      "allowWithLegend": true
+    },
+    "minors": {
+      "nameSize": 28,
+      "subSize": 17,
+      "pctSize": 40,
+      "votesSize": 28,
+      "votesCjkSize": 16,
+      "maxTextW": 280,
+      "votesBase": 154
+    },
+    "chip": {
+      "w": 520,
+      "h": 112,
+      "y": 922,
+      "nameSize": 56,
+      "markRatio": 1.0,
+      "padX": 12,
+      "gap": 12
+    },
+    "name": {
+      "y": 1118
+    }
+  }
+}

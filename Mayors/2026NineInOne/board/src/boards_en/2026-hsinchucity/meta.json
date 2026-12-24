@@ -1,0 +1,139 @@
+{
+  "id": "2026-hsinchucity",
+  "meta": {
+    "election": "2026 Nine-in-One Elections",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "新竹長",
+    "officeEn": "County Magistrate / Mayor of 新竹市",
+    "county": "新竹市",
+    "countyShort": "新竹市",
+    "electorate": 363638,
+    "turnout": 62.51,
+    "validVotes": 224842,
+    "invalidVotes": 2450,
+    "castVotes": 227292,
+    "dataNote": "真實開票結果：新竹市 中選會各縣市彙總（fetch_cec_2026.py）；主圖＝村里級得票地圖＋輔圖＝鄉鎮級得票地圖",
+    "header": {
+      "role": "Incumbent",
+      "name": "Kao Hung-an",
+      "party": "Independent",
+      "partyShort": "IND",
+      "stats": [
+        {
+          "label": "Turnout",
+          "value": "62.51%"
+        },
+        {
+          "label": "Valid votes",
+          "value": "224,842"
+        },
+        {
+          "label": "Invalid votes",
+          "value": "2,450"
+        },
+        {
+          "label": "Electorate",
+          "value": "363,638"
+        }
+      ],
+      "photoSrc": "assets/incumbent/新竹市.png"
+    },
+    "lang": "en",
+    "countyEn": "Hsinchu City"
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "高虹安",
+      "nameEn": "Kao Hung-an",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 1,
+      "votes": 129159,
+      "pct": 57.44,
+      "elected": true,
+      "share": 56.83
+    },
+    {
+      "key": "c2",
+      "name": "何志勇",
+      "nameEn": "Ho Chih-yung",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 2,
+      "votes": 6422,
+      "pct": 2.86,
+      "elected": false,
+      "share": 2.83
+    },
+    {
+      "key": "c3",
+      "name": "莊競程",
+      "nameEn": "Chuang Ching-cheng",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "partyEn": "Democratic Progressive Party",
+      "number": 3,
+      "votes": 89261,
+      "pct": 39.7,
+      "elected": false,
+      "share": 39.27
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "src": "assets/legend_nat.png",
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "inner": 0,
+      "opacity": 1,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 1098.7,
+      "y": 267.7,
+      "w": 873.6,
+      "h": 855.5
+    },
+    "map2": {
+      "x": 596.0,
+      "y": 276.0,
+      "w": 544.0,
+      "h": 532.7,
+      "enabled": true,
+      "allowWithLegend": true
+    },
+    "minors": {
+      "nameSize": 28,
+      "subSize": 17,
+      "pctSize": 40,
+      "votesSize": 28,
+      "votesCjkSize": 16,
+      "maxTextW": 280,
+      "votesBase": 154
+    },
+    "chip": {
+      "w": 520,
+      "h": 112,
+      "y": 922,
+      "nameSize": 56,
+      "markRatio": 1.0,
+      "padX": 12,
+      "gap": 12
+    },
+    "name": {
+      "y": 1118
+    }
+  }
+}

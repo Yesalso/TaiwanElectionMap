@@ -309,7 +309,21 @@ def main(argv=None):
     ap.add_argument("--zoom", type=float, default=1.0,
                     help="照片額外放大係數（1=寬度貼滿；<1 左右留窄邊、頭頂溢更少）")
     ap.add_argument("--out", default=None, help="輸出檔路徑")
+    ap.add_argument("--boards-dir", default=None,
+                    help="看板產物目錄（預設 dist/boards；英文版用 dist/boards_en）")
+    ap.add_argument("--png-dir", default=None,
+                    help="看板底圖目錄（預設 dist/dist_png；英文版用 dist/dist_png_en）")
+    ap.add_argument("--out-dir", default=None,
+                    help="輸出目錄（預設 dist/dist_png_photo；英文版用 dist/dist_png_photo_EN）")
     args = ap.parse_args(argv)
+
+    global BOARDS_DIR, PNG_DIR, OUT_DIR
+    if args.boards_dir:
+        BOARDS_DIR = os.path.abspath(args.boards_dir)
+    if args.png_dir:
+        PNG_DIR = os.path.abspath(args.png_dir)
+    if args.out_dir:
+        OUT_DIR = os.path.abspath(args.out_dir)
 
     target = (args.county or "").strip()
     all_mode = (not target) or target.lower() in ("all", "全部")
@@ -598,7 +612,9 @@ def compose_national(args, board_id=NATIONAL_BOARD, png_name="全國.png"):
         leader, cut = leader_cut(party)
         # ★ 2026-11-29（使用者指定）：照片框 x 覆蓋（見檔頭 NATIONAL_FRAME_OVERRIDE）。
         #   只改水平位置與寬度，y／高／底界沿用上面算出的值。
-        ov = NATIONAL_FRAME_OVERRIDE.get(party)
+        # ★ 英文版（meta.lang == 'en'）：全國看板小卡帶改用英文 layout（smallMax=1，
+        #   民眾黨小卡位置不同），黃國昌的 1951–2099 手工覆蓋是中文版實測值，不套用。
+        ov = None if meta.get("lang") == "en" else NATIONAL_FRAME_OVERRIDE.get(party)
         if ov:
             px0, px1 = ov
             # place_in_rect 的 x1 = round((x+w)*k) 是「含端點」的最後像素列，
@@ -649,7 +665,9 @@ def compose_national(args, board_id=NATIONAL_BOARD, png_name="全國.png"):
     rgb = base.convert("RGB")
     for attempt in (1, 2, 3):
         try:
-            rgb.save(out, "PNG", optimize=True)
+            tmp = out + ".tmp.png"
+            rgb.save(tmp, "PNG", optimize=True)
+            os.replace(tmp, out)
             break
         except OSError as e:
             if attempt == 3:
@@ -781,7 +799,9 @@ def compose_one(board_id, args):
     rgb = base.convert("RGB")
     for attempt in (1, 2, 3):             # Windows 偶發檔案鎖（預覽面板／掃描），隔 2s 重試
         try:
-            rgb.save(out, "PNG", optimize=True)
+            tmp = out + ".tmp.png"
+            rgb.save(tmp, "PNG", optimize=True)
+            os.replace(tmp, out)
             break
         except OSError as e:
             if attempt == 3:

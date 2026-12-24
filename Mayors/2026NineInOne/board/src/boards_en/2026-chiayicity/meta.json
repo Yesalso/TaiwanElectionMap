@@ -1,0 +1,165 @@
+{
+  "id": "2026-chiayicity",
+  "meta": {
+    "election": "2026 Nine-in-One Elections",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "嘉義長",
+    "officeEn": "County Magistrate / Mayor of 嘉義市",
+    "county": "嘉義市",
+    "countyShort": "嘉義市",
+    "electorate": 217540,
+    "turnout": 61.41,
+    "validVotes": 131034,
+    "invalidVotes": 2548,
+    "castVotes": 133582,
+    "dataNote": "真實開票結果：嘉義市 中選會各縣市彙總（fetch_cec_2026.py）；主圖＝村里級得票地圖＋輔圖＝鄉鎮級得票地圖",
+    "header": {
+      "role": "Incumbent",
+      "name": "Huang Min-hui",
+      "party": "KMT",
+      "partyShort": "KMT",
+      "stats": [
+        {
+          "label": "Turnout",
+          "value": "61.41%"
+        },
+        {
+          "label": "Valid votes",
+          "value": "131,034"
+        },
+        {
+          "label": "Invalid votes",
+          "value": "2,548"
+        },
+        {
+          "label": "Electorate",
+          "value": "217,540"
+        }
+      ],
+      "photoSrc": "assets/incumbent/嘉義市.png"
+    },
+    "lang": "en",
+    "countyEn": "Chiayi City"
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "王義成",
+      "nameEn": "Wang Yi-cheng",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 1,
+      "votes": 440,
+      "pct": 0.34,
+      "elected": false,
+      "share": 0.33
+    },
+    {
+      "key": "c2",
+      "name": "陳愷璜",
+      "nameEn": "Chen Kai-huang",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 2,
+      "votes": 2240,
+      "pct": 1.71,
+      "elected": false,
+      "share": 1.68
+    },
+    {
+      "key": "c3",
+      "name": "張啓楷",
+      "nameEn": "Chang Chi-kai",
+      "party": "台灣民眾黨",
+      "partyShort": "TPP",
+      "partyEn": "TPP",
+      "number": 3,
+      "votes": 55364,
+      "pct": 42.25,
+      "elected": false,
+      "share": 41.45
+    },
+    {
+      "key": "c4",
+      "name": "王美惠",
+      "nameEn": "Wang Mei-hui",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "partyEn": "Democratic Progressive Party",
+      "number": 4,
+      "votes": 69815,
+      "pct": 53.28,
+      "elected": true,
+      "share": 52.26
+    },
+    {
+      "key": "c5",
+      "name": "黃宏成台灣阿成\n世界偉人財神總統",
+      "nameEn": "Huang Hung-chen",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 5,
+      "votes": 3175,
+      "pct": 2.42,
+      "elected": false,
+      "share": 2.38
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "src": "assets/legend_nat.png",
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "inner": 0,
+      "opacity": 1,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 995.3,
+      "y": 262.4,
+      "w": 977.4,
+      "h": 695.5
+    },
+    "map2": {
+      "x": 652.0,
+      "y": 806.0,
+      "w": 624.0,
+      "h": 444.6,
+      "enabled": true,
+      "allowWithLegend": true
+    },
+    "minors": {
+      "nameSize": 28,
+      "subSize": 17,
+      "pctSize": 40,
+      "votesSize": 28,
+      "votesCjkSize": 16,
+      "maxTextW": 280,
+      "votesBase": 154
+    },
+    "chip": {
+      "w": 520,
+      "h": 112,
+      "y": 922,
+      "nameSize": 56,
+      "markRatio": 1.0,
+      "padX": 12,
+      "gap": 12
+    },
+    "name": {
+      "y": 1118
+    }
+  }
+}

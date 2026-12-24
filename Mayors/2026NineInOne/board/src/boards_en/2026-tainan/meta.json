@@ -1,0 +1,153 @@
+{
+  "id": "2026-tainan",
+  "meta": {
+    "election": "2026 Nine-in-One Elections",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "臺南長",
+    "officeEn": "County Magistrate / Mayor of 臺南市",
+    "county": "臺南市",
+    "countyShort": "臺南",
+    "electorate": 1568248,
+    "turnout": 64.2,
+    "validVotes": 993441,
+    "invalidVotes": 13439,
+    "castVotes": 1006880,
+    "dataNote": "真實開票結果：臺南市 中選會各縣市彙總（fetch_cec_2026.py）；主圖＝村里級得票地圖＋輔圖＝鄉鎮級得票地圖",
+    "header": {
+      "role": "Incumbent",
+      "name": "Huang Wei-che",
+      "party": "DPP",
+      "partyShort": "DPP",
+      "stats": [
+        {
+          "label": "Turnout",
+          "value": "64.20%"
+        },
+        {
+          "label": "Valid votes",
+          "value": "993,441"
+        },
+        {
+          "label": "Invalid votes",
+          "value": "13,439"
+        },
+        {
+          "label": "Electorate",
+          "value": "1,568,248"
+        }
+      ],
+      "photoSrc": "assets/incumbent/臺南市.png"
+    },
+    "lang": "en",
+    "countyEn": "Tainan City"
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "蕭燐洪",
+      "nameEn": "Hsiao Lin-hung",
+      "party": "臺灣SoR無法黨",
+      "partyShort": "OTH",
+      "partyEn": "FoRmosan SoR Party",
+      "number": 1,
+      "votes": 5260,
+      "pct": 0.53,
+      "elected": false,
+      "color": "#7B4FD1",
+      "share": 0.52
+    },
+    {
+      "key": "c2",
+      "name": "謝龍介",
+      "nameEn": "Hsieh Lung-chieh",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "partyEn": "Kuomintang",
+      "number": 2,
+      "votes": 444098,
+      "pct": 44.7,
+      "elected": false,
+      "share": 44.11
+    },
+    {
+      "key": "c3",
+      "name": "陳亭妃",
+      "nameEn": "Chen Ting-fei",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "partyEn": "Democratic Progressive Party",
+      "number": 3,
+      "votes": 521419,
+      "pct": 52.49,
+      "elected": true,
+      "share": 51.79
+    },
+    {
+      "key": "c4",
+      "name": "葉人文",
+      "nameEn": "Yeh Jen-wen",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 4,
+      "votes": 22664,
+      "pct": 2.28,
+      "elected": false,
+      "share": 2.25
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "src": "assets/legend_nat.png",
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "inner": 0,
+      "opacity": 1,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 544.7,
+      "y": 333.3,
+      "w": 1099.3,
+      "h": 992.4
+    },
+    "map2": {
+      "x": 1493.3,
+      "y": 224.7,
+      "w": 506.0,
+      "h": 456.5,
+      "enabled": true,
+      "allowWithLegend": true
+    },
+    "minors": {
+      "nameSize": 28,
+      "subSize": 17,
+      "pctSize": 40,
+      "votesSize": 28,
+      "votesCjkSize": 16,
+      "maxTextW": 280,
+      "votesBase": 154
+    },
+    "chip": {
+      "w": 520,
+      "h": 112,
+      "y": 922,
+      "nameSize": 56,
+      "markRatio": 1.0,
+      "padX": 12,
+      "gap": 12
+    },
+    "name": {
+      "y": 1118
+    }
+  }
+}

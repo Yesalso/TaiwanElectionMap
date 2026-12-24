@@ -1,0 +1,139 @@
+{
+  "id": "2026-newtaipei",
+  "meta": {
+    "election": "2026 Nine-in-One Elections",
+    "electionEn": "2026 Nine-in-One Election",
+    "year": 2026,
+    "date": "11月28日",
+    "dateEn": "28 Nov",
+    "country": "中華民國（台灣）",
+    "countryEn": "Republic of China (Taiwan)",
+    "office": "新北長",
+    "officeEn": "County Magistrate / Mayor of 新北市",
+    "county": "新北市",
+    "countyShort": "新北",
+    "electorate": 3434625,
+    "turnout": 64.31,
+    "validVotes": 2188018,
+    "invalidVotes": 20638,
+    "castVotes": 2208656,
+    "dataNote": "真實開票結果：新北市 中選會各縣市彙總（fetch_cec_2026.py）；主圖＝村里級得票地圖＋輔圖＝鄉鎮級得票地圖",
+    "header": {
+      "role": "Incumbent",
+      "name": "Hou Yu-ih",
+      "party": "KMT",
+      "partyShort": "KMT",
+      "stats": [
+        {
+          "label": "Turnout",
+          "value": "64.31%"
+        },
+        {
+          "label": "Valid votes",
+          "value": "2,188,018"
+        },
+        {
+          "label": "Invalid votes",
+          "value": "20,638"
+        },
+        {
+          "label": "Electorate",
+          "value": "3,434,625"
+        }
+      ],
+      "photoSrc": "assets/incumbent/新北市.png"
+    },
+    "lang": "en",
+    "countyEn": "New Taipei City"
+  },
+  "candidates": [
+    {
+      "key": "c1",
+      "name": "蘇巧慧",
+      "nameEn": "Su Chiao-hui",
+      "party": "民主進步黨",
+      "partyShort": "DPP",
+      "partyEn": "Democratic Progressive Party",
+      "number": 1,
+      "votes": 1055630,
+      "pct": 48.25,
+      "elected": false,
+      "share": 47.8
+    },
+    {
+      "key": "c2",
+      "name": "蘇輝湟",
+      "nameEn": "Su Hui-huang",
+      "party": "無黨籍",
+      "partyShort": "IND",
+      "partyEn": "Independent",
+      "number": 2,
+      "votes": 11833,
+      "pct": 0.54,
+      "elected": false,
+      "share": 0.54
+    },
+    {
+      "key": "c3",
+      "name": "李四川",
+      "nameEn": "Lee Shu-chuan",
+      "party": "中國國民黨",
+      "partyShort": "KMT",
+      "partyEn": "Kuomintang",
+      "number": 3,
+      "votes": 1120555,
+      "pct": 51.21,
+      "elected": true,
+      "share": 50.73
+    }
+  ],
+  "districts": [],
+  "layout": {
+    "legend": {
+      "src": "assets/legend_nat.png",
+      "x": 1600,
+      "y": 62,
+      "w": 480,
+      "h": 118,
+      "inner": 0,
+      "opacity": 1,
+      "title": "",
+      "allowInHeader": true
+    },
+    "map": {
+      "x": 538.0,
+      "y": 341.3,
+      "w": 1146.0,
+      "h": 1087.9
+    },
+    "map2": {
+      "x": 1510.0,
+      "y": 239.3,
+      "w": 488.0,
+      "h": 463.2,
+      "enabled": true,
+      "allowWithLegend": true
+    },
+    "minors": {
+      "nameSize": 28,
+      "subSize": 17,
+      "pctSize": 40,
+      "votesSize": 28,
+      "votesCjkSize": 16,
+      "maxTextW": 280,
+      "votesBase": 154
+    },
+    "chip": {
+      "w": 520,
+      "h": 112,
+      "y": 922,
+      "nameSize": 56,
+      "markRatio": 1.0,
+      "padX": 12,
+      "gap": 12
+    },
+    "name": {
+      "y": 1118
+    }
+  }
+}

@@ -354,6 +354,20 @@ def build_share_static():
         else:
             print("  [缺] %s（國旗／國徽／當選印記，看板會退回預設圖形）" % name)
 
+    # 當選標誌去白底：原素材是白底紅章，直接貼到深色看板會多出白色方塊。
+    # 這裡把近白像素轉透明（195~235 做羽化過渡），透明底素材不會被改動。
+    me = os.path.join(OUT_ROOT, "share", "mark_elected.png")
+    if os.path.isfile(me):
+        im = Image.open(me).convert("RGBA")
+        arr = np.array(im).astype(np.int16)
+        rgb, a = arr[..., :3], arr[..., 3]
+        m = rgb.min(axis=2)
+        if ((m >= 235) & (a > 0)).any():
+            soft = np.clip((235 - m) / 40.0, 0, 1)
+            arr[..., 3] = (a * np.where(m >= 235, 0, np.where(m <= 195, 1.0, soft))).astype(np.uint8)
+            Image.fromarray(arr.astype(np.uint8), "RGBA").save(me, optimize=True)
+            print("  ✓ mark_elected.png 去白底 → 透明")
+
 
 def main():
     args = [a for a in sys.argv[1:] if a]

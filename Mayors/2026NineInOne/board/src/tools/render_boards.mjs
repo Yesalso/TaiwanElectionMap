@@ -125,6 +125,7 @@ function parseArgs(argv) {
     manifest: join(DIST_ROOT, 'manifest.json'), // 清单不进 dist_png
     layoutRoot: join(DIST_ROOT, 'boards'),      // layout.json 跟看板产物放一起
     boardsRoot: join(VIDEO_ROOT, 'src', 'boards'), root: VIDEO_ROOT,
+    urlPrefix: 'dist/boards',   // 看板 index.html 的 URL 前缀（英文版用 dist/boards_en）
     keepOpen: false, report: true, merge: true,
   };
   for (let i = 0; i < argv.length; i++) {
@@ -138,6 +139,7 @@ function parseArgs(argv) {
     else if (a === '--manifest') opts.manifest = resolve(argv[++i]);
     else if (a === '--layout-root') opts.layoutRoot = resolve(argv[++i]);
     else if (a === '--boards-root') opts.boardsRoot = resolve(argv[++i]);
+    else if (a === '--url-prefix') opts.urlPrefix = String(argv[++i]).replace(/^\/+|\/+$/g, '');
     else if (a === '--root') opts.root = resolve(argv[++i]);
     else if (a === '--report') opts.report = true;
     else if (a === '--no-report') opts.report = false;
@@ -450,7 +452,7 @@ async function main() {
         /* index.html 是產物，在 dist/boards/<id>/（由 src/templates/index.html 複製）。
            場次源碼在 src/boards/<name>/，只放 meta.json + source/。
            靜態伺服器根仍是 Video/，故 URL 直接用 dist/... 這段。 */
-        const urlRel = `dist/boards/${boardId}/index.html`;
+        const urlRel = `${opts.urlPrefix}/${boardId}/index.html`;
         const url = `http://127.0.0.1:${httpPort}/${urlRel}?headless=1`;
         try {
           console.log(`\n[场次] ${boardId}  ${W}x${H}`);
